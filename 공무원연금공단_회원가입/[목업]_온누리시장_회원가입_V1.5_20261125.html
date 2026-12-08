@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>온누리 회원가입 목업</title>
+<style>
+:root {
+  --bg: #eef0f3; --panel: #ffffff; --text: #1d2430; --muted: #6a7382; --line: #dfe3e8;
+  --accent: #2f5bd3; --accent-soft: #e9eefc; --warn: #b7791f; --danger: #d64545; --violet: #6b46c1; --info: #2b6cb0;
+  --fd-head: #d9d9d9; --fd-common: #eff3f8; --fd-text: #404040; --fd-body: #595959;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #15171b; --panel: #1e2126; --text: #e6e9ee; --muted: #9aa3b0; --line: #30353d; --accent: #7fa2ff; --accent-soft: #1f2a44;
+    --fd-head: #2c3038; --fd-common: #1f2633; --fd-text: #e6e9ee; --fd-body: #b4bcc8; }
+}
+:root[data-theme="dark"] { --bg: #15171b; --panel: #1e2126; --text: #e6e9ee; --muted: #9aa3b0; --line: #30353d; --accent: #7fa2ff; --accent-soft: #1f2a44;
+  --fd-head: #2c3038; --fd-common: #1f2633; --fd-text: #e6e9ee; --fd-body: #b4bcc8; }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: "Pretendard", "맑은 고딕", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; font-size: 14px; line-height: 1.5; word-break: keep-all; }
+button, input, select { font: inherit; }
+
+.top { padding: 18px 24px 0; max-width: 1240px; margin: 0 auto; }
+.top h1 { margin: 0; font-size: 18px; }
+.top p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+
+.wrap { display: grid; grid-template-columns: 300px auto 320px; gap: 28px; justify-content: center; align-items: start; max-width: 1240px; margin: 0 auto; padding: 18px 24px 60px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.panel + .panel { margin-top: 16px; }
+.panel h2 { margin: 0 0 10px; font-size: 14px; }
+.grp { margin-bottom: 14px; }
+.grp .lb { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+.opt { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; font-size: 13px; }
+.opt small { color: var(--muted); }
+.panel select { width: 100%; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); }
+.run { width: 100%; padding: 10px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; }
+.jumps { display: flex; flex-wrap: wrap; gap: 6px; }
+.jumps button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+.jumps button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ── 보기 토글 ── */
+.viewbar { display: flex; justify-content: center; margin-bottom: 14px; }
+.toggle { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+.toggle button { border: 0; background: none; color: var(--muted); padding: 7px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--text); color: var(--panel); }
+
+/* ── 기능정의 (SB 형식) ── */
+.fd-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.fd-top .id { font-size: 12px; font-weight: 700; color: #fff; background: #595959; border-radius: 4px; padding: 1px 7px; }
+.fd-top .nm { font-weight: 700; }
+.fd { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.fd-h { background: var(--fd-head); color: var(--fd-text); font-weight: 700; font-size: 13px; text-align: center; padding: 6px; }
+.fd-r { display: flex; border-top: 1px solid var(--line); cursor: default; transition: background .15s; }
+.fd-r[data-ref]:not(.nx) { cursor: pointer; }
+.fd-r.hl { background: var(--accent-soft); }
+.fd-n { width: 38px; flex: none; display: flex; justify-content: center; padding-top: 9px; }
+.fd-c { flex: 1; padding: 8px 10px 9px 2px; font-size: 13px; }
+.fd-c b { display: block; color: var(--fd-text); }
+.fd-c p { margin: 2px 0 0; color: var(--fd-body); }
+.fd-r.cm .fd-n { background: var(--fd-head); align-items: center; padding-top: 0; font-size: 11.5px; font-weight: 700; color: var(--fd-text); }
+.fd-r.cm .fd-c { background: var(--fd-common); color: var(--danger); padding: 8px 10px; }
+.fd-r.nx .fd-c { opacity: .55; }
+.fd-r.nx .nx-t { display: block; font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+.nb { min-width: 22px; height: 22px; padding: 0 4px; border-radius: 11px; background: #e84040; color: #fff; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+.nb.e { background: #595959; border-radius: 4px; }
+.nb.m { background: #8a93a2; }
+.tag { display: inline-block; font-size: 11px; font-weight: 700; border: 1px solid currentColor; border-radius: 4px; padding: 0 5px; margin-left: 6px; line-height: 17px; vertical-align: 1px; }
+.tag.미정 { color: var(--danger); } .tag.잠정 { color: var(--warn); } .tag.내부제안 { color: var(--violet); } .tag.확인필요 { color: var(--info); } .tag.목업 { color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; font-size: 11.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend .nb { min-width: 16px; height: 16px; font-size: 9px; padding: 0 3px; }
+
+.log { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow: auto; font-size: 12px; }
+.log li { padding: 6px 0; border-top: 1px solid var(--line); }
+.log li:first-child { border-top: 0; }
+.log time { color: var(--muted); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.log li.warn { color: var(--info); }
+.log code { font-size: 11px; background: var(--accent-soft); padding: 0 4px; border-radius: 4px; word-break: break-all; }
+
+/* 화면만 모드 */
+body.screen-only #descPanel, body.screen-only .memo { display: none; }
+
+/* ── 기기 프레임 ── */
+.device { width: 390px; height: 800px; border-radius: 46px; background: #111; padding: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.phone { position: relative; width: 100%; height: 100%; border-radius: 35px; overflow: hidden; background: #fff; color: #1d2430; display: flex; flex-direction: column; }
+.stbar { height: 34px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 6px 26px 0; font-size: 13px; font-weight: 700; }
+.url { flex: none; margin: 0 12px 6px; height: 28px; border-radius: 8px; background: #f1f3f6; color: #5d6675; font-size: 11px; display: flex; align-items: center; padding: 0 10px; gap: 6px; white-space: nowrap; overflow: hidden; }
+.url span { overflow: hidden; text-overflow: ellipsis; }
+#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+/* ── 번호 뱃지 (화면+디스크립션 모드) ── */
+body.desc #screen [data-n] { position: relative; }
+body.desc #screen [data-n]::after {
+  content: attr(data-n); position: absolute; left: -10px; top: -10px; z-index: 6; box-sizing: border-box;
+  min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; border: 2px solid #fff;
+  background: #e84040; color: #fff; font: 800 11px/18px "맑은 고딕", "Malgun Gothic", sans-serif; text-align: center;
+  box-shadow: 1px 1px 4px rgba(0,0,0,.35); pointer-events: none;
+}
+body.desc #screen [data-n^="M"]::after { background: #8a93a2; }
+body.desc #screen [data-in]::after { left: 6px; top: 6px; }
+body.desc #screen .bpad { padding-left: 40px; }
+body.desc #screen [data-n].hl { outline: 2px solid #e84040; outline-offset: 2px; border-radius: 8px; }
+
+/* ── 앱 공통 ── */
+.ab { height: 50px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 12px; border-bottom: 1px solid #edf0f3; }
+.ab-back { width: 34px; height: 34px; border: 0; background: none; font-size: 26px; line-height: 1; cursor: pointer; color: #1d2430; margin-left: -6px; }
+.ab-t { font-weight: 800; font-size: 16px; }
+.ab-step { margin-left: auto; font-size: 12px; color: #8a93a2; }
+.ab-chip { margin-left: auto; font-size: 11px; font-weight: 700; color: #2f5bd3; background: #e9eefc; border-radius: 999px; padding: 2px 9px; }
+.sc { flex: 1; overflow-y: auto; }
+.pad { padding: 18px 18px 24px; }
+.foot { flex: none; padding: 14px 16px 18px; border-top: 1px solid #edf0f3; display: flex; flex-direction: column; gap: 10px; background: #fff; }
+.btn { height: 50px; border: 0; border-radius: 12px; background: #2f5bd3; color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; width: 100%; }
+.btn:disabled { background: #c9d0db; cursor: not-allowed; }
+.btn.gh { background: #fff; color: #1d2430; border: 1px solid #cfd5de; }
+.btn.sm { height: 42px; font-size: 14px; }
+.h1 { font-size: 22px; font-weight: 800; margin: 6px 0 18px; line-height: 1.35; }
+.dsc { color: #6a7382; font-size: 13px; }
+.lbl { font-size: 12px; font-weight: 700; color: #6a7382; margin: 14px 0 6px; }
+.inp { width: 100%; height: 46px; border: 1px solid #cfd5de; border-radius: 10px; padding: 0 12px; font-size: 14px; color: #1d2430; background: #fff; }
+.inp:focus { outline: 2px solid #2f5bd3; outline-offset: -1px; border-color: transparent; }
+.ro { display: flex; align-items: center; height: 46px; border-radius: 10px; background: #f3f5f8; padding: 0 12px; font-size: 14px; }
+.ro .tg { margin-left: auto; font-size: 10.5px; color: #6a7382; background: #fff; border: 1px solid #d8dde4; border-radius: 4px; padding: 1px 6px; }
+.err { color: #d64545; font-size: 12px; margin-top: 5px; }
+.memo { display: inline-block; font-style: normal; font-size: 10.5px; font-weight: 700; color: #b7791f; border: 1px dashed #d9b36a; border-radius: 4px; padding: 0 5px; margin-left: 4px; vertical-align: 1px; }
+.banner { border-radius: 12px; background: #e9eefc; color: #23409a; padding: 12px 14px; font-weight: 700; font-size: 14px; margin-bottom: 18px; }
+.chk { display: flex; align-items: center; gap: 10px; padding: 11px 0; cursor: pointer; font-size: 14px; }
+.chk input { width: 20px; height: 20px; accent-color: #2f5bd3; margin: 0; flex: none; }
+.chk .go { margin-left: auto; color: #a0a8b5; }
+.chk.all { font-weight: 800; border-bottom: 1px solid #edf0f3; padding-bottom: 14px; margin-bottom: 4px; }
+
+.logo { font-size: 18px; font-weight: 900; color: #2f5bd3; margin-bottom: 18px; letter-spacing: -.5px; }
+.card-btn { width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; border: 1px solid #dfe3e8; background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 12px; cursor: pointer; color: #1d2430; }
+.card-btn:hover { border-color: #2f5bd3; }
+.card-btn .ic { font-size: 26px; width: 44px; height: 44px; border-radius: 12px; background: #f3f5f8; display: flex; align-items: center; justify-content: center; }
+.card-btn b { display: block; font-size: 16px; }
+.card-btn small { color: #6a7382; font-size: 12.5px; }
+.card-btn .chev { margin-left: auto; color: #a0a8b5; font-size: 20px; }
+.hint { margin-top: 18px; border-radius: 12px; background: #f6f7f9; padding: 12px 14px; font-size: 12.5px; color: #5d6675; }
+
+.illu { height: 150px; border-radius: 14px; background: #f3f5f8; display: flex; align-items: center; justify-content: center; font-size: 54px; margin: 20px 0; }
+.infobox { border-radius: 12px; background: #f6f7f9; padding: 14px; line-height: 1.9; font-size: 13.5px; margin: 14px 0; }
+.addbox { border-radius: 12px; background: #e9eefc; padding: 14px; font-size: 14px; }
+.addbox b { color: #2f5bd3; }
+
+.hero { height: 150px; background: linear-gradient(135deg, #2f5bd3, #5b7fe6); color: #fff; padding: 18px; display: flex; flex-direction: column; justify-content: flex-end; }
+.hero b { font-size: 19px; }
+.hero small { opacity: .85; }
+.hello { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 10px 16px; font-size: 12.5px; color: #5d6675; border-bottom: 1px solid #edf0f3; }
+.pill { font-size: 11px; font-weight: 700; background: #f1f3f6; border-radius: 999px; padding: 1px 8px; color: #3d4654; }
+.sec-h { display: flex; align-items: baseline; justify-content: space-between; padding: 18px 16px 10px; }
+.sec-h b { font-size: 16px; }
+.sec-h button { border: 0; background: none; color: #6a7382; font-size: 12.5px; cursor: pointer; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px; }
+.prod { cursor: pointer; }
+.prod .th { height: 110px; border-radius: 12px; background: #f3f5f8; display: flex; align-items: center; justify-content: center; font-size: 40px; position: relative; }
+.prod .rk { position: absolute; right: 8px; top: 8px; font-size: 11px; font-weight: 800; color: #fff; background: #1d2430; border-radius: 6px; padding: 0 6px; }
+.prod .nm { font-size: 13px; margin-top: 6px; }
+.prod .pr { font-size: 14px; font-weight: 800; }
+.deal { display: flex; align-items: center; gap: 12px; padding: 8px 16px; cursor: pointer; }
+.deal .th { width: 56px; height: 56px; border-radius: 10px; background: #f3f5f8; display: flex; align-items: center; justify-content: center; font-size: 26px; flex: none; }
+.deal .nm { font-size: 13.5px; }
+.deal .pr { font-weight: 800; }
+.deal .dc { color: #d64545; font-weight: 800; margin-right: 4px; }
+.hb { margin: 18px 16px 0; border-radius: 14px; background: #e8f6ef; color: #1b6b48; padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; border: 0; width: calc(100% - 32px); text-align: left; }
+.hb .ic { font-size: 26px; }
+.hb b { display: block; font-size: 14.5px; }
+.hb small { font-size: 12px; opacity: .85; }
+.linkrow { margin: 14px 16px 24px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #dfe3e8; border-radius: 12px; padding: 14px 16px; font-weight: 700; cursor: pointer; background: #fff; width: calc(100% - 32px); color: #1d2430; }
+
+.autobox { border-radius: 12px; border: 1px solid #f1c6c6; background: #fdf3f3; padding: 14px; margin-bottom: 18px; }
+.autobox b { display: block; margin-bottom: 4px; }
+.autobox p { margin: 0 0 10px; color: #b03636; font-size: 13px; }
+.links { display: flex; justify-content: center; gap: 10px; margin-top: 16px; font-size: 13px; color: #6a7382; }
+.links button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0; font-size: 13px; }
+
+.step { border: 1px solid #e3e7ec; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+.step.off { opacity: .45; pointer-events: none; }
+.step h3 { margin: 0 0 4px; font-size: 15px; }
+.ok { color: #1b6b48; font-weight: 700; font-size: 13.5px; margin-top: 6px; }
+.seg { display: flex; gap: 8px; }
+.seg button { flex: 1; height: 42px; border-radius: 10px; border: 1px solid #cfd5de; background: #fff; cursor: pointer; font-weight: 700; color: #1d2430; }
+.seg button.on { background: #1d2430; border-color: #1d2430; color: #fff; }
+.famb { margin-top: 10px; padding: 12px; border-radius: 10px; background: #f6f7f9; }
+.done { text-align: center; padding-top: 40px; }
+.done .ck { width: 64px; height: 64px; border-radius: 50%; background: #e8f6ef; color: #1b6b48; font-size: 32px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+.sum { text-align: left; border-radius: 12px; background: #f6f7f9; padding: 14px; margin-top: 22px; font-size: 13.5px; line-height: 2; }
+.sum span { color: #6a7382; display: inline-block; width: 74px; }
+.resv { border: 1px solid #e3e7ec; border-radius: 14px; padding: 14px; }
+.resv .st { font-size: 11.5px; font-weight: 800; color: #2f5bd3; }
+
+/* 외부(복지관) 화면 */
+.ext { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.ext .ab { background: #5a4632; color: #fff; border-bottom: 0; }
+.ext .ab-chip { background: rgba(255,255,255,.18); color: #fff; }
+.ext-hi { background: #f7f1ea; padding: 16px; font-size: 14px; }
+.ext-hi small { display: block; color: #8a7560; font-size: 12px; }
+.ext-menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 16px; }
+.ext-menu div { height: 70px; border-radius: 10px; background: #f3efe9; display: flex; align-items: center; justify-content: center; font-size: 12.5px; color: #8a7560; }
+.ext-bn { margin: 0 16px 12px; border-radius: 14px; padding: 18px 16px; border: 0; width: calc(100% - 32px); text-align: left; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+.ext-bn b { display: block; font-size: 15px; }
+.ext-bn small { font-size: 12px; opacity: .85; }
+.ext-bn .ic { font-size: 28px; }
+
+/* 모달·토스트 */
+.modal { position: absolute; inset: 0; background: rgba(15,20,30,.45); display: none; align-items: center; justify-content: center; padding: 28px; z-index: 20; }
+.modal.on { display: flex; }
+.mbox { width: 100%; background: #fff; border-radius: 18px; padding: 22px 18px 16px; text-align: center; }
+.mbox h4 { margin: 0 0 8px; font-size: 17px; }
+.mbox p { margin: 0 0 18px; color: #5d6675; font-size: 13.5px; }
+.mbox .row { display: flex; gap: 8px; }
+.mbox .row .btn { height: 46px; font-size: 14px; }
+.spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #e3e7ec; border-top-color: #2f5bd3; margin: 4px auto 14px; animation: sp 0.8s linear infinite; }
+@keyframes sp { to { transform: rotate(360deg); } }
+.toast { position: absolute; left: 16px; right: 16px; bottom: 90px; background: rgba(29,36,48,.94); color: #fff; border-radius: 12px; padding: 12px 14px; font-size: 13px; opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none; z-index: 30; }
+.toast.on { opacity: 1; transform: none; }
+
+@media (max-width: 1180px) {
+  .wrap { grid-template-columns: minmax(0, 390px); }
+  .center { order: -1; }
+}
+@media (max-width: 440px) {
+  .top { padding: 14px 16px 0; }
+  .wrap { padding: 14px 16px 40px; grid-template-columns: minmax(0, 1fr); }
+  .device { width: 100%; height: 760px; padding: 8px; border-radius: 36px; }
+  .phone { border-radius: 29px; }
+}
+</style>
+</head>
+<body class="desc">
+<style>
+.tag.확정 { color: #2f855a; } .tag.변경 { color: #dd6b20; }
+.tabs { display: flex; margin: 0 16px 12px; border-bottom: 1px solid #e3e7ec; }
+.tabs button { flex: 1; border: 0; background: none; padding: 9px 0; font-weight: 700; font-size: 14px; color: #8a93a2; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button.on { color: #1d2430; border-bottom-color: #1d2430; }
+.pill.pri { background: #2f5bd3; color: #fff; }
+.cs { border-radius: 12px; background: #f6f7f9; padding: 12px 14px; font-size: 13px; color: #5d6675; margin-top: 10px; text-align: left; }
+.viewbar { gap: 10px; flex-wrap: wrap; }
+.side-btn { width: 100%; padding: 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); font-weight: 700; cursor: pointer; margin-top: 8px; font-size: 13px; }
+.side-btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; margin-top: 0; }
+.track { list-style: none; margin: 12px 0 0; padding: 0; font-size: 12.5px; }
+.track li { display: flex; gap: 8px; padding: 5px 0; color: var(--muted); }
+.track li i { font-style: normal; width: 18px; height: 18px; flex: none; border-radius: 50%; border: 1.5px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; }
+.track li.ok { color: var(--text); }
+.track li.ok i { background: #2f855a; border-color: #2f855a; color: #fff; }
+.track .ph { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 6px; padding: 0; }
+.revisit { margin-top: 12px; border-radius: 10px; background: #e9eefc; color: #23409a; padding: 10px 12px; font-size: 12.5px; }
+
+/* ── PC 보기 ── */
+.gnb { display: none; }
+body.pc .wrap { grid-template-columns: 300px minmax(0, 1000px); grid-template-areas: "left center" "right center"; max-width: 1380px; }
+body.pc .left { grid-area: left; } body.pc .right { grid-area: right; } body.pc .center { grid-area: center; }
+body.pc .device { width: 1000px; height: 720px; border-radius: 12px; padding: 0; background: #2b2f36; }
+body.pc .phone { border-radius: 12px; }
+body.pc .stbar { display: none; }
+body.pc .url { margin: 0; border-radius: 0; height: 38px; background: #e9ecf0; padding-left: 74px; position: relative; font-size: 12px; }
+body.pc .url::before { content: "● ● ●"; position: absolute; left: 16px; color: #b9bfc8; letter-spacing: 1px; font-size: 10px; }
+body.pc .gnb { display: flex; flex: none; align-items: center; gap: 22px; height: 62px; padding: 0 40px; border-bottom: 1px solid #edf0f3; }
+.gnb .lg { font-weight: 900; color: #2f5bd3; font-size: 19px; letter-spacing: -.5px; white-space: nowrap; }
+.gnb .sr { flex: 1; max-width: 380px; height: 38px; border: 1px solid #cfd5de; border-radius: 19px; display: flex; align-items: center; padding: 0 16px; color: #a0a8b5; font-size: 13px; }
+.gnb .mn { margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: 13px; color: #5d6675; white-space: nowrap; }
+.gnb .mn .ab-chip { margin: 0; }
+body.pc .ab { width: 100%; max-width: 460px; margin: 10px auto 0; border-bottom: 0; padding: 0 18px; }
+body.pc .ab.wide { max-width: 952px; }
+body.pc .ab-back { display: none; }
+body.pc .pad { width: 100%; max-width: 460px; margin: 0 auto; }
+body.pc .foot { width: 100%; max-width: 460px; margin: 0 auto; border-top: 0; padding: 8px 18px 30px; }
+body.pc .hero { height: 210px; padding: 30px 48px; }
+body.pc .hero b { font-size: 26px; }
+body.pc .hello, body.pc .sec-h { max-width: 952px; margin-left: auto; margin-right: auto; }
+body.pc .tabs { max-width: 920px; margin: 0 auto 14px; }
+body.pc .grid { grid-template-columns: repeat(4, 1fr); max-width: 952px; margin: 0 auto; gap: 16px; }
+body.pc .grid.pop { grid-template-columns: repeat(5, 1fr); }
+body.pc .prod .th { height: 150px; }
+body.pc .linkrow { max-width: 920px; margin: 22px auto 34px; }
+body.pc .mbox { max-width: 400px; }
+body.pc .toast { left: 50%; right: auto; width: 380px; transform: translate(-50%, 8px); }
+body.pc .toast.on { transform: translate(-50%, 0); }
+body.pc .ext-hi { padding: 22px 48px; }
+body.pc .ext-menu { grid-template-columns: repeat(6, 1fr); max-width: 952px; margin: 0 auto; }
+body.pc .ext-bn { max-width: 920px; margin: 0 auto 12px; display: flex; }
+body.pc .revisit-in { max-width: 920px; margin: 0 auto; }
+
+/* ── V1.3: 온누리몰(onnuri-mall.co.kr) 디자인 반영 — main #3cc35b / hover #007b1c / Noto Sans KR ── */
+.phone { font-family: "Noto Sans KR", "맑은 고딕", "Malgun Gothic", sans-serif; color: #222; }
+.phone .btn { background: #3cc35b; border-radius: 4px; }
+.phone .btn:hover:not(:disabled) { background: #007b1c; }
+.phone .btn:disabled { background: #cfd8d2; }
+.phone .btn.gh { background: #fff; color: #222; border: 1px solid #ddd; }
+.phone .btn.gh:hover { background: #f8f8f8; }
+.phone .inp { border: 1px solid #ddd; border-radius: 4px; height: 46px; padding: 0 16px; font-size: 15px; color: #222; }
+.phone .inp:focus { outline: 0; border-color: #222; }
+.phone .ro { border-radius: 4px; background: #f8f8f8; border: 1px solid #ddd; color: #222; }
+.phone .chk input { accent-color: #3cc35b; }
+.phone .banner { background: #eaf8ed; color: #007b1c; border-radius: 4px; }
+.phone .ab-chip { color: #007b1c; background: #eaf8ed; }
+.phone .hero { background: linear-gradient(135deg, #3cc35b, #20a046); }
+.phone .tabs button.on { color: #222; border-bottom-color: #3cc35b; }
+.phone .pill.pri { background: #3cc35b; }
+.phone .addbox { background: #eaf8ed; border-radius: 4px; }
+.phone .addbox b { color: #007b1c; }
+.phone .spin { border-top-color: #3cc35b; }
+.phone .deal .dc, .phone .dcr { color: #f0431a; }
+.phone .infobox { border-radius: 4px; background: #f8f8f8; }
+.gnb .lg { color: #3cc35b; }
+.gnb .lg small { color: #222; font-weight: 700; font-size: 13px; margin-left: 4px; }
+.gnb .sr { border: 2px solid #3cc35b; border-radius: 4px; }
+.qlinks { display: none; }
+body.pc .qlinks { display: flex; flex: none; gap: 22px; height: 44px; align-items: center; padding: 0 40px; border-bottom: 1px solid #eee; font-size: 13.5px; font-weight: 700; color: #222; white-space: nowrap; overflow: hidden; }
+body.pc .qlinks span:first-child { color: #3cc35b; }
+.stepBox { display: flex; align-items: center; margin: 2px 0 20px; }
+.stepBox .tit { flex: 1; font-size: 20px; font-weight: 700; color: #222; }
+.stepBox .step { position: relative; display: flex; align-items: center; border: 0; border-radius: 0; padding: 0; margin: 0; }
+.stepBox .step:before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: #ddd; z-index: 0; }
+.stepBox .step span { position: relative; z-index: 1; width: 8px; height: 8px; border-radius: 50%; background: #888; font-size: 0; display: inline-flex; align-items: center; justify-content: center; }
+.stepBox .step span + span { margin-left: 12px; }
+.stepBox .step span.on { width: 24px; height: 24px; background: #000; color: #fff; font-size: 11px; font-weight: 700; }
+.terms .chk { font-size: 14.5px; padding: 10px 0; }
+.terms .chk.all { font-size: 16px; }
+.terms .go { border: 0; background: none; font-size: 18px; color: #aaa; cursor: pointer; padding: 0 2px; }
+.rcv { display: flex; gap: 16px; padding: 0 0 8px 30px; font-size: 13px; color: #666; }
+.rcv label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+.rcv input { accent-color: #3cc35b; }
+.idrow { display: flex; gap: 8px; }
+.idrow .inp { flex: 1; }
+.idrow .btn { width: 92px; flex: none; height: 46px; font-size: 14px; }
+.okt { font-size: 12px; margin-top: 4px; color: #3cc35b; }
+.ngt { font-size: 12px; margin-top: 4px; color: #dc512f; }
+.kakao { height: 50px; border: 0; border-radius: 4px; background: #fee500; color: #191919; font-weight: 700; font-size: 15px; width: 100%; cursor: pointer; margin-top: 10px; }
+.successJoin { padding: 33px 16px 40px; border-radius: 8px; text-align: center; background: #f8f8f8; margin-top: 10px; }
+.successJoin i { display: flex; width: 60px; height: 60px; margin: 0 auto; border-radius: 50%; background: #3cc35b; color: #fff; font-style: normal; font-size: 30px; align-items: center; justify-content: center; }
+.successJoin .tit { margin-top: 11px; font-size: 22px; font-weight: 700; color: #222; }
+.successJoin .text { margin-top: 4px; font-size: 16px; font-weight: 500; color: #222; }
+.successJoin .subText { margin-top: 4px; font-size: 13px; color: #666; }
+.termbody { text-align: left; max-height: 260px; overflow: auto; font-size: 13px; color: #444; line-height: 1.7; background: #f8f8f8; border-radius: 4px; padding: 12px; }
+.mfoot { padding: 20px 16px 26px; background: #f8f8f8; font-size: 11.5px; color: #888; line-height: 1.7; }
+.mfoot b { color: #222; font-size: 13px; }
+body.pc .mfoot { padding: 24px calc((100% - 920px) / 2); }
+
+/* ── V1.4: 온누리몰 회원정보 입력 화면(onnuri_join.html) 반영 ── */
+.fld { margin-bottom: 20px; position: relative; }
+.fld > label { display: block; font-size: 14px; color: #444; margin-bottom: 8px; }
+.req::after { content: ""; display: inline-block; width: 5px; height: 5px; background: #e8452c; border-radius: 50%; margin-left: 5px; vertical-align: middle; }
+.phone .fld .inp, .phone .fld .ro { border-radius: 3px; }
+.phone .inp:focus { border-color: #3cc35b; }
+.phone .inp::placeholder { color: #b5b5b5; font-size: 12.5px; }
+.phone select.inp { padding: 0 8px; }
+.phone .inp:disabled { background: #f7f7f7; color: #222; }
+.frow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.frow > span { color: #333; }
+.frow .w1 { width: 78px; flex: none; }
+.frow .w2, .frow .w3, .frow .w2b { flex: 1; min-width: 0; }
+.frow .w4 { width: 100%; }
+body.pc .frow { flex-wrap: nowrap; }
+body.pc .frow .w1 { width: 150px; } body.pc .frow .w2 { width: 120px; flex: none; } body.pc .frow .w3 { width: 130px; flex: none; }
+body.pc .frow .w2b { width: 150px; flex: none; } body.pc .frow .w4 { width: 250px; }
+.btn-line { height: 46px; padding: 0 14px; background: #fff; border: 1px solid #222; border-radius: 3px; font-size: 14px; font-weight: 700; cursor: pointer; color: #222; flex: none; }
+.btn-line.done { border-color: #3cc35b; color: #3cc35b; }
+.fradio { display: flex; gap: 18px; margin-left: 6px; font-size: 14px; }
+.fradio label { display: flex; align-items: center; gap: 6px; }
+.fradio input { accent-color: #222; width: 18px; height: 18px; }
+.notice { color: #d9441c; font-size: 13.5px; margin: -10px 0 18px; }
+.jtop { display: none; }
+body.pc .jtop { display: block; text-align: center; }
+.jtop .crumb { text-align: left; font-size: 13px; color: #333; padding-top: 4px; }
+.jtop .crumb span { color: #aaa; margin: 0 5px; }
+.jtop .ptitle { font-size: 30px; font-weight: 700; margin: 22px 0 30px; color: #222; }
+body.pc .ab.join { display: none; }
+body.pc .pad.join, body.pc .foot.join { max-width: 620px; }
+.gnb .lg b { color: #3cc35b; }
+.gnb .lg { color: #222; display: flex; align-items: center; gap: 4px; font-size: 22px; }
+.gnb .sr { border: 1.5px solid #3cc35b; border-radius: 30px; justify-content: space-between; min-width: 0; white-space: nowrap; gap: 8px; }
+.gnb .sr span:first-child { overflow: hidden; text-overflow: ellipsis; }
+body.pc .gnb { gap: 16px; padding: 0 32px; }
+body.pc #screen { overflow-y: auto; display: block; }
+body.pc #screen .sc { overflow: visible; }
+body.pc #screen .foot { padding-bottom: 50px; }
+body.pc #screen .ext { display: block; }
+.gnb .gift { font-size: 11px; color: #e8452c; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.gnb .gift b { color: #222; font-size: 13px; }
+body.pc .gnb { height: 76px; }
+body.pc .qlinks { align-items: flex-end; height: 46px; padding-bottom: 0; }
+body.pc .qlinks span { padding-bottom: 12px; }
+body.pc .qlinks span:first-child { color: #222; }
+body.pc .qlinks .allcat { background: #3cc35b; color: #fff; padding: 12px 34px; border-radius: 10px 10px 0 0; }
+</style>
+
+<style>
+/* ── V1.5: 회원 전용관 서비스 화면 안내(안) 반영 ── */
+.gl { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; color: #1d3f7a; white-space: nowrap; }
+.gl i { width: 22px; height: 14px; border-radius: 3px; background: linear-gradient(180deg, #d9342b 0 33%, #1d3f7a 33% 66%, #2aa37a 66%); display: inline-block; }
+.gl small { font-size: 9px; font-weight: 700; color: #8a93a2; border: 1px dashed #b5bdc9; border-radius: 3px; padding: 0 3px; }
+.exh { flex: none; display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 14px; border-bottom: 1px solid #edf0f3; font-size: 13px; }
+.exh .x { color: #aaa; }
+.exh .on { font-weight: 900; color: #3cc35b; } .exh .on b { color: #222; }
+.exh nav { margin-left: auto; display: none; gap: 18px; color: #555; font-size: 13px; }
+body.pc .exh { height: 62px; padding: 0 calc((100% - 952px) / 2); font-size: 15px; }
+body.pc .exh nav { display: flex; }
+.xin { padding: 0 16px; }
+body.pc .xin { max-width: 952px; margin: 0 auto; }
+.xhero { background: linear-gradient(120deg, #1d55b8, #2f7ae0); color: #fff; padding: 22px 16px 24px; }
+.xhero .chip { display: inline-block; font-size: 10.5px; font-weight: 700; background: rgba(255,255,255,.18); border-radius: 999px; padding: 2px 9px; }
+.xhero h2 { margin: 10px 0 6px; font-size: 21px; line-height: 1.35; }
+.xhero h2 em { font-style: normal; color: #ffd84d; }
+.xhero p { margin: 0; font-size: 12px; opacity: .85; }
+body.pc .xhero { padding: 40px calc((100% - 952px) / 2); }
+body.pc .xhero h2 { font-size: 30px; }
+.xst { font-size: 12.5px; padding: 10px 16px; background: #f6f8fb; color: #3d4654; border-bottom: 1px solid #edf0f3; }
+body.pc .xst { padding: 10px calc((100% - 952px) / 2); }
+.xh { display: flex; align-items: baseline; justify-content: space-between; margin: 20px 0 10px; }
+.xh b { font-size: 16px; } .xh small { font-size: 11px; color: #8a93a2; }
+.bc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.bc div { background: #eef3fc; border-radius: 10px; padding: 12px 8px; text-align: center; }
+.bc b { display: block; font-size: 19px; color: #1d55b8; }
+.bc span { font-size: 11px; color: #4a5462; line-height: 1.4; display: block; margin-top: 3px; }
+.oc { display: grid; grid-template-columns: 1fr; gap: 8px; }
+body.pc .oc { grid-template-columns: repeat(4, 1fr); }
+.oc div { background: #e9f7ee; border-radius: 10px; padding: 11px 12px; display: flex; gap: 10px; align-items: center; }
+.oc i { font-style: normal; font-size: 20px; width: 34px; height: 34px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; flex: none; }
+.oc b { display: block; font-size: 13px; color: #157a3c; } .oc span { font-size: 11.5px; color: #4a5462; }
+.xnote { font-size: 10.5px; color: #8a93a2; margin-top: 6px; }
+.xplan { display: grid; gap: 10px; }
+body.pc .xplan { grid-template-columns: 1.2fr 1fr; align-items: center; }
+.xplan .bn { height: 130px; border-radius: 12px; background: linear-gradient(135deg, #6b3a1f, #b0642d); color: #fff; display: flex; align-items: flex-end; padding: 14px; font-weight: 800; font-size: 17px; }
+.xcat { display: flex; gap: 8px; flex-wrap: wrap; }
+.xcat span { flex: 1; min-width: 56px; text-align: center; font-size: 11px; color: #555; }
+.xcat span i { font-style: normal; display: flex; width: 46px; height: 46px; margin: 0 auto 4px; border-radius: 50%; background: #f3f5f8; align-items: center; justify-content: center; font-size: 22px; }
+.ctabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; }
+.ctabs button { flex: none; border: 1px solid #dfe3e8; background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 12.5px; cursor: pointer; color: #222; }
+.ctabs button.on { background: #1d2430; border-color: #1d2430; color: #fff; }
+.tg50 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+body.pc .tg50 { grid-template-columns: repeat(5, 1fr); }
+.tp { cursor: pointer; }
+.tp .th { position: relative; height: 120px; border-radius: 12px; background: #f3f5f8; display: flex; align-items: center; justify-content: center; font-size: 44px; }
+.tp .rk { position: absolute; left: 6px; top: 6px; min-width: 20px; height: 20px; border-radius: 5px; background: #374151; color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.tp .rk.top { background: #f0435a; }
+.tp .lw { position: absolute; right: 6px; bottom: 6px; font-size: 10px; color: #f0435a; background: #fff; border: 1px solid #f7b7c0; border-radius: 4px; padding: 0 4px; }
+.tp .mk { font-size: 11px; color: #1d9a4a; font-weight: 700; margin-top: 6px; }
+.tp .nm { font-size: 12.5px; line-height: 1.35; }
+.tp .op { font-size: 10.5px; color: #aaa; text-decoration: line-through; }
+.tp .pr { font-weight: 800; font-size: 14px; } .tp .pr em { font-style: normal; color: #f0435a; margin-right: 4px; }
+.allbtn { display: block; width: 100%; max-width: 420px; margin: 20px auto 0; height: 52px; border: 0; border-radius: 6px; background: #1d9a4a; color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; }
+.xfoot { margin-top: 26px; padding: 16px; text-align: center; font-size: 11px; color: #8a93a2; background: #f6f8fb; }
+.rbn { flex: none; background: #f0393b; color: #fff; text-align: center; font-weight: 900; font-style: italic; font-size: 12.5px; padding: 6px 8px; }
+.rbn b { color: #ffe600; }
+body.pc .rbn { font-size: 17px; padding: 10px; }
+.mbn { margin: 12px 16px 0; height: 120px; border-radius: 12px; background: linear-gradient(135deg, #f7c948, #e8742c); color: #fff; display: flex; align-items: flex-end; padding: 14px; font-weight: 900; font-size: 20px; }
+body.pc .mbn { max-width: 920px; margin: 16px auto 0; height: 190px; font-size: 28px; }
+.icg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; padding: 16px; }
+body.pc .icg { grid-template-columns: repeat(8, 1fr); max-width: 952px; margin: 0 auto; }
+.icg span { text-align: center; font-size: 10.5px; color: #555; }
+.icg span i { font-style: normal; display: flex; width: 44px; height: 44px; margin: 0 auto 4px; border-radius: 12px; background: #f3f5f8; align-items: center; justify-content: center; font-size: 21px; }
+.sech { text-align: center; font-weight: 800; font-size: 15px; margin: 10px 0 12px; }
+.pd { padding: 0 16px 20px; }
+body.pc .pd { max-width: 952px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 36px; padding-top: 20px; }
+.pd .im { height: 240px; border-radius: 12px; background: #fbeeee; display: flex; align-items: center; justify-content: center; font-size: 110px; margin-top: 12px; }
+body.pc .pd .im { height: 360px; margin-top: 0; }
+.pd h3 { font-size: 16px; margin: 14px 0 4px; line-height: 1.4; }
+.pd .op { color: #aaa; text-decoration: line-through; font-size: 13px; }
+.pd .pr { font-size: 22px; font-weight: 800; } .pd .pr em { font-style: normal; color: #3cc35b; font-size: 18px; margin-left: 6px; }
+.pd dl { display: grid; grid-template-columns: 76px 1fr; gap: 6px 10px; font-size: 12.5px; margin: 14px 0; } .pd dt { color: #888; }
+.pd .gc { color: #e8452c; font-size: 12px; margin-top: 8px; }
+.pbtns { display: flex; gap: 8px; }
+.pbtns button { flex: 1; height: 48px; border-radius: 4px; font-weight: 800; font-size: 14px; cursor: pointer; border: 1px solid #222; background: #fff; color: #222; }
+.pbtns .gift { border-color: #3cc35b; color: #3cc35b; }
+.pbtns .buy { border: 0; background: #3cc35b; color: #fff; }
+.od { padding: 0 16px 20px; }
+body.pc .od { max-width: 952px; margin: 0 auto; display: grid; grid-template-columns: 1.6fr 1fr; gap: 28px; }
+.od h4 { font-size: 15px; margin: 18px 0 8px; }
+.od .bx { border: 1px solid #e3e7ec; border-radius: 8px; padding: 12px; font-size: 13px; line-height: 1.7; }
+.pay { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pay button { height: 46px; border: 1px solid #e3e7ec; border-radius: 6px; background: #fff; font-size: 11px; cursor: pointer; color: #222; }
+.pay button.on { border-color: #3cc35b; background: #eaf8ed; font-weight: 700; }
+.p7 { margin-top: 10px; border-radius: 8px; background: #fff1e5; color: #c2410c; font-weight: 800; font-size: 13px; padding: 10px 12px; }
+.sum2 { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+.sum2.t { font-weight: 800; font-size: 16px; border-top: 1px solid #eee; margin-top: 6px; padding-top: 10px; }
+.wf { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.wfh { flex: none; display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 14px; border-bottom: 1px solid #e5e5e5; }
+.wfh .sr2 { flex: 1; height: 32px; border: 1px solid #2f6fdc; border-radius: 4px; color: #aaa; font-size: 12px; display: flex; align-items: center; padding: 0 10px; }
+.wfh .lgn { font-size: 11.5px; font-weight: 700; color: #6b4e00; background: #ffd24d; border-radius: 4px; padding: 4px 8px; white-space: nowrap; }
+.wtab { flex: none; display: flex; gap: 14px; padding: 10px 14px; font-size: 12.5px; color: #444; border-bottom: 1px solid #eee; overflow-x: auto; white-space: nowrap; }
+.wtab .on { background: #1f5fdc; color: #fff; border-radius: 4px; padding: 2px 8px; font-weight: 700; }
+.wgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px; }
+body.pc .wgrid { grid-template-columns: repeat(4, 1fr); max-width: 952px; margin: 0 auto; }
+.wgrid span, .wgrid button { height: 44px; border: 1px solid #e3e7ec; border-radius: 8px; display: flex; align-items: center; padding: 0 12px; font-size: 12.5px; color: #888; background: #fff; }
+.wgrid button { border: 2px solid #f0435a; color: #157a3c; font-weight: 800; cursor: pointer; }
+.mo-only { } body.pc .mo-only { display: none !important; }
+.apple { height: 50px; border: 0; border-radius: 4px; background: #000; color: #fff; font-weight: 700; font-size: 15px; width: 100%; cursor: pointer; margin-top: 8px; }
+.malert h4 { color: #6a7382; font-size: 14px; }
+.malert p { color: #222; font-size: 14.5px; line-height: 1.6; }
+.malert p b { color: #1d55b8; }
+</style>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* ── exanadu SB 뷰어 UI 가이드 적용 (뷰어 틀: sbbar → tabbar → rail / stage / panel) ── */
+:root {
+  --font: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --ink0: #0a0a0b; --ink: #1a1a1a; --gr1: #3f3f46; --gr2: #71717a; --gr3: #a1a1aa;
+  --ln: #e4e4e7; --ln2: #f4f4f5; --vbg: #f4f5f7; --paper: #fff; --stage: #e9eaee;
+  --black: #18181b; --red: #e5202e; --blue: #2563eb;
+}
+html, body { height: 100%; }
+body { margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; font: 400 14px/1.5 var(--font); color: var(--ink); background: var(--vbg); }
+.sbbar { flex: none; height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 20px; background: var(--paper); border-bottom: 1px solid var(--ln); }
+.xlogo { font: 800 15px var(--font); color: var(--ink0); letter-spacing: -.01em; }
+.xpno { font: 700 12px var(--font); color: var(--gr3); letter-spacing: .12em; }
+.xtitle { font: 700 14px var(--font); color: var(--ink); margin-left: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xver { font: 700 11px var(--font); color: var(--gr2); border: 1px solid var(--ln); border-radius: 4px; padding: 1px 6px; }
+.sbbar .sp { flex: 1; }
+.mk { display: flex; align-items: center; gap: 6px; font: 600 12.5px var(--font); color: var(--gr1); cursor: pointer; }
+.mk input { accent-color: var(--black); width: 15px; height: 15px; }
+.tabbar { flex: none; height: 52px; display: flex; align-items: center; gap: 26px; padding: 0 28px; background: var(--paper); border-bottom: 1px solid var(--ln); }
+.tab { border: 0; background: none; height: 52px; padding: 0; font: 700 13.5px var(--font); letter-spacing: -.01em; color: var(--gr3); border-bottom: 2px solid transparent; cursor: pointer; }
+.tab.on { color: var(--ink0); border-bottom-color: var(--ink0); }
+.tab em { font: 800 12px var(--font); font-style: normal; background: var(--ln2); color: var(--gr2); padding: 1px 6px; border-radius: 999px; margin-left: 5px; }
+.tab.on em { background: var(--black); color: #fff; }
+.view { flex: 1; display: flex; min-height: 0; }
+.rail { width: 210px; flex: none; background: var(--paper); border-right: 1px solid var(--ln); padding: 14px 10px; overflow-y: auto; }
+.rl { font: 700 11px var(--font); color: var(--gr3); letter-spacing: .3px; margin: 4px 6px 8px; }
+.rl + #jumps { margin-bottom: 14px; }
+#jumps button { display: block; width: 100%; text-align: left; border: 0; background: none; border-radius: 8px; padding: 8px 10px; margin-bottom: 2px; cursor: pointer; color: var(--ink); font-family: var(--font); }
+#jumps button:hover { background: var(--ln2); }
+#jumps .rc { font: 700 10.5px var(--font); color: var(--gr3); margin-right: 6px; }
+#jumps b { font: 700 13px var(--font); }
+#jumps small { display: block; font: 400 11px var(--font); color: var(--gr2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#jumps button.on { background: var(--black); color: #fff; }
+#jumps button.on .rc, #jumps button.on small { color: var(--gr3); }
+.rs { font: 700 11px var(--font); color: var(--gr2); margin: 12px 6px 6px; }
+.rchips { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 4px; }
+.chip { padding: 6px 14px; border: 1px solid #d4d4d8; border-radius: 999px; font: 600 12.5px var(--font); background: #fff; color: var(--gr1); cursor: pointer; white-space: nowrap; }
+.rchips .chip { padding: 4px 10px; font-size: 11.5px; }
+.chip.on, .chip[aria-pressed="true"], label.chip:has(input:checked) { background: var(--black); border-color: var(--black); color: #fff; }
+label.chip input { display: none; }
+.rail select { width: calc(100% - 8px); margin: 0 4px; height: 32px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 8px; font: 500 12px var(--font); background: #fff; color: var(--ink); }
+.rbtn { display: block; width: calc(100% - 8px); margin: 8px 4px 0; height: 36px; border: 1px solid #d4d4d8; border-radius: 8px; background: #fff; font: 700 12.5px var(--font); cursor: pointer; color: var(--ink); }
+.rbtn.pri { background: var(--black); border-color: var(--black); color: #fff; margin-top: 14px; }
+.stage { flex: 1; min-width: 0; background: var(--stage); display: flex; flex-direction: column; }
+.stgbar { flex: none; height: 50px; display: flex; align-items: center; gap: 6px; padding: 0 16px; overflow-x: auto; }
+.stgbar .sep { width: 1px; height: 20px; background: #d4d4d8; margin: 0 6px; flex: none; }
+.stwrap { flex: 1; min-height: 0; overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding: 6px 16px 24px; }
+.xpanel { width: 440px; flex: none; background: var(--paper); border-left: 1px solid var(--ln); overflow-y: auto; padding: 18px 18px 30px; }
+.pv { display: none; } .pv.on { display: block; }
+.ptop .pid { font: 700 11px var(--font); color: var(--gr3); letter-spacing: .12em; }
+.ptop h2 { font: 800 17px var(--font); letter-spacing: -.02em; margin: 4px 0 14px; color: var(--ink); }
+.ph3 { font: 800 14px var(--font); margin: 4px 0 8px; }
+.ph3 + .track { margin-top: 0; margin-bottom: 18px; }
+.xpanel .log { max-height: none; }
+.xlegend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font: 400 11.5px var(--font); color: var(--gr2); align-items: center; }
+/* 설명 카드 */
+.card { border: 1px solid #e3e3e3; border-radius: 12px; background: #fff; margin-bottom: 10px; overflow: hidden; cursor: default; transition: border-color .15s, box-shadow .15s; }
+.card[data-ref] { cursor: pointer; }
+.card-h { min-height: 42px; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-bottom: 1px solid var(--ln2); }
+.card-h b { font: 800 13.5px/1.4 var(--font); flex: 1; min-width: 0; color: var(--ink); }
+.sbm { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--red); color: #fff; font: 800 12px var(--font); flex: none; }
+.sbm.mp { background: var(--gr2); } .sbm.ex { background: var(--black); }
+.stag { border: 1px solid #e4e4e7; color: #71717a; border-radius: 4px; padding: 2px 6px; font: 600 10.5px var(--font); white-space: nowrap; flex: none; }
+.card-b { padding: 10px 14px 12px; display: grid; grid-template-columns: 64px 1fr; gap: 4px 8px; }
+.card-b .lb { font: 700 11px var(--font); color: var(--gr2); letter-spacing: .2px; padding-top: 2px; }
+.card-b ul { margin: 0; padding-left: 16px; font: 400 12.5px/1.6 var(--font); color: #27272a; }
+.card-b .nxt { grid-column: 2; font: 400 11px var(--font); color: var(--gr3); }
+.card.nx { opacity: .55; }
+.card.hl, .card.hit { border-color: var(--black); box-shadow: 0 0 0 2px rgba(24,24,27,.08); }
+/* 폰 프레임 390×844, 10px #18181b, radius 44 */
+.device { width: 390px; height: 844px; padding: 0; background: #fff; border: 10px solid var(--black); border-radius: 44px; box-shadow: 0 20px 50px rgba(0,0,0,.18); overflow: hidden; flex: none; }
+.phone { border-radius: 34px; }
+body.pc .device { width: 1000px; height: 720px; border: 0; border-radius: 12px; background: #2b2f36; }
+body.pc .phone { border-radius: 12px; }
+/* 마커: 영역 오른쪽 위 빨간 알약, 목업 추가(M)는 회색 */
+body.desc #screen [data-n]::after { left: auto; right: -8px; top: -10px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; border: 0; background: var(--red); font: 800 12px/22px var(--font); box-shadow: none; }
+body.desc #screen [data-n^="M"]::after { background: var(--gr2); }
+body.desc #screen [data-in]::after { left: auto; right: 8px; top: 8px; }
+body.desc #screen [data-n].hl { outline: 2px solid var(--black); outline-offset: 2px; }
+@media (max-width: 1100px) {
+  body { height: auto; overflow: auto; }
+  .view { flex-direction: column; }
+  .rail, .xpanel { width: auto; border: 0; }
+}
+</style>
+
+<div class="sbbar">
+  <span class="xlogo">exanadu</span><span class="xpno">GEPS</span>
+  <span class="xtitle">온누리시장 회원가입 목업 · 공무원연금공단 회원 전용관</span><span class="xver">V1.5</span>
+  <span class="sp"></span>
+  <label class="mk"><input type="checkbox" id="markerChk" checked>마커</label>
+</div>
+<div class="tabbar" id="tabbar">
+  <button type="button" class="tab on" data-tab="desc">기능정의<em id="cntDesc">0</em></button>
+  <button type="button" class="tab" data-tab="journey">여정 · 로그<em id="cntLog">0</em></button>
+</div>
+
+<div class="view">
+  <aside class="rail">
+    <div class="rl">MO · PC 화면</div>
+    <div id="jumps"></div>
+    <div class="rl">시나리오</div>
+    <div class="rs">진입 경로</div>
+    <div class="rchips">
+      <label class="chip"><input type="radio" name="path" value="GEPS" checked>공무원연금복지몰</label>
+      <label class="chip"><input type="radio" name="path" value="DIRECT">URL 직접 접속</label>
+    </div>
+    <div class="rs">회원 상태 (CI 기준)</div>
+    <div class="rchips">
+      <label class="chip"><input type="radio" name="member" value="new" checked>신규</label>
+      <label class="chip"><input type="radio" name="member" value="onnuri">① 온누리</label>
+      <label class="chip"><input type="radio" name="member" value="kt">② KT멤버십</label>
+      <label class="chip"><input type="radio" name="member" value="poba">③ POBA누리</label>
+      <label class="chip"><input type="radio" name="member" value="health">④ 헬스케어</label>
+      <label class="chip"><input type="radio" name="member" value="linked">공단 ID 연결</label>
+      <label class="chip"><input type="radio" name="member" value="mismatch">성명 불일치</label>
+    </div>
+    <div id="autoGrp"><div class="rs">자동 로그인(SSO) 결과</div>
+      <select id="auto"><option value="ok">성공</option><option value="missing">실패 — 값 누락</option><option value="name">실패 — 성명 불일치</option><option value="expired">실패 — 세션 만료</option></select></div>
+    <button type="button" class="rbtn pri" id="runBtn">시나리오 시작</button>
+    <button type="button" class="rbtn" id="journeyBtn">최초 방문 → SSO 여정</button>
+  </aside>
+
+  <main class="stage">
+    <div class="stgbar">
+      <span id="devToggle" style="display:flex;gap:6px"><button type="button" class="chip" data-dev="mo" aria-pressed="true">모바일</button><button type="button" class="chip" data-dev="pc" aria-pressed="false">PC</button></span>
+      <span class="sep"></span>
+      <button type="button" class="chip" id="revisitBtn">↻ 복지몰 재방문</button>
+      <button type="button" class="chip" id="directBtn">↗ URL 직접 접속</button>
+    </div>
+    <div class="stwrap" id="stwrap">
+      <div class="device" id="device">
+        <div class="phone" id="phone">
+          <div class="stbar"><span>9:41</span><span>●●● ▮</span></div>
+          <div class="url">🔒 <span id="url"></span></div>
+          <div id="screen"></div>
+          <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+          <div class="toast" id="toast"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="xpanel">
+    <div class="pv on" data-pv="desc" id="descPanel">
+      <div class="ptop"><div class="pid" id="curId"></div><h2 id="curNm"></h2></div>
+      <div id="fd"></div>
+      <div class="xlegend"><span class="sbm">1</span>SB 기능 번호 <span class="sbm ex">E1</span>예외 <span class="sbm mp">M1</span>목업에서 추가</div>
+    </div>
+    <div class="pv" data-pv="journey">
+      <div class="ph3">회원 이동(SSO) 여정</div>
+      <ul class="track" id="track"></ul>
+      <div class="ph3">진입 · 판별 로그</div>
+      <ul class="log" id="log"></ul>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  var tabs = document.querySelectorAll('#tabbar .tab');
+  tabs.forEach(function (t) { t.addEventListener('click', function () {
+    tabs.forEach(function (x) { x.classList.toggle('on', x === t); });
+    document.querySelectorAll('.pv').forEach(function (p) { p.classList.toggle('on', p.dataset.pv === t.dataset.tab); });
+  }); });
+  var dev = document.getElementById('device'), wrap = document.getElementById('stwrap');
+  function fit() {
+    var pc = document.body.classList.contains('pc'), w = pc ? 1000 : 390, h = pc ? 720 : 844;
+    var z = Math.min(1, (wrap.clientWidth - 32) / w, (wrap.clientHeight - 30) / h);
+    dev.style.zoom = z > 0.3 ? z.toFixed(3) : 0.3;
+  }
+  new ResizeObserver(fit).observe(wrap);
+  new MutationObserver(fit).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  fit();
+})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var USER = { name: '홍길동', gid: 'G2024001', phone: '010-1234-5678', mail: 'member@example.com' };
+  var CUST = { GEPS: '공무원연금공단', ONNURI: '온누리시장', KT: 'KT멤버십', POBA: 'POBA누리', HEALTH: '이제너두 헬스케어(제휴처)' };
+  var TOP = [
+    ['경동시장', '수능 응원 찹쌀떡 30개입', 19800, 7, 18414, '반찬/가공', '🍡'], ['망원시장', '해남 꿀고구마 5kg 특상', 22000, 28, 15900, '농산물', '🍠'],
+    ['남대문시장', '한돈 삼겹살 구이용 500g', 14900, 20, 11900, '축산물', '🥩'], ['통인시장', '시장 수제 배추김치 3kg', 26000, 24, 19800, '반찬/가공', '🥬'],
+    ['광장시장', '국산 손질 고등어 10팩', 23000, 27, 16900, '수산물', '🐟'], ['자갈치시장', '고랭지 절임배추 20kg (김장용)', 49000, 19, 39900, '농산물', '🥬'],
+    ['서문시장', '한우 국거리 300g 1+등급', 17500, 21, 13900, '축산물', '🥩'], ['중앙시장', '통영 생굴 1kg 김장용', 19000, 22, 14900, '수산물', '🦪'],
+    ['모란시장', '청송 부사 사과 3kg 가정용', 27000, 26, 19900, '농산물', '🍎'], ['부평깡통시장', '수제 떡갈비 1kg (10장)', 21000, 24, 15900, '반찬/가공', '🍖']];
+  var CATS = ['전체', '농산물', '축산물', '수산물', '반찬/가공', '건강'];
+  var FAIL = {
+    missing: '공단에서 전달된 회원 정보가 없어 자동 로그인되지 않았어요. 아이디로 로그인해 주세요.',
+    name: '공단 회원 정보와 온누리 회원 정보가 일치하지 않아요. 아이디로 로그인해 주세요.',
+    expired: '로그인 유효 시간이 지났어요. 다시 시도해 주세요.'
+  };
+  var FAILNM = { missing: '값 누락', name: '성명 불일치', expired: '세션 만료' };
+
+  var META = {
+    G:   ['PC-01 / MW-01', '공무원연금복지몰 · 온라인쇼핑몰 (공단 사이트 · 예시)', 'welfare.example.com/shop'],
+    S4:  ['JOIN-04', 'S-4 공단 회원 전용관', '/geps'],
+    S6:  ['JOIN-06', 'S-6 온누리시장 메인 (공단 로고 적용)', '/'],
+    S7:  ['JOIN-07', 'S-7 상품 상세', '/goods'],
+    S5:  ['JOIN-05', 'S-5 로그인', '/login/login'],
+    S2a: ['JOIN-02', 'S-2 회원가입 · 약관동의 (1/3)', '/join/agree'],
+    S2b: ['JOIN-02', 'S-2 회원가입 · 회원정보 입력 + 본인인증 (2/3)', '/join/info'],
+    S2d: ['JOIN-02', 'S-2 회원가입 · 가입완료 (3/3)', '/join/success'],
+    S8:  ['JOIN-08', 'S-8 주문결제', '/order'],
+    S8d: ['JOIN-08', 'S-8 주문 완료', '/order/complete']
+  };
+  var DESC = {
+    G: { c: '공단 사이트 영역 — 참고용 와이어프레임 (공단 협의: 복지몰 PC·모바일 메뉴에 「온누리시장」 링크 등록)', items: [
+      { n: '1', t: '온라인쇼핑몰 > 「온누리시장」', d: ['클릭 시 공단 회원 전용관(/geps)으로 이동', 'URL 파라미터 + 성명 + 공단 ID 전달', '공단 ID 연결 회원 → 자동 로그인(SSO) / 미연결 → 비회원으로 전용관 진입'] },
+      { n: 'M1', t: '재방문 안내', tag: '목업', d: ['재방문 시 자동 로그인 대상임을 목업에서만 표시'] }] },
+    S4: { c: '서비스 화면 안내(안) PC-02 / MW-02 기준. 비회원도 이용 가능, 회원가입은 최초 구매 시', items: [
+      { n: '1', t: '전용관 첫 화면', d: ['헤더: 공단 로고 × 온누리시장, 전용 기획전 · 회원 혜택 · 이용 안내 (PC)', '"전국 전통시장의 신선함, 공단 회원 전용 혜택으로 만나세요"'] },
+      { n: 'M1', t: '회원 상태 표시', tag: '목업', d: ['로그인(자동 로그인 포함) / 비회원 상태 표시 — 안내(안)에 없는 영역'] },
+      { n: '2', t: '공단 회원 전용 혜택', tag: '확인필요', d: ['1% 구매하는 모든 상품 상시 적립 / 전용 쿠폰·기획전 / 직송', '적립 시점: 안내(안) "상시 적립" ↔ 회의 "월 1회 일괄(내부) vs 구매확정 후 실시간(공단)" 미확정'] },
+      { n: '3', t: '온누리시장 혜택 (모든 회원 공통)', d: ['디지털 온누리상품권 결제(충전 시 7% 할인) · 상인 직판 · 오늘출발/산지 직송 · 우수가맹점 기획전', '※ 할인율·혜택 문구는 운영 정책에 따라 변경 가능'] },
+      { n: '4', t: '공단 회원 전용 기획전', d: ['공단 일정에 맞춘 시즌 기획전·회원 감사전', '공단 협의: 배너·혜택 문구 검토·승인, 공단 로고 사용 승인'] },
+      { n: '5', t: '최저가 TOP 50', d: ['판매 데이터 기반 인기 최저가 상품, 매일 오전 갱신', '카테고리 탭: 전체·농산물·축산물·수산물·반찬/가공·건강', '상품 클릭 → 상품 상세(S-7)'] },
+      { n: '6', t: '온누리시장 전체보기', d: ['온누리시장 메인(S-6)으로 이동'] }] },
+    S6: { c: '온누리시장과 동일한 전체 상품 — 공단 회원 접속 시 상단 로고만 공단 로고로 표시', items: [
+      { n: '1', t: '공단 로고 적용', tag: '확인필요', d: ['공단 경로 접속 또는 공단 속성 회원 로그인 시 상단 로고 = 공무원연금공단 로고', '로고 클릭 → 회원 전용관(S-4) 복귀', '공단 로고 사용 승인 필요'] },
+      { n: '2', t: '전체 상품 · 카테고리', d: ['온누리시장과 동일하게 이용', '공단 회원에게 팔도강산 미노출(기존 결정)'] },
+      { n: '3', t: '상품 선택', d: ['상품 클릭 → 상품 상세(S-7)'] }] },
+    S7: { c: '온누리시장 상품 상세와 동일', items: [
+      { n: '1', t: '상품 정보', d: ['상품 정보·가격·배송 정보 온누리시장과 동일', '"* 디지털온누리상품권 결제 가능 상품입니다." 표시 동일'] },
+      { n: '2', t: '장바구니 · 선물하기', d: ['목업 범위 밖'] },
+      { n: '3', t: '구매하기', tag: '변경', d: ['비회원 → 로그인/회원가입(최초 1회) 후 주문결제', '가입 회원(자동 로그인 포함) → 바로 주문결제(S-8)'] }] },
+    S5: { c: '구매하기 진입 시 로그인 화면 → 회원가입 링크로 최초 1회 가입 (안내(안) PC-05 / MW-05)', items: [
+      { n: '4', t: '자동 로그인(SSO) 실패 안내', d: ['복지몰 경유 + 자동 로그인 실패 시에만 노출', '사유별 문구: 값 누락 / 성명 불일치 / 세션 만료'] },
+      { n: '1', t: '아이디·비밀번호', d: ['아이디저장 (모바일: 자동로그인 체크박스 추가 — 온누리몰 기존)'] },
+      { n: '2', t: '로그인', d: ['고객사 선택 묻지 않음', '공단 경로 + 미연결 기존 회원 → 공단 회원 안내 팝업(케이스 ①~③)'] },
+      { n: 'M1', t: '카카오 간편 로그인 · Apple로 로그인(모바일)', tag: '확인필요', d: ['온누리몰 기존 버튼. 공단 경로에서 간편 로그인 시 공단 ID 연결 방식 정의 필요'] },
+      { n: '3', t: '아이디 찾기 · 비밀번호 찾기 · 회원가입', d: ['회원가입 → 최초 1회 가입(S-2)'] },
+      { n: 'E1', t: '온누리 URL 직접 접속', d: ['자동 로그인 미적용, ④ 미노출'] }] },
+    S2a: { c: '온누리몰 /join/agree 기준 · 최초 구매 시 1회', items: [
+      { n: '1', t: '공단 경로 배너', d: ['공단 파라미터가 있을 때만 노출'] },
+      { n: '2', t: '약관 동의', d: ['약관 전체 동의 / 서비스 이용약관(필수) / 개인정보 제공·활용(필수) / 개인정보 제공·활용(선택) / 마케팅(선택: 문자·이메일·앱푸시) / (만)14세 이상(필수)'] },
+      { n: 'M1', t: '다음', tag: '목업', d: ['필수 미동의 시 "필수 약관동의를 확인해주세요."'] }] },
+    S2b: { c: '온누리몰 /join/info 기준 — 본인인증은 회원정보 입력 화면 안의 [본인인증] 버튼', items: [
+      { n: '1', t: '공단 경로 배너', d: ['공단 파라미터가 있을 때만'] },
+      { n: 'M2', t: '"※복지몰 회원은 복지몰을 통하여 이용해주세요."', tag: '확인필요', d: ['URL 직접 가입에서만 노출, 공단 경로 미노출'] },
+      { n: '2', t: '이름', tag: '미정', d: ['공단 경로: 공단 전달 성명 자동입력 (수정 가능 여부 미정)'] },
+      { n: '3', t: '공단 아이디', d: ['공단 경로만 표시, 읽기 전용 — 자동 로그인(SSO) 조회 키'] },
+      { n: '4', t: '아이디·비밀번호', tag: '확인필요', d: ['아이디 6~16자 영문 대/소문자·숫자·(_)(-) / 비밀번호 8~16자 2종 이상', '헬스케어 기 가입(케이스 ④)은 동일 ID 고정'] },
+      { n: '5', t: '휴대폰 본인인증', tag: '확정', d: ['CI 생성 (상품권 결제 필수), 휴대폰·생년월일 자동 입력', 'CI로 기존 가입 여부 확인 → 케이스 ①~④ 안내 팝업'] },
+      { n: 'M3', t: '전화번호(선택)·생년월일·이메일', tag: '목업', d: ['온누리몰 기존 항목'] },
+      { n: '6', t: '소속', d: ['공무원연금공단, 읽기 전용'] },
+      { n: '7', t: '회원가입', d: ['검증 → 가입완료 → 주문결제 계속 (안내(안): 가입 완료 후 바로 주문결제)'] },
+      { n: 'M4', t: '예시값 채우기', tag: '목업', d: ['목업 확인용'] },
+      { n: 'E1', t: '본인인증 취소', d: ['가입 불가 상태 유지'] },
+      { n: 'E2', t: 'CI 일치 + 성명 불일치', d: ['가입·전환 차단, CS 이관'] }] },
+    S2d: { c: '온누리몰 가입 완료 패턴', items: [
+      { n: 'M1', t: '가입 완료 안내', tag: '목업', d: ['다음 방문부터 복지몰 클릭만으로 자동 로그인(SSO) 안내', '안내(안)은 완료 후 바로 주문결제 — 완료 화면 유지 여부 확인 필요'] },
+      { n: 'M2', t: '주문결제 계속하기', d: ['구매하기에서 진입한 경우 주문결제(S-8)로 복귀'] }] },
+    S8: { c: '온누리시장 주문결제와 동일 (안내(안) PC-06 / MW-06)', items: [
+      { n: '1', t: '주문자 · 배송지', d: ['회원가입 정보 자동 입력, 변경 가능'] },
+      { n: '2', t: '결제수단', d: ['디지털 온누리상품권, 토스페이, 신용카드, 삼성페이, 네이버페이, 카카오페이, 엘페이, 페이코, 온누리전자상품권'] },
+      { n: '3', t: '상품권 충전 혜택', d: ['디지털 온누리상품권 충전 시 7% 할인 안내'] },
+      { n: '4', t: '결제하기 · 실적 집계', tag: '확정', d: ['공단 회원 주문은 공단 채널 실적으로 구분 집계', '1% 적립 반영 시점 미정'] }] },
+    S8d: { c: '', items: [{ n: 'M1', t: '주문 완료', tag: '목업', d: ['공단 채널 실적 집계 · 1% 적립 예정 표시'] }] }
+  };
+  var TAGNAME = { '미정': '미정', '확정': '확정', '변경': '변경', '확인필요': '확인 필요', '목업': '목업' };
+  var JUMP_ORDER = ['G', 'S4', 'S6', 'S7', 'S5', 'S2a', 'S2b', 'S2d', 'S8'];
+  var JUMP_LABEL = { G: '① 복지몰', S4: '② 회원 전용관', S6: '③ 온누리 메인', S7: '④ 상품 상세', S5: '로그인', S2a: '⑤ 가입·약관', S2b: '⑤ 가입·정보입력', S2d: '⑤ 가입완료', S8: '⑥ 주문결제' };
+  var TRACK = [
+    { ph: '① 최초 방문 — 비회원 → 구매 시 1회 가입' },
+    { k: 'gate1', t: '복지몰 「온누리시장」 클릭 → 회원 전용관' },
+    { k: 'browse', t: '전체보기 → 온누리 메인(공단 로고) → 상품 상세' },
+    { k: 'signup', t: '구매하기 → 회원가입(본인인증·CI) 또는 기존 회원 안내' },
+    { k: 'order1', t: '주문결제 완료 (공단 채널 실적)' },
+    { ph: '② 재방문 — 자동 로그인(SSO)' },
+    { k: 'gate2', t: '복지몰에서 다시 클릭' },
+    { k: 'sso', t: '자동 로그인 → 전용관 (로그인 상태)' },
+    { k: 'order2', t: '구매하기 → 가입·로그인 없이 바로 주문결제' },
+    { ph: '③ 비교' },
+    { k: 'direct', t: '온누리 URL 직접 접속 → 자동 로그인 미적용' }
+  ];
+  var TERMS = {
+    t1: ['서비스 이용약관', '제1조(목적) 이 약관은 e-제너두㈜가 운영하는 온누리시장 사이버몰의 서비스 이용에 관한 사항을 규정합니다. … <i class="memo">목업 요약</i>'],
+    t2: ['개인정보의 제공 및 활용 동의 (필수)', '수집 항목: 이름, 아이디, 휴대폰번호, 생년월일, 이메일주소, 동일인식별정보(CI)<br>보유 기간: 서비스 해지 및 목적 달성 시까지'],
+    t3: ['개인정보의 제공 및 활용 동의 (선택)', '수집 항목: 자택 전화번호'],
+    t4: ['마케팅 정보 제공 및 활용 동의 (선택)', '수집 항목: 전화번호, 이메일 주소, 앱푸시']
+  };
+
+  var st;
+  function freshTerms() { return { t1: false, t2: false, t3: false, t4: false, sms: false, email: false, push: false, t14: false }; }
+  function freshForm() { return { nm: '', id: '', pw: '', pw2: '', mail: '', dom: '', authed: false, locked: false }; }
+  function cfg() { return { path: document.querySelector('input[name=path]:checked').value, member: document.querySelector('input[name=member]:checked').value, auto: $('#auto').value }; }
+  function fresh() {
+    var m = cfg().member;
+    return { screen: 'G', hist: [], custCd: null, loggedIn: false, linked: m === 'linked', custList: m === 'linked' ? ['ONNURI', 'GEPS'] : [],
+      visit: 0, track: {}, terms: freshTerms(), f: freshForm(), fe: {}, cat: '전체', failReason: null, retried: false, returnTo: null, pay: 0, orders: 0 };
+  }
+  function baseCust(m) { return { onnuri: 'ONNURI', kt: 'KT', poba: 'POBA', health: 'HEALTH' }[m] || 'ONNURI'; }
+  function isPC() { return document.body.classList.contains('pc'); }
+  function geps() { return st.custCd === 'GEPS' || (st.loggedIn && st.custList.indexOf('GEPS') >= 0); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function won(n) { return n.toLocaleString('ko-KR') + '원'; }
+
+  function log(html, kind) {
+    var li = document.createElement('li'); if (kind) li.className = kind;
+    var t = new Date();
+    li.innerHTML = '<time>' + [t.getHours(), t.getMinutes(), t.getSeconds()].map(function (x) { return String(x).padStart(2, '0'); }).join(':') + '</time>' + html;
+    $('#log').prepend(li); $('#cntLog').textContent = $('#log').children.length;
+  }
+  var toastT;
+  function toast(msg) { var el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('on'); }, 2600); }
+  function modal(o) {
+    var h = '';
+    if (o.loading) h += '<div class="spin"></div>';
+    if (o.title) h += '<h4>' + o.title + '</h4>';
+    if (o.body) h += '<p>' + o.body + '</p>';
+    if (o.extra) h += o.extra;
+    if (o.buttons) h += '<div class="row" style="margin-top:14px">' + o.buttons.map(function (b) { return '<button type="button" class="btn' + (b.ghost ? ' gh' : '') + '" data-act="' + b.act + '"' + (b.arg ? ' data-arg="' + b.arg + '"' : '') + '>' + b.label + '</button>'; }).join('') + '</div>';
+    $('#mbox').className = 'mbox' + (o.cls ? ' ' + o.cls : '');
+    $('#mbox').innerHTML = h; $('#modal').classList.add('on');
+  }
+  function closeModal() { $('#modal').classList.remove('on'); }
+  function loading(msg, ms, then, body) { modal({ loading: true, title: msg, body: body }); setTimeout(function () { closeModal(); then(); }, ms); }
+
+  function go(screen, replace) {
+    if (!replace && st.screen && st.screen !== screen) st.hist.push(st.screen);
+    st.screen = screen;
+    if (screen === 'S7') st.track.browse = true;
+    render();
+    var sc = document.querySelector('#screen .sc'); if (sc) sc.scrollTop = 0;
+    var scr = $('#screen'); if (scr) scr.scrollTop = 0;
+  }
+  function bar(title, o) {
+    o = o || {};
+    return '<div class="ab' + (o.wide ? ' wide' : '') + (o.join ? ' join' : '') + '">' + (o.back ? '<button type="button" class="ab-back" data-act="back" aria-label="뒤로">‹</button>' : '') +
+      '<div class="ab-t">' + title + '</div>' + (o.chip ? '<span class="ab-chip">' + o.chip + '</span>' : '') + '</div>';
+  }
+  function logo() {
+    return geps()
+      ? '<span class="gl" data-act="toS4" style="cursor:pointer"><i></i>공무원연금공단 <small>로고 영역</small></span>'
+      : '<span class="lg"><svg width="24" height="24" viewBox="0 0 34 34" aria-hidden="true"><circle cx="9" cy="22" r="5" fill="#f4a21c"/><circle cx="17" cy="12" r="5" fill="#3cc35b"/><circle cx="26" cy="21" r="5" fill="#8a4fb8"/><circle cx="14" cy="28" r="3" fill="#e8452c"/></svg><b>온누리</b>시장</span>';
+  }
+  function gnb() {
+    var right = st.loggedIn ? '<span>' + USER.name + '님</span><span>마이쇼핑</span>' : '<span>로그인</span>';
+    right += '<span>장바구니</span><span>고객센터</span><span>입점문의</span>';
+    return '<div class="gnb"><span' + (st.screen === 'S6' ? ' data-n="1"' : '') + '>' + logo() + '</span><div class="sr"><span>산지의 신선함을 그대로, 오늘출발 상품은?</span><span>🔍</span></div>' +
+      '<span class="gift">새로워진 디지털온누리상품권<br><b>이렇게 사용하세요!</b></span><div class="mn">' + right + '</div></div>' +
+      '<div class="qlinks"><span class="allcat">☰ 전체 카테고리</span><span>🔥최저가도전🔥</span><span>💚온누리 잔치상💚</span><span>고향사랑기부제⭐</span>' + (geps() ? '' : '<span>온누리 팔도강산 🧳</span>') + '<span>💝선물하기💝</span></div>';
+  }
+  function stepHead(n, title) { return '<div class="stepBox"><div class="tit">' + title + '</div><div class="step">' + [1, 2, 3].map(function (i) { return '<span' + (i === n ? ' class="on"' : '') + '>' + i + '</span>'; }).join('') + '</div></div>'; }
+  function joinTop() { return '<div class="jtop"><div class="crumb">홈 <span>&gt;</span> 회원가입</div><div class="ptitle">회원가입</div></div>'; }
+  function termsAll(t) { return t.t1 && t.t2 && t.t3 && t.t4 && t.sms && t.email && t.push && t.t14; }
+
+  var V = {};
+  V.G = function () {
+    var tiles = ['제휴몰 A', '제휴몰 B', '제휴몰 C', '제휴몰 D', '제휴몰 E', '제휴몰 F', '제휴몰 G'];
+    return '<div class="wf"><div class="wfh"><span class="gl"><i></i>공무원연금복지몰</span><div class="sr2">검색어를 입력하세요</div><span class="lgn">' + USER.name + '님</span></div>' +
+      '<div class="wtab"><span>제휴카드</span><span class="on">온라인쇼핑몰</span><span>숙박</span><span>여행</span><span>건강관리</span><span>생활서비스</span><span>지역상생관</span></div>' +
+      '<div class="sc"><div style="padding:14px 14px 0;font-weight:800">온라인쇼핑몰</div><div class="wgrid">' + tiles.map(function (x) { return '<span>' + x + '</span>'; }).join('') +
+      '<button type="button" data-n="1" data-act="gateGo">🛒 온누리시장</button></div>' +
+      (st.visit >= 1 && st.linked ? '<div class="xin"><div class="revisit" data-n="M1">재방문이에요. 공단 ID가 연결되어 있어 「온누리시장」을 누르면 <b>자동 로그인(SSO)</b>돼요.</div></div>' : '') +
+      '<div class="xin xnote" style="margin-top:12px">※ 공무원연금복지몰 화면은 예시입니다 (공단 사이트)</div></div></div>';
+  };
+  V.S4 = function () {
+    var list = TOP.filter(function (p) { return st.cat === '전체' || p[5] === st.cat; });
+    return '<div class="exh" data-n="1"><span class="gl"><i></i>공무원연금공단 <small>로고</small></span><span class="x">×</span><span class="on">온누리<b>시장</b></span><nav><span>전용 기획전</span><span>회원 혜택</span><span>이용 안내</span></nav></div>' +
+      '<div class="sc">' +
+      '<div class="xhero"><span class="chip">공무원연금공단 회원 전용관</span><h2>전국 전통시장의 신선함,<br><em>공단 회원 전용 혜택</em>으로 만나세요</h2><p>산지 직송 농·축·수산물부터 시장 명물 반찬까지 · 온누리시장</p></div>' +
+      '<div class="xst" data-n="M1">' + (st.loggedIn ? '👤 <b>' + USER.name + '</b>님 (공단 회원) 로그인 중 · 구매 시 1% 적립' : '비회원으로 둘러보는 중이에요 · 구매 시 최초 1회 회원가입') + '</div>' +
+      '<div class="xin"><div data-n="2"><div class="xh"><b>공단 회원 전용 혜택</b></div><div class="bc"><div><b>1%</b><span>구매하는 모든 상품<br>상시 적립</span></div><div><b>전용</b><span>공단 회원 전용<br>쿠폰 · 기획전</span></div><div><b>직송</b><span>상인이 직접 보내는<br>신선한 상품</span></div></div></div>' +
+      '<div data-n="3"><div class="xh"><b>온누리시장 혜택</b><small>모든 회원 공통</small></div><div class="oc">' +
+      '<div><i>🎫</i><span><b>디지털 온누리상품권 결제</b>상품권 충전 시 7% 할인</span></div><div><i>🏪</i><span><b>전국 전통시장 상인 직판</b>시장 가격 그대로</span></div>' +
+      '<div><i>🚚</i><span><b>오늘출발 · 산지 직송</b>신선식품 당일 출고</span></div><div><i>🏅</i><span><b>우수가맹점 기획전</b>검증된 시장 명물 특가</span></div></div>' +
+      '<div class="xnote">※ 할인율·혜택 문구는 운영 정책에 따라 변경될 수 있습니다</div></div>' +
+      '<div data-n="4"><div class="xh"><b>공단 회원 전용 기획전</b><small>더보기 ›</small></div><div class="xplan"><div class="bn">시즌 기획전 배너<br>(예: 연말 회원 감사전)</div>' +
+      '<div><div style="font-size:12px;color:#666;margin-bottom:10px">공단 일정에 맞춘 시즌 기획전·회원 감사전을 운영합니다.</div><div class="xcat"><span><i>🥬</i>농산물</span><span><i>🥩</i>축산물</span><span><i>🐟</i>수산물</span><span><i>🍱</i>반찬/가공</span><span><i>🌿</i>건강/홍삼</span></div></div></div></div>' +
+      '<div data-n="5"><div class="xh"><b>지금 가장 인기있는 <span style="color:#f0435a">최저가 상품 TOP 50</span></b><small>매일 오전 갱신</small></div>' +
+      '<div class="ctabs">' + CATS.map(function (c) { return '<button type="button" data-act="cat" data-arg="' + c + '" class="' + (st.cat === c ? 'on' : '') + '">' + c + '</button>'; }).join('') + '</div>' +
+      '<div class="tg50">' + (list.length ? list.map(function (p) { var r = TOP.indexOf(p) + 1; return '<div class="tp" data-act="toS7"><div class="th">' + p[6] + '<span class="rk' + (r <= 3 ? ' top' : '') + '">' + r + '</span><span class="lw">최저가</span></div><div class="mk">' + p[0] + '</div><div class="nm">' + p[1] + '</div><div class="op">' + won(p[2]) + '</div><div class="pr"><em>' + p[3] + '%</em>' + won(p[4]) + '</div></div>'; }).join('') : '<div class="dsc">해당 카테고리 상품 준비 중 (예시)</div>') + '</div></div>' +
+      '<button type="button" class="allbtn" data-n="6" data-act="toS6">온누리시장 전체보기 →</button></div>' +
+      '<div class="xfoot">공무원연금공단 × 온누리시장 · 운영 이제너두㈜</div></div>';
+  };
+  V.S6 = function () {
+    var icons = [['🥬', '농산물'], ['🥩', '축산물'], ['🐟', '수산물'], ['🍱', '반찬/가공식품'], ['🌿', '건강/홍삼'], ['⚽', '스포츠/레저'], ['🍳', '주방/생활/가전'], ['🎁', '선물하기'], ['🏅', '우수가맹점'], ['🔥', '최저가 도전'], ['💝', '고향사랑기부제'], ['🛍', '만물상회']];
+    var deals = [['🍎', '★가정용 랜덤과★ 꿀 고당도 양구 엔비사과 2kg~10kg', 10300], ['🦑', '[SF] 쭈꾸미볶음 600g', 9900], ['🥬', '[아미김치] 여수 돌산 전라도 파김치', 15900], ['🍚', '[더프레시] 26년 햅쌀 진품경기미 10kg', 32900]];
+    return (isPC() ? '' : bar('<span data-n="1">' + logo() + '</span>')) + '<div class="sc"><div class="rbn">장바구니 가득담고. <b>디지털 온누리상품권으로</b> 한번에 결제 쏙!</div>' +
+      '<div class="mbn">11월 온누리 잔치상 (메인 배너 예시)</div><div class="icg" data-n="2">' + icons.map(function (x) { return '<span><i>' + x[0] + '</i>' + x[1] + '</span>'; }).join('') + '</div>' +
+      '<div class="sech">💗 단 3일만 열리는 11월 주말특가 💗</div><div class="grid pop" data-n="3">' + deals.map(function (d) { return '<div class="prod" data-act="toS7"><div class="th">' + d[0] + '</div><div class="nm">' + d[1] + '</div><div class="pr">' + won(d[2]) + '</div></div>'; }).join('') + '</div>' +
+      '<div class="mfoot" style="margin-top:20px"><b>고객센터 1899-6680</b><br>평일 09:00-18:00 토,일요일 및 공휴일 휴무<br>COPYRIGHTⒸ이제너두(주) ALL RIGHTS RESERVED.</div></div>';
+  };
+  V.S7 = function () {
+    return (isPC() ? '' : bar('상품 상세보기', { back: st.hist.length > 0 })) + '<div class="sc"><div class="pd"><div class="im">🍎</div><div data-n="1">' +
+      '<h3>★가정용 랜덤과★ 꿀 고당도 양구 엔비사과 가정용 엔비 사과 2kg 3kg 5kg 10kg</h3><div class="dsc" style="font-size:11.5px">중량에 따라 크기가 다를 수 있습니다. (소과 포함 발송)</div>' +
+      '<div class="op" style="margin-top:8px">48,000</div><div class="pr">10,300원<em>78%</em></div>' +
+      '<dl><dt>배송정보</dt><dd>배송비 무료 · 묶음배송 가능</dd><dt>원산지</dt><dd>제품 상세설명 참조</dd><dt>판매자</dt><dd>[온누리] 시장 상점 (예시)</dd></dl>' +
+      '<select class="inp" style="width:100%;margin-bottom:12px"><option>옵션을 선택하세요. (옵션선택)</option><option>2kg</option><option>5kg</option></select>' +
+      '<div class="pbtns"><button type="button" data-n="2" data-act="oos">장바구니</button><button type="button" class="gift" data-act="oos">선물하기</button><button type="button" class="buy" data-n="3" data-act="buy">구매하기</button></div>' +
+      '<div class="gc">* 디지털온누리상품권 결제 가능 상품입니다.</div></div></div></div>';
+  };
+  V.S5 = function () {
+    var box = '';
+    if (st.custCd === 'GEPS' && st.failReason) {
+      var msg = st.retried ? '재시도 후에도 자동 로그인되지 않았어요. 아이디로 로그인해 주세요.' : FAIL[st.failReason];
+      box = '<div class="autobox" data-n="4"><b>공단 계정 자동 로그인</b><p>' + msg + ' <i class="memo">문구 예시</i></p>' + (st.retried ? '' : '<button type="button" class="btn gh sm" data-act="retry">자동 로그인 재시도</button>') + '</div>';
+    }
+    return bar('로그인', { back: st.hist.length > 0 }) + '<div class="sc pad">' + box +
+      (isPC() ? '<div class="h1" style="text-align:center;margin-bottom:18px">로그인</div>' : '') +
+      (st.returnTo === 'S8' ? '<div class="banner">구매하려면 로그인이 필요해요. 처음이면 <b>회원가입(최초 1회)</b>을 해 주세요.</div>' : '') +
+      '<div data-n="1"><input class="inp" placeholder="아이디" style="margin-bottom:8px"><input class="inp" type="password" placeholder="비밀번호">' +
+      '<div style="display:flex;gap:16px"><label class="chk"><input type="checkbox">아이디저장</label><label class="chk mo-only"><input type="checkbox">자동로그인</label></div></div>' +
+      '<button type="button" class="btn" data-n="2" data-act="login" style="margin-top:6px">로그인</button>' +
+      '<div data-n="M1"><button type="button" class="kakao" data-act="oos">💬 카카오 간편 로그인</button><button type="button" class="apple mo-only" data-act="oos"> Apple로 로그인</button></div>' +
+      '<div class="links" data-n="3"><button type="button" data-act="oos">아이디 찾기</button>|<button type="button" data-act="oos">비밀번호 찾기</button>|<button type="button" data-act="toS2a" style="font-weight:800;color:#222">회원가입</button></div></div>';
+  };
+  V.S2a = function () {
+    var t = st.terms;
+    var bn = st.custCd === 'GEPS' ? '<div class="banner" data-n="1">🏛️ 공무원연금공단 회원으로 가입합니다 (최초 1회)</div>' : '';
+    function c(k, label, pop) { return '<label class="chk"><input type="checkbox" data-term="' + k + '"' + (t[k] ? ' checked' : '') + '>' + label + (pop ? '<button type="button" class="go" data-act="termPop" data-arg="' + k + '" aria-label="약관 보기">›</button>' : '') + '</label>'; }
+    return bar('회원가입', { back: st.hist.length > 0, join: true }) + '<div class="sc pad join">' + joinTop() + stepHead(1, '약관동의') + bn +
+      '<div class="terms" data-n="2"><label class="chk all"><input type="checkbox" data-term="all"' + (termsAll(t) ? ' checked' : '') + '>약관 전체 동의</label>' +
+      c('t1', '서비스 이용약관 동의 (필수)', true) + c('t2', '개인정보의 제공 및 활용 동의 (필수)', true) + c('t3', '개인정보의 제공 및 활용 동의 (선택)', true) + c('t4', '마케팅 정보 제공 및 활용 동의 (선택)', true) +
+      '<div class="rcv"><label><input type="checkbox" data-term="sms"' + (t.sms ? ' checked' : '') + '>문자 수신</label><label><input type="checkbox" data-term="email"' + (t.email ? ' checked' : '') + '>이메일 수신</label><label><input type="checkbox" data-term="push"' + (t.push ? ' checked' : '') + '>앱푸시 수신</label></div>' +
+      c('t14', '(만)14세 이상입니다.(필수)', false) + '</div></div><div class="foot join"><button type="button" class="btn" data-n="M1" data-act="toS2b">다음</button></div>';
+  };
+  V.S2b = function () {
+    var g = st.custCd === 'GEPS', f = st.f, e = st.fe;
+    function err(k) { return e[k] ? '<div class="ngt">' + e[k] + '</div>' : ''; }
+    function opt(list, v) { return list.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + x + '</option>'; }).join(''); }
+    return bar('회원가입', { back: true, join: true }) + '<div class="sc pad join">' + joinTop() + stepHead(2, '회원정보 입력') +
+      (g ? '<div class="banner" data-n="1">🏛️ 공무원연금공단 회원으로 가입합니다 (최초 1회)</div>' : '<p class="notice" data-n="M2" style="margin-top:-12px">※복지몰 회원은 복지몰을 통하여 이용해주세요.</p>') +
+      '<div class="fld" data-n="2"><label class="req">이름</label>' + (g ? '<div class="ro">' + USER.name + '<span class="tg">공단값 자동입력</span></div>' : '<input class="inp" data-bind="f.nm" value="' + esc(f.nm) + '">') + err('nm') + '</div>' +
+      (g ? '<div class="fld" data-n="3"><label>공단 아이디</label><div class="ro">' + USER.gid + '<span class="tg">자동 로그인 연결용</span></div></div>' : '') +
+      '<div data-n="4"><div class="fld"><label class="req">아이디</label>' + (f.locked ? '<div class="ro">' + esc(f.id) + '<span class="tg">헬스케어와 동일 ID</span></div>' : '<input class="inp" data-bind="f.id" placeholder="6~16자 이내의 영문 대/소문자,숫자,특수문자(_),(-)만 사용가능" value="' + esc(f.id) + '">') + err('id') + '</div>' +
+      (f.locked ? '<div class="dsc" style="margin:-10px 0 18px">비밀번호는 헬스케어 계정 비밀번호를 사용합니다. <i class="memo">확인 필요</i></div>' :
+      '<div class="fld"><label class="req">비밀번호</label><input class="inp" type="password" data-bind="f.pw" placeholder="8~16자 이내의 영문 대/소문자, 숫자, 특수문자중 2가지 이상 조합하여 사용 가능" value="' + esc(f.pw) + '">' + err('pw') + '</div>' +
+      '<div class="fld"><label class="req">비밀번호 확인</label><input class="inp" type="password" data-bind="f.pw2" placeholder="비밀번호 확인을 위해 한번 더 입력" value="' + esc(f.pw2) + '">' + err('pw2') + '</div>') + '</div>' +
+      '<div class="fld" data-n="M3"><label>전화번호</label><div class="frow"><select class="inp w1"><option>선택</option>' + opt(['02', '031', '032', '051', '070', '010'], '') + '</select><span>-</span><input class="inp w2" maxlength="4" inputmode="numeric"><span>-</span><input class="inp w2" maxlength="4" inputmode="numeric"></div></div>' +
+      '<div class="fld" data-n="5"><label class="req">휴대폰</label><div class="frow"><select class="inp w1" disabled><option>010</option></select><span>-</span><input class="inp w2" disabled value="' + (f.authed ? '1234' : '') + '"><span>-</span><input class="inp w2" disabled value="' + (f.authed ? '5678' : '') + '">' +
+      '<button type="button" class="btn-line' + (f.authed ? ' done' : '') + '" data-act="auth">' + (f.authed ? '인증완료 ✓' : '본인인증') + '</button></div>' + err('auth') + '</div>' +
+      '<div class="fld"><label class="req">생년월일</label><div class="frow"><select class="inp w3" disabled><option>' + (f.authed ? '1985년' : '연도 선택') + '</option></select><select class="inp w3" disabled><option>' + (f.authed ? '03월' : '월 선택') + '</option></select><select class="inp w3" disabled><option>' + (f.authed ? '15일' : '일 선택') + '</option></select>' +
+      '<span class="fradio"><label><input type="radio" name="sl" checked>양력</label><label><input type="radio" name="sl">음력</label></span></div></div>' +
+      '<div class="fld"><label class="req">이메일</label><div class="frow"><input class="inp w2b" data-bind="f.mail" value="' + esc(f.mail) + '"><span>@</span><input class="inp w2b" data-bind="f.dom" value="' + esc(f.dom) + '">' +
+      '<select class="inp w4" data-dom><option value="">직접입력</option>' + opt(['gmail.com', 'naver.com', 'daum.net', 'hotmail.com', 'nate.com'], f.dom) + '</select></div>' + err('mail') + '</div>' +
+      (g ? '<div class="fld" data-n="6"><label>소속</label><div class="ro" style="font-weight:700">공무원연금공단<span class="tg">읽기 전용</span></div></div>' : '') +
+      '</div><div class="foot join"><button type="button" class="btn" data-n="7" data-act="join">회원가입</button><button type="button" class="btn gh sm" data-n="M4" data-act="fillDemo">예시값 채우기 (목업 확인용)</button></div>';
+  };
+  V.S2d = function () {
+    var g = st.custList.indexOf('GEPS') >= 0, next = st.returnTo === 'S8';
+    return bar('회원가입', { join: true }) + '<div class="sc pad join">' + joinTop() + stepHead(3, '가입완료') +
+      '<div class="successJoin" data-n="M1"><i>✓</i><div class="tit">회원가입 완료</div><div class="text">' + USER.name + '님, 온누리시장 회원이 되신 것을 환영합니다.</div>' +
+      '<div class="subText">' + (g ? '다음부터는 공무원연금복지몰에서 「온누리시장」만 누르면<br>로그인 없이 바로 이용할 수 있어요.' : '로그인 후 다양한 혜택을 만나보세요.') + ' <i class="memo">문구 예시</i></div></div>' +
+      '</div><div class="foot join"><button type="button" class="btn" data-n="M2" data-act="' + (next ? 'toS8' : 'toS4') + '">' + (next ? '주문결제 계속하기' : (g ? '공단 회원 전용관으로' : '쇼핑 시작하기')) + '</button></div>';
+  };
+  V.S8 = function () {
+    var pays = ['디지털온누리상품권', '토스페이', '신용카드', '삼성페이', '네이버페이', '카카오페이', '엘페이', '페이코', '온누리전자상품권'];
+    return (isPC() ? '' : bar('주문결제', { back: true })) + '<div class="sc">' + (isPC() ? '<div class="h1" style="text-align:center;margin:20px 0 4px">주문결제</div>' : '') + '<div class="od"><div>' +
+      '<h4>일반 주문 상품 1건</h4><div class="bx">🍎 ★가정용 랜덤과★ 꿀 고당도 양구 엔비사과 2kg · 1개<br><b>10,300원</b> + 배송비 0원</div>' +
+      '<div data-n="1"><h4>주문자 정보</h4><div class="bx">' + USER.name + ' · ' + USER.phone + ' · ' + USER.mail + ' <button type="button" class="btn-line" style="height:28px;font-size:11px;float:right" data-act="oos">주문자 변경</button><br><span class="dsc">회원가입 정보 자동 입력 (개인정보는 예시)</span></div>' +
+      '<h4>배송지 정보</h4><div class="bx">' + USER.name + ' (기본배송지)<br>[00000] 서울특별시 ○○구 ○○로 00</div></div>' +
+      '<div data-n="2"><h4>결제수단 선택</h4><div class="pay">' + pays.map(function (p, i) { return '<button type="button" data-act="pay" data-arg="' + i + '" class="' + (st.pay === i ? 'on' : '') + '">' + p + '</button>'; }).join('') + '</div></div>' +
+      '<div class="p7" data-n="3">디지털온누리상품권 충전하고 7% 할인 받기</div></div>' +
+      '<div><h4>최종 결제 금액</h4><div class="bx"><div class="sum2"><span>총 상품금액</span><span>10,300원</span></div><div class="sum2"><span>배송비</span><span>0원</span></div><div class="sum2 t"><span>결제금액</span><span>10,300원</span></div>' +
+      (geps() ? '<div class="sum2" style="color:#1d55b8"><span>공단 회원 적립 (1%)</span><span>103원 예정</span></div>' : '') +
+      '<label class="chk"><input type="checkbox" checked>약관 전체 동의</label></div>' +
+      '<button type="button" class="btn" data-n="4" data-act="payDone" style="margin-top:12px">결제하기</button></div></div></div>';
+  };
+  V.S8d = function () {
+    return bar('주문 완료') + '<div class="sc pad"><div class="successJoin" data-n="M1"><i>✓</i><div class="tit">주문이 완료되었어요</div><div class="text">결제금액 10,300원</div>' +
+      '<div class="subText">' + (geps() ? '공단 회원 주문으로 집계되며, 1% 적립 예정이에요. <i class="memo">적립 시점 미정</i>' : '주문 내역은 마이쇼핑에서 확인할 수 있어요.') + '</div></div></div>' +
+      '<div class="foot"><button type="button" class="btn" data-act="toS4">' + (geps() ? '공단 회원 전용관으로' : '쇼핑 계속하기') + '</button></div>';
+  };
+
+  function renderDesc() {
+    var s = st.screen, d = DESC[s], m = META[s];
+    $('#curId').textContent = m[0]; $('#curNm').textContent = m[1] + (isPC() ? ' · PC' : ' · 모바일');
+    var h = '';
+    if (d.c) h += '<div class="card"><div class="card-h"><span class="sbm mp">MP</span><b>페이지 공통</b></div><div class="card-b"><span class="lb">Note</span><ul><li>' + d.c + '</li></ul></div></div>';
+    h += d.items.map(function (it) {
+      var k = it.n.charAt(0), cls = k === 'E' ? ' ex' : (k === 'M' ? ' mp' : '');
+      var lb = k === 'E' ? 'Exception' : (k === 'M' ? 'Note' : 'Visible');
+      var shown = k === 'E' || !!document.querySelector('#screen [data-n="' + it.n + '"]');
+      return '<div class="card' + (shown ? '' : ' nx') + '"' + (k === 'E' ? '' : ' data-ref="' + it.n + '"') + '><div class="card-h"><span class="sbm' + cls + '">' + it.n + '</span><b>' + it.t + '</b>' + (it.tag ? '<span class="stag">' + TAGNAME[it.tag] + '</span>' : '') + '</div>' +
+        '<div class="card-b"><span class="lb">' + lb + '</span><ul>' + it.d.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' + (shown ? '' : '<span class="nxt">현재 시나리오에서는 화면에 노출되지 않아요</span>') + '</div></div>';
+    }).join('');
+    $('#fd').innerHTML = h;
+    $('#cntDesc').textContent = d.items.length;
+  }
+  function renderTrack() {
+    $('#track').innerHTML = TRACK.map(function (x) {
+      if (x.ph) return '<li class="ph">' + x.ph + '</li>';
+      var ok = !!st.track[x.k];
+      return '<li class="' + (ok ? 'ok' : '') + '"><i>' + (ok ? '✓' : '') + '</i><span>' + x.t + '</span></li>';
+    }).join('');
+  }
+  function render() {
+    var s = st.screen, m = META[s];
+    $('#screen').innerHTML = (s === 'G' || s === 'S4' ? '' : gnb()) + V[s]();
+    $('#url').textContent = s === 'G' ? m[2] : 'www.onnuri-mall.co.kr' + m[2] + (st.custCd ? '?cust_cd=GEPS' : '');
+    renderDesc(); renderTrack();
+    document.querySelectorAll('#jumps button').forEach(function (b) { b.classList.toggle('on', b.dataset.s === s); });
+  }
+
+  function highlight(n, on) {
+    document.querySelectorAll('#screen [data-n="' + n + '"]').forEach(function (el) { el.classList.toggle('hl', on); });
+    document.querySelectorAll('#fd [data-ref="' + n + '"]').forEach(function (el) { el.classList.toggle('hl', on); });
+  }
+  $('#fd').addEventListener('mouseover', function (e) { var r = e.target.closest('[data-ref]'); if (r) highlight(r.dataset.ref, true); });
+  $('#fd').addEventListener('mouseout', function (e) { var r = e.target.closest('[data-ref]'); if (r) highlight(r.dataset.ref, false); });
+  $('#fd').addEventListener('click', function (e) { var r = e.target.closest('[data-ref]'); if (!r) return; var el = document.querySelector('#screen [data-n="' + r.dataset.ref + '"]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  $('#screen').addEventListener('mouseover', function (e) { if (!document.body.classList.contains('desc')) return; var el = e.target.closest('[data-n]'); if (el && el.dataset.n) highlight(el.dataset.n, true); });
+  $('#screen').addEventListener('mouseout', function (e) { var el = e.target.closest('[data-n]'); if (el && el.dataset.n) highlight(el.dataset.n, false); });
+
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (err) { /* 저장 불가 환경 무시 */ } }
+  function read(k, d) { try { return localStorage.getItem(k) || d; } catch (err) { return d; } }
+  function setView(v) {
+    document.body.classList.toggle('desc', v === 'desc');
+    $('#markerChk').checked = v === 'desc';
+    store('mockup-view', v);
+  }
+  function setDev(d) {
+    document.body.classList.toggle('pc', d === 'pc');
+    document.querySelectorAll('#devToggle button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.dev === d)); });
+    store('mockup-device', d); if (st) render();
+  }
+  $('#markerChk').addEventListener('change', function (e) { setView(e.target.checked ? 'desc' : 'screen'); });
+  $('#devToggle').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setDev(b.dataset.dev); });
+
+  function start() {
+    var c = cfg();
+    st = fresh(); $('#log').innerHTML = ''; closeModal();
+    if (c.path === 'GEPS') { log('공무원연금복지몰 로그인 상태 → 온라인쇼핑몰 메뉴'); go('G', true); }
+    else { st.track.direct = true; log('온누리 URL 직접 접속 · 공단 파라미터 없음 → 자동 로그인 미적용 · 일반 로고'); go('S6', true); }
+  }
+  function startJourney() {
+    document.querySelector('input[name=path][value=GEPS]').checked = true;
+    document.querySelector('input[name=member][value=new]').checked = true;
+    $('#auto').value = 'ok'; syncAuto(); start();
+    log('▶ 여정 시작: 최초 방문(비회원) → 구매 시 1회 가입 → 재방문 자동 로그인(SSO)');
+    toast('복지몰의 「온누리시장」을 눌러 시작하세요.');
+  }
+  function jump(s) {
+    var c = cfg();
+    st = fresh(); closeModal();
+    st.custCd = c.path === 'GEPS' && s !== 'G' ? 'GEPS' : null;
+    if (s === 'S8' || s === 'S2d') { st.loggedIn = true; if (!st.custList.length) st.custList = st.custCd ? ['GEPS'] : ['ONNURI']; }
+    if (s === 'S2b') { st.terms.t1 = st.terms.t2 = st.terms.t14 = true; }
+    if (s === 'S5' && st.custCd && c.member === 'linked' && c.auto !== 'ok') st.failReason = c.auto;
+    log('바로가기 → ' + META[s][1]);
+    go(s, true);
+  }
+  function afterAuth() {
+    var m = cfg().member;
+    if (m === 'mismatch') {
+      log('본인인증 → CI 일치 · 성명 불일치 → 가입·전환 차단, CS 이관', 'warn');
+      modal({ cls: 'malert', title: '알림', body: '공단 회원 정보와 가입된 계정 정보가<br>일치하지 않아 진행할 수 없습니다.', extra: '<div class="cs">고객센터 1899-6680 · 평일 09:00-18:00</div>', buttons: [{ label: '확인', act: 'close' }] });
+    } else if (m === 'health') {
+      log('본인인증 → CI로 기존 가입 확인: 이제너두 헬스케어(제휴처) → 케이스 ④ 안내', 'warn');
+      modal({ cls: 'malert', title: '알림', body: '이미 <b>이제너두 헬스케어(제휴처)</b>에<br>가입되어 있습니다.<br><br><b>동일한 ID로<br>가입하시겠습니까?</b>', buttons: [{ label: '취소', act: 'close', ghost: true }, { label: '동일 ID로 가입', act: 'healthJoin' }] });
+    } else if (m === 'onnuri' || m === 'kt' || m === 'poba') {
+      linkPrompt('본인인증 → CI로 기존 가입 확인: ' + CUST[baseCust(m)] + ' → 케이스 ①~③ 안내');
+    } else {
+      st.f.authed = true; delete st.fe.auth;
+      log('본인인증 완료 → CI 생성 · 기존 가입 없음 → 휴대폰·생년월일 자동 입력');
+      render();
+    }
+  }
+  function linkPrompt(msg) {
+    var b = baseCust(cfg().member);
+    log(msg, 'warn');
+    modal({ cls: 'malert', title: '알림', body: '이미 <b>' + CUST[b] + '</b> 회원으로<br>가입되어 있습니다.<br><br><b>공무원연금공단 회원으로<br>전환하시겠습니까?</b>',
+      extra: '<div class="cs">기존 아이디로 공단 회원 전용관·혜택을 이용합니다. 기존 혜택은 유지돼요.<br><i class="memo">문구 확정 필요 — 회의 결정은 "전환"이 아닌 "고객사 속성 추가"</i></div>',
+      buttons: [{ label: '취소', act: 'close', ghost: true }, { label: '전환하기', act: 'link' }] });
+  }
+  function finishJoin() {
+    st.loggedIn = true; st.linked = true; st.track.signup = true;
+    if (st.returnTo === 'S8') go('S2d'); else go('S2d');
+  }
+
+  var A = {
+    back: function () { var p = st.hist.pop(); if (p) { st.screen = p; render(); } },
+    close: function () {},
+    oos: function () { toast('목업 범위 밖의 화면이에요.'); },
+    toS2a: function () { st.terms = freshTerms(); st.f = freshForm(); st.fe = {}; go('S2a'); },
+    toS4: function () { go('S4'); },
+    toS6: function () { log('온누리시장 전체보기 → 온누리 메인' + (geps() ? ' (공단 로고 적용)' : '')); go('S6'); },
+    toS7: function () { go('S7'); },
+    toS8: function () { st.returnTo = null; go('S8'); },
+    cat: function (c) { st.cat = c; render(); },
+    pay: function (i) { st.pay = +i; render(); },
+    termPop: function (k) { modal({ title: TERMS[k][0], extra: '<div class="termbody">' + TERMS[k][1] + '</div>', buttons: [{ label: '팝업닫기', act: 'close' }] }); },
+    gateGo: function () {
+      st.visit++; st.custCd = 'GEPS'; st.loggedIn = false; st.failReason = null; st.retried = false; st.hist = []; st.returnTo = null;
+      if (st.visit === 1) st.track.gate1 = true; else st.track.gate2 = true;
+      log((st.visit >= 2 ? '[재방문] ' : '') + '「온누리시장」 클릭 → /geps <code>?cust_cd=GEPS&amp;user_id=' + USER.gid + '&amp;user_nm=' + USER.name + '</code>');
+      if (st.linked) {
+        loading('공단 회원 정보 확인 중…', 1000, function () {
+          var a = cfg().auto;
+          if (a === 'ok') {
+            st.loggedIn = true; if (st.visit >= 2) st.track.sso = true;
+            log('공단 ID 연결 계정 조회 → 성명 일치 → <b>자동 로그인(SSO) 성공</b> → 회원 전용관 (로그인 상태)');
+            toast('자동 로그인되었어요. 로그인 없이 바로 들어왔어요.'); go('S4', true);
+          } else {
+            st.failReason = a; st.returnTo = 'S4';
+            log('자동 로그인 실패 (' + FAILNM[a] + ') → 로그인 (S-5)', 'warn'); go('S5', true);
+          }
+        }, '공단 ID ' + USER.gid + ' · ' + USER.name + '<br>자동 로그인(SSO) 진행');
+      } else {
+        log('공단 ID 연결 계정 없음 → <b>비회원</b>으로 회원 전용관 진입 (회원가입은 최초 구매 시)');
+        go('S4', true);
+      }
+    },
+    buy: function () {
+      if (st.loggedIn) {
+        log('구매하기 → 로그인 상태 → 바로 주문결제' + (st.track.sso ? ' (가입·로그인 화면 없음)' : ''));
+        go('S8');
+      } else {
+        st.returnTo = 'S8';
+        log('구매하기 → 비회원 → 로그인/회원가입 (최초 1회)');
+        go('S5');
+      }
+    },
+    login: function () {
+      var m = cfg().member;
+      if (m === 'new') { toast('가입된 계정이 없어요. 회원가입(최초 1회)을 진행해 주세요.'); return; }
+      st.loggedIn = true; st.failReason = null;
+      if (!st.custList.length) st.custList = [baseCust(m)];
+      log('수동 로그인 · 고객사 선택 묻지 않음' + (st.custList.indexOf('GEPS') >= 0 ? ' · 공단 우선 정책' : ''));
+      if (st.custCd === 'GEPS' && !st.linked && (m === 'onnuri' || m === 'kt' || m === 'poba')) { linkPrompt('공단 경로 + 공단 미연결 기존 회원 로그인 → 공단 회원 안내 (케이스 ①~③ 동일)'); return; }
+      var r = st.returnTo; st.returnTo = null; go(r || (geps() ? 'S4' : 'S6'));
+    },
+    retry: function () {
+      st.retried = true;
+      loading('자동 로그인 재시도 중…', 800, function () {
+        if (st.failReason === 'expired') { st.loggedIn = true; st.failReason = null; if (st.visit >= 2) st.track.sso = true; log('세션 만료 → 재시도 1회 성공'); var r = st.returnTo; st.returnTo = null; go(r || 'S4'); }
+        else { log('재시도 실패 → 수동 로그인 안내', 'warn'); render(); }
+      });
+    },
+    toS2b: function () {
+      var t = st.terms;
+      if (!(t.t1 && t.t2 && t.t14)) { modal({ body: '필수 약관동의를 확인해주세요.', buttons: [{ label: '확인', act: 'close' }] }); log('필수 약관 미동의 → 알림', 'warn'); return; }
+      go('S2b');
+    },
+    auth: function () {
+      if (st.f.authed) return;
+      modal({ title: '휴대폰 본인인증', body: '인증기관 본인인증 팝업 영역 (예시)<br>PC는 새 창, 모바일은 화면 전환', buttons: [{ label: '취소', act: 'authFail', ghost: true }, { label: '인증 완료', act: 'authDone' }] });
+    },
+    authFail: function () { log('본인인증 취소 → 가입 불가 상태 유지 (E1)', 'warn'); toast('본인인증이 완료되지 않았어요.'); },
+    authDone: function () { loading('본인인증 진행 중…', 900, afterAuth); },
+    healthJoin: function () {
+      st.f.authed = true; st.f.locked = true; st.f.id = 'hong_hc01';
+      log('케이스 ④ → 헬스케어와 동일한 ID(<code>hong_hc01</code>)로 가입 진행');
+      render();
+    },
+    link: function () {
+      var b = baseCust(cfg().member);
+      st.custList = [b, 'GEPS'];
+      log('기존 아이디 유지 + 공무원연금공단 회원 처리(' + CUST[b] + ' + 공단, 공단 우선) · 공단 ID 연결 저장');
+      toast('공무원연금공단 회원으로 이용할 수 있어요. 기존 혜택은 유지돼요.');
+      finishJoin();
+    },
+    fillDemo: function () {
+      var f = st.f; if (st.custCd !== 'GEPS') f.nm = USER.name;
+      if (!f.locked) { f.id = 'hong_1234'; f.pw = 'onnuri1234'; f.pw2 = 'onnuri1234'; }
+      f.mail = 'member'; f.dom = 'example.com'; st.fe = {};
+      log('예시값 입력 (목업 확인용) — 본인인증은 [본인인증] 버튼'); render();
+    },
+    join: function () {
+      var f = st.f, e = {}, g = st.custCd === 'GEPS';
+      var kinds = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/].filter(function (r) { return r.test(f.pw); }).length;
+      if (!g && !f.nm.trim()) e.nm = '이름을 입력해주세요.';
+      if (!f.locked) {
+        if (!/^[A-Za-z0-9_-]{6,16}$/.test(f.id)) e.id = '6~16자 이내의 영문 대/소문자, 숫자, 특수문자(_),(-)만 사용 가능합니다.';
+        if (f.pw.length < 8 || f.pw.length > 16 || kinds < 2) e.pw = '8~16자, 영문 대/소문자·숫자·특수문자 중 2가지 이상 조합해주세요.';
+        if (!f.pw2 || f.pw !== f.pw2) e.pw2 = '비밀번호가 일치하지 않습니다.';
+      }
+      if (!f.authed) e.auth = '휴대폰 본인인증을 진행해주세요.';
+      if (!f.mail.trim() || !f.dom.trim()) e.mail = '이메일을 입력해주세요.';
+      st.fe = e;
+      if (Object.keys(e).length) { log('회원가입 → 입력값 검증 실패 (' + Object.keys(e).join(', ') + ')', 'warn'); toast(e[Object.keys(e)[0]]); render(); return; }
+      st.custList = g ? (f.locked ? ['HEALTH', 'GEPS'] : ['GEPS']) : ['ONNURI'];
+      log('가입 완료 · CI 연결' + (g ? ' · 고객사 <code>GEPS</code> · <b>공단 ID–계정 연결 저장</b> · 가입 실적 공단 채널 집계' : ''));
+      finishJoin();
+    },
+    payDone: function () {
+      loading('결제 진행 중…', 800, function () {
+        st.orders++;
+        if (st.track.gate2 && st.track.sso) st.track.order2 = true; else st.track.order1 = true;
+        log('결제 완료 10,300원' + (geps() ? ' · <b>공단 채널 실적 집계</b> · 1% 적립 예정' : ''));
+        go('S8d');
+      });
+    }
+  };
+  function revisit() {
+    if (!st) return; closeModal();
+    st.loggedIn = false; st.failReason = null; st.retried = false; st.hist = []; st.custCd = null; st.returnTo = null;
+    log('── 온누리 세션 종료 후, 공무원연금복지몰에서 다시 방문 ──');
+    if (st.linked) toast('「온누리시장」을 누르면 자동 로그인(SSO)돼요.');
+    go('G', true);
+  }
+  function directVisit() {
+    if (!st) return; closeModal();
+    st.loggedIn = false; st.failReason = null; st.retried = false; st.hist = []; st.custCd = null; st.returnTo = null; st.track.direct = true;
+    log('── 온누리 URL 직접 접속 · 공단 파라미터 없음 → 자동 로그인 미적용, 일반 로고 ──', 'warn');
+    toast('직접 접속은 자동 로그인되지 않아요. 구매 시 로그인이 필요해요.');
+    go('S6', true);
+  }
+
+  $('#phone').addEventListener('click', function (e) {
+    var t = e.target.closest('[data-act]');
+    if (!t || t.disabled) return;
+    if (t.closest('#modal')) closeModal();
+    var f = A[t.dataset.act]; if (f) f(t.dataset.arg, t);
+  });
+  $('#phone').addEventListener('input', function (e) {
+    var k = e.target.dataset.bind; if (!k) return;
+    if (k.indexOf('f.') === 0) st.f[k.slice(2)] = e.target.value; else st[k] = e.target.value;
+  });
+  $('#phone').addEventListener('change', function (e) {
+    var el = e.target;
+    if (el.hasAttribute('data-dom')) { st.f.dom = el.value; render(); return; }
+    if (el.dataset.term) {
+      var t = st.terms, k = el.dataset.term, v = el.checked;
+      if (k === 'all') Object.keys(t).forEach(function (x) { t[x] = v; });
+      else { t[k] = v; if (k === 't4') t.sms = t.email = t.push = v; if (k === 'sms' || k === 'email' || k === 'push') t.t4 = t.sms || t.email || t.push; }
+      render();
+    }
+  });
+
+  $('#jumps').innerHTML = JUMP_ORDER.map(function (s) { return '<button type="button" data-s="' + s + '"><span class="rc">' + META[s][0].split(' ')[0] + '</span><b>' + JUMP_LABEL[s] + '</b><small>' + META[s][1] + '</small></button>'; }).join('');
+  $('#jumps').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) jump(b.dataset.s); });
+  $('#runBtn').addEventListener('click', start);
+  $('#journeyBtn').addEventListener('click', startJourney);
+  $('#revisitBtn').addEventListener('click', revisit);
+  $('#directBtn').addEventListener('click', directVisit);
+  function syncAuto() { $('#autoGrp').style.opacity = cfg().member === 'linked' ? 1 : .45; }
+  document.querySelectorAll('input[name=path], input[name=member]').forEach(function (r) { r.addEventListener('change', syncAuto); });
+  syncAuto();
+
+  var q = location.hash.slice(1).split('&');
+  setView(q.indexOf('screen') >= 0 ? 'screen' : read('mockup-view', 'desc'));
+  setDev(q.indexOf('pc') >= 0 ? 'pc' : (q.indexOf('mo') >= 0 ? 'mo' : read('mockup-device', 'mo')));
+  if (META[q[0]]) jump(q[0]); else start();
+})();
+</script>
+</body>
+</html>

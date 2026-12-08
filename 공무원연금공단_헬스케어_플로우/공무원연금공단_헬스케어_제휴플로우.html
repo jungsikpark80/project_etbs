@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공단 헬스케어 제휴플로우</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --navy:#0b2a55; --blue:#1d5fd1; --blue-l:#e8f0fd; --blue-box:#4472c4;
+  --yellow:#ffc000; --yellow-l:#fff6d6; --red:#ff2d55; --red-d:#e01f45;
+  --ink:#1b2330; --sub:#5a6577; --line:#dfe3ea; --bg:#f3f5f9; --card:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,'Malgun Gothic',sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+
+/* ── 상단바 ── */
+.top{background:var(--navy);color:#fff;padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.top h1{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.top h1 small{font-weight:500;opacity:.6;font-size:13px;margin-left:8px}
+.top .sp{flex:1}
+.ctx{display:flex;gap:8px;align-items:center;font-size:13px}
+.ctx .chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 12px;display:flex;gap:6px;align-items:center}
+.ctx .chip b{color:#ffd65c}
+.ctx .chip.btn:hover{background:rgba(255,255,255,.22)}
+
+/* ── 스텝 바 ── */
+.steps{background:#fff;border-bottom:1px solid var(--line);padding:10px 24px;display:flex;gap:6px;overflow-x:auto;align-items:center}
+.steps button{display:flex;align-items:center;gap:6px;padding:6px 12px 6px 6px;border-radius:999px;white-space:nowrap;color:var(--sub);font-size:13px;font-weight:600;border:1px solid transparent}
+.steps button .n{width:24px;height:24px;border-radius:50%;background:#e6e9ef;display:grid;place-items:center;font-size:12px;color:var(--sub)}
+.steps button.on{background:var(--blue-l);border-color:var(--blue);color:var(--blue)}
+.steps button.on .n{background:var(--blue);color:#fff}
+.steps button.join .n{background:#ffe1e7;color:var(--red-d)}
+.steps button.join.on{background:#fff0f3;border-color:var(--red);color:var(--red-d)}
+.steps button.join.on .n{background:var(--red);color:#fff}
+.steps button.skip{opacity:.35;text-decoration:line-through;pointer-events:none}
+.steps .arr{color:#b8c0cc;font-size:11px}
+
+/* ── 본문 ── */
+.layout{flex:1;display:flex;align-items:flex-start}
+main{flex:1;min-width:0;padding:24px;display:flex;justify-content:center}
+/* ── 좌측 메뉴 ── */
+.side{width:300px;flex:none;align-self:stretch;background:#fff;border-right:1px solid var(--line);padding:18px 16px 24px;display:flex;flex-direction:column;gap:20px}
+.side .sblk{display:flex;flex-direction:column;gap:8px}
+.side .sh{font-size:13px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:6px}
+.side .sh .tag{font-size:11px;background:var(--blue-l);color:var(--blue);padding:2px 8px;border-radius:999px;font-weight:700}
+.side .svc-tabs{grid-template-columns:1fr;gap:8px;margin:0}
+.side .svc-tabs button{padding:10px 12px;border-radius:12px}
+.side .svc-tabs button span{width:30px;height:30px;font-size:14px}
+.side .svc-tabs button b{font-size:14px}
+.side .svc-tabs button small{font-size:11px;line-height:1.4}
+.side .custs{display:flex;flex-direction:column;gap:6px}
+.side .custs button{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;font-weight:700;text-align:left}
+.side .custs button i{width:10px;height:10px;border-radius:3px;background:var(--blue-box);flex:none}
+.side .custs button.on{border-color:var(--red);background:#fff3f5;color:var(--red-d)}
+.side .custs button:hover:not(.on){border-color:var(--blue)}
+.side .map{margin:4px 0 0;font-size:12px;gap:5px}
+.side .map span{padding:4px 7px}
+.side .hint{margin-top:2px}
+.side .case{padding:10px 12px}
+.side .case b{font-size:13px;flex-wrap:wrap}
+.side .case .chain{font-size:11px}
+.side .startbtn{margin-top:4px;font-size:14px;padding:11px}
+.page{width:100%;max-width:1360px;display:none}
+.page.on{display:block}
+.ptitle{display:flex;align-items:flex-end;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.ptitle .eyebrow{font-size:13px;color:var(--blue);font-weight:700}
+.ptitle h2{font-size:24px;letter-spacing:-.6px}
+.ptitle .sp{flex:1}
+.ptitle .pg{font-size:13px;color:var(--sub)}
+
+/* ── 1p 구조도 ── */
+.diagram{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px 32px 32px}
+.dg-grid{display:grid;grid-template-columns:200px 1fr 200px;gap:0 90px;align-items:start;position:relative;z-index:1}
+.col-h{font-weight:700;font-size:15px;text-align:center;padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:22px}
+.col-h small{display:block;font-weight:500;font-size:12px;color:var(--sub)}
+.cust{display:flex;flex-direction:column;gap:20px}
+.cbox{height:66px;border-radius:12px;display:grid;place-items:center;text-align:center;font-weight:700;font-size:15px;line-height:1.3;transition:.15s;position:relative}
+.cbox.b{background:var(--blue-box);color:#fff;box-shadow:0 2px 0 #2f5597}
+.cbox.b.sel{outline:3px solid var(--red);outline-offset:3px}
+.cbox.b:not(.more):hover{transform:translateY(-2px);filter:brightness(1.08)}
+.cbox.b .go{position:absolute;right:8px;bottom:6px;font-size:11px;font-weight:600;opacity:.8}
+.cbox.y{background:var(--yellow);color:#3a2b00}
+.cbox.y.sel{outline:3px solid var(--red);outline-offset:3px}
+.cbox.more{background:none;color:var(--sub);box-shadow:none;height:30px;font-size:20px;cursor:default}
+.mall{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:6px;background:#fff;box-shadow:0 6px 20px rgba(11,42,85,.08)}
+.mall .bar{background:#eef1f5;padding:7px 10px;font-size:11px;color:var(--sub);display:flex;gap:6px;align-items:center;word-break:break-all}
+.mall .bar i{width:8px;height:8px;border-radius:50%;background:#ff5f57;flex:none;box-shadow:12px 0 #febc2e,24px 0 #28c840;margin-right:28px}
+.mall img{display:block;width:100%}
+.mall .cap{padding:10px 12px;font-size:13px;font-weight:700;text-align:center;border-top:1px solid var(--line)}
+.mall .cap small{display:block;font-weight:500;color:var(--sub);font-size:12px}
+svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+svg.wires path{fill:none;stroke:#c5ccd6;stroke-width:1.6}
+svg.wires path.hot{stroke:var(--red);stroke-width:3;stroke-dasharray:8 6;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.legend{display:flex;gap:18px;margin-top:22px;font-size:12px;color:var(--sub);flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+
+.starter{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card h3{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h3 .tag{font-size:11px;background:var(--blue-l);color:var(--blue);padding:2px 8px;border-radius:999px}
+.cases{display:flex;flex-direction:column;gap:10px}
+.case{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;display:block;width:100%}
+.case b{font-size:14px;display:flex;gap:8px;align-items:center}
+.case b em{font-style:normal;font-size:11px;padding:2px 8px;border-radius:999px;background:#ffe1e7;color:var(--red-d)}
+.case b em.g{background:#e3f6ea;color:#16803c}
+.case .chain{font-size:12px;color:var(--sub);margin-top:6px}
+.case .chain .j{color:var(--red-d);font-weight:700}
+.case.on{border-color:var(--blue);background:var(--blue-l)}
+.sel-cust{font-size:22px;font-weight:800;color:var(--blue);letter-spacing:-.5px}
+.sel-cust small{font-size:13px;color:var(--sub);font-weight:500;display:block;margin-top:2px}
+.map{display:flex;align-items:center;gap:8px;margin:14px 0;flex-wrap:wrap;font-size:13px;font-weight:600}
+.map span{padding:6px 10px;border-radius:8px}
+.map .b{background:var(--blue-box);color:#fff}
+.map .m{background:#eef1f5}
+.map .y{background:var(--yellow)}
+.map i{color:var(--red);font-style:normal}
+.startbtn{width:100%;background:var(--red);color:#fff;font-weight:700;font-size:15px;padding:13px;border-radius:10px;margin-top:4px}
+.startbtn:hover{background:var(--red-d)}
+.hint{font-size:12px;color:var(--sub);margin-top:8px}
+
+/* ── 화면 페이지 ── */
+.shot-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.browser{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 28px rgba(11,42,85,.08)}
+.browser .bar{background:#eef1f5;padding:9px 14px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--sub)}
+.browser .bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57;flex:none;box-shadow:16px 0 #febc2e,32px 0 #28c840;margin-right:36px}
+.browser .bar .url{background:#fff;border-radius:6px;padding:4px 10px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.screen{position:relative}
+.screen img{display:block;width:100%}
+.hs{position:absolute;border:3px solid var(--red);border-radius:6px;box-shadow:0 0 0 4px rgba(255,45,85,.18);animation:pulse 1.6s ease-in-out infinite}
+.hs.soft{border-style:dashed}
+@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(255,45,85,.06)}}
+.pill{position:absolute;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:6px 14px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px rgba(255,45,85,.35);cursor:pointer}
+.pill:hover{background:var(--red-d)}
+.cchip{position:absolute;background:var(--navy);color:#fff;font-size:12px;font-weight:700;padding:5px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.cchip b{color:#ffd65c}
+
+.desc .code{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.desc .code span{background:var(--ink);color:#fff;font-weight:700;padding:4px 12px;border-radius:8px;font-size:13px}
+.desc .code em{font-style:normal;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;background:#e6e9ef;color:var(--sub)}
+.desc .code em.r{background:var(--red);color:#fff}
+.desc .code em.b{background:#5b8def;color:#fff}
+.desc .code em.g{background:#22a55a;color:#fff}
+.desc h3{font-size:18px;letter-spacing:-.4px;margin-bottom:12px}
+.desc ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+.desc li{padding-left:14px;position:relative}
+.desc li:before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--blue)}
+.desc li b{color:var(--blue);display:block}
+.ctxbox{margin-top:16px;background:var(--blue-l);border:1px solid #c9dafb;border-radius:12px;padding:12px 14px;font-size:13px}
+.ctxbox .t{font-weight:700;color:var(--blue);margin-bottom:4px}
+.chk{margin-top:12px;background:#fff8e6;border:1px solid #ffe2a1;border-radius:12px;padding:12px 14px;font-size:13px}
+.chk .t{font-weight:700;color:#a66a00;margin-bottom:4px}
+.nav{display:flex;gap:8px;margin-top:16px}
+.nav button{flex:1;padding:11px;border-radius:10px;font-weight:700;border:1px solid var(--line);background:#fff}
+.nav button.nx{background:var(--blue);color:#fff;border-color:var(--blue)}
+.nav button:disabled{opacity:.35;cursor:default}
+.qa-list{display:flex;flex-direction:column;gap:16px}
+.qa{display:flex;gap:18px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+.qn{flex:none;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:18px;display:grid;place-items:center}
+.qb{flex:1;min-width:0}
+.qb h3{font-size:17px;margin-bottom:8px;letter-spacing:-.3px}
+.qb p{margin-bottom:6px}
+.qb p.ask{background:#fff8e6;border:1px solid #ffe2a1;border-radius:8px;padding:8px 12px;color:#7a4e00;font-weight:600}
+.qb p.ask:before{content:"Q. ";color:#a66a00;font-weight:800}
+.qrel{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.qrel button{font-size:12px;font-weight:700;color:var(--blue);border:1px solid #c9dafb;background:var(--blue-l);border-radius:999px;padding:5px 12px}
+.qrel button:hover{background:#d6e4fc}
+.crops{display:flex;gap:16px;margin:12px 0;flex-wrap:wrap;align-items:flex-start}
+.crops figure{flex:1;min-width:220px}
+.crop{border:1px solid var(--line);border-radius:8px;background-repeat:no-repeat;width:100%}
+.crop.c1{background-image:url("img/01_공단복지몰.png");background-size:885% auto;background-position:52.7% 40.2%;aspect-ratio:215/460;max-width:220px}
+.crop.c2{background-image:url("img/07_헬스케어지역검색.png");background-size:249.3% auto;background-position:28.6% 48.1%;aspect-ratio:764/72}
+.crops figcaption{font-size:12px;font-weight:700;margin-top:6px}
+.crops figcaption small{font-weight:500;color:var(--sub)}
+/* ── 공단 복지몰 HTML 목업 (cqw = 화면 너비 1%) ── */
+.screen.html{container-type:inline-size}
+.gw{position:relative;height:47.7cqw;overflow:hidden;background:#fff;font-size:.9cqw;color:#222;line-height:1.35}
+.gw .crop{position:absolute;background:url("img/01_공단복지몰.png") no-repeat;border:0;border-radius:0}
+.gw .logo{left:15.1cqw;top:2.3cqw;width:9.3cqw;height:1.84cqw;background-size:1075% auto;background-position:16.7% 5.2%}
+.gw .search{position:absolute;left:36.3cqw;top:1.95cqw;width:26.3cqw;height:2.5cqw;border:1px solid #cfd6e0;display:flex;align-items:center;padding-left:.9cqw;color:#8a94a3;font-size:1cqw}
+.gw .search i{position:absolute;right:-1px;top:-1px;bottom:-1px;width:2.8cqw;background:#1a73e8;display:grid;place-items:center;color:#fff;font-style:normal;font-size:1.1cqw}
+.gw .login{position:absolute;left:71.3cqw;top:2.35cqw;width:5.7cqw;height:2.5cqw;background:#ffc21a;border-radius:.3cqw;display:grid;place-items:center;color:#6b4a00;font-size:1cqw}
+.gw .gnb{position:absolute;left:14cqw;top:6.45cqw;right:10cqw;height:2.45cqw;display:flex;align-items:center;gap:1.7cqw;white-space:nowrap;font-size:.95cqw;font-weight:700;color:#333}
+.gw .gnb .all{width:10.5cqw;height:100%;background:#1a73e8;color:#fff;display:grid;place-items:center;border-radius:.2cqw;margin-right:1cqw}
+.gw .gnb .m{position:relative;padding:.5cqw .4cqw}
+.gw .gnb .m.on{background:#1a73e8;color:#fff;padding:.65cqw 1.1cqw;text-decoration:underline}
+.gw .gnb .m.blue{color:#1a73e8}
+.gw .hr{position:absolute;left:0;right:0;top:9.5cqw;border-top:1px solid #e3e6ea}
+.gw .bn-l{left:0;top:9.9cqw;width:26.9cqw;height:21.8cqw;background-size:371.7% auto;background-position:0 38.1%;border-radius:0 .6cqw .6cqw 0}
+.gw .bn-r{left:71.8cqw;top:9.9cqw;width:27cqw;height:21.8cqw;background-size:370.2% auto;background-position:98.3% 38.1%}
+.gw .bn-b{left:15.3cqw;top:35cqw;width:68.1cqw;height:9.9cqw;background-size:146.8% auto;background-position:47.9% 92.8%;border-radius:.6cqw}
+.gw .dots{position:absolute;left:46.2cqw;top:45.6cqw;display:flex;gap:.45cqw}
+.gw .dots i{width:.6cqw;height:.6cqw;border-radius:50%;background:#cfd3d9}
+.gw .dots i.on{background:#1a73e8}
+.gw .quick{position:absolute;left:0;top:29.6cqw;width:6.8cqw;background:#fff;border-radius:0 .6cqw .6cqw 0;box-shadow:0 .2cqw .8cqw rgba(0,0,0,.12);padding:.5cqw 0;font-size:.85cqw;color:#1a73e8;z-index:2}
+.gw .quick div{padding:.45cqw 1.1cqw}
+.gw .quick div:first-child{color:#333}
+/* 건강관리 드롭다운 */
+.gw .dd{position:absolute;left:33.6cqw;top:9.3cqw;height:24.6cqw;display:flex;background:#fff;border:1px solid #dcdfe4;box-shadow:0 .4cqw 1.4cqw rgba(0,0,0,.12);z-index:3}
+.gw .dd .p1{width:13cqw;border-right:1px solid #e6e8ec;position:relative;text-align:center;padding-top:1.2cqw;font-size:1.35cqw;color:#333}
+.gw .dd .ill{left:.6cqw;right:.6cqw;bottom:.6cqw;height:12.6cqw;width:auto;background-size:792.9% auto;background-position:38.8% 58.6%}
+.gw .dd .p2{width:11.4cqw;padding:.4cqw 0;border-right:1px solid #e6e8ec}
+.gw .dd .row{display:flex;justify-content:space-between;align-items:center;padding:0 .9cqw;height:2.62cqw;font-size:.85cqw;color:#333;cursor:pointer}
+.gw .dd .row:after{content:"▸";color:#999;font-size:.7cqw}
+.gw .dd .row:hover{background:#f3f6fb}
+.gw .dd .row.on{background:#eaf1fd;color:#1a73e8;font-weight:700}
+.gw .dd .p3{width:15cqw;padding:.8cqw .9cqw;font-size:.82cqw;position:relative}
+.gw .dd .p3 h5{font-size:.85cqw;color:#1a73e8;margin-bottom:.5cqw}
+.gw .dd .p3 .v{padding:.45cqw .3cqw;border-bottom:1px dashed #eceef1;color:#444}
+.gw .dd .p3 .v.more{color:#8a94a3;border:0}
+.gw .dd .p3 .v.hc{position:relative;border:.2cqw solid var(--red);border-radius:.35cqw;background:#fff3f5;color:var(--red-d);font-weight:800;cursor:pointer;padding:.55cqw .6cqw;margin-bottom:.35cqw;animation:pulse 1.6s ease-in-out infinite}
+.gw .dd .p3 .v.hc small{display:block;font-weight:600;font-size:.7cqw;color:#a3405a}
+.gw .dd .p3 .v.hc em{font-style:normal;font-size:.65cqw;background:var(--red);color:#fff;border-radius:.3cqw;padding:.05cqw .35cqw;margin-left:.3cqw}
+.gw .dd .p3 .pill{left:calc(100% + 1.2cqw);top:50%;transform:translateY(-50%);font-size:max(11px,.85cqw)}
+.gw .dd .p3 .none{color:#8a94a3;font-size:.8cqw;line-height:1.6}
+.svc-tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.svc-tabs button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 18px}
+.svc-tabs button span{grid-row:1/3;width:36px;height:36px;border-radius:50%;background:#e6e9ef;color:var(--sub);display:grid;place-items:center;font-weight:800;font-size:16px}
+.svc-tabs button b{font-size:16px}
+.svc-tabs button small{font-size:12px;color:var(--sub)}
+.svc-tabs button.on{border-color:var(--blue);background:var(--blue-l)}
+.svc-tabs button.on span{background:var(--blue);color:#fff}
+.svc-tabs button[data-svc="on"].on{border-color:#22a55a;background:#ecf8f0}
+.svc-tabs button[data-svc="on"].on span{background:#22a55a}
+.cbox.g{background:#22a55a;color:#fff;height:120px;box-shadow:0 2px 0 #16803c}
+.cbox.g.sel{outline:3px solid var(--red);outline-offset:3px}
+.map .g{background:#22a55a;color:#fff}
+.screen.multi img+img{border-top:1px dashed var(--line)}
+.desc a.ext{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:var(--blue)}
+.gw .gnb .m.dd-t{cursor:pointer}
+.gw .gnb .m.dd-t:not(.on):hover{color:#1a73e8}
+.gw .dd.dd-local{left:49.5cqw}
+.gw .dd-local .p1{width:16cqw}
+.gw .dd-local .p2{width:14cqw;border-right:0;padding:.6cqw 0}
+.gw .dd .row.plain{cursor:default}
+.gw .dd .row.plain:after{content:none}
+.gw .dd .row.plain:hover{background:none}
+.gw .dd .ill2{left:.6cqw;right:.6cqw;bottom:.6cqw;height:13cqw;width:auto;background-image:url("img/01_공단복지몰_지역상생관.png");background-size:654% auto;background-position:57.7% 32.2%}
+.gw .dd .v.onnuri{position:relative;margin:.4cqw .6cqw;padding:.55cqw .5cqw;border:.2cqw solid var(--red);border-radius:.35cqw;background:#fff3f5;color:var(--red-d);font-weight:800;font-size:.9cqw;cursor:pointer;animation:pulse 1.6s ease-in-out infinite}
+.gw .dd .v.onnuri em{font-style:normal;font-size:.65cqw;background:var(--red);color:#fff;border-radius:.3cqw;padding:.05cqw .35cqw;margin-left:.4cqw}
+.gw .dd .v.onnuri .pill{left:calc(100% + 1.2cqw);top:50%;transform:translateY(-50%);font-size:max(11px,.85cqw)}
+.gw-toast{position:absolute;left:50%;bottom:3cqw;transform:translate(-50%,1cqw);background:rgba(20,28,40,.9);color:#fff;font-size:max(12px,1cqw);font-weight:600;padding:.8cqw 1.6cqw;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.gw-toast.show{opacity:1;transform:translate(-50%,0)}
+/* ── 온누리 HTML 목업 (SB_공단_헬스케어_온누리_회원가입 §4·§5) ── */
+.om{position:relative;background:#fff;font-size:.95cqw;color:#222;line-height:1.45;min-height:44cqw}
+.om .hd{height:11.7cqw;background:url("img/on_05_로그인_회원가입.png") no-repeat 0 0/100% auto;border-bottom:1px solid #e6e8ec}
+.om .bd{padding:2.6cqw 4cqw 3.4cqw}
+.om .gw-badge{display:inline-block;background:#e8f0fd;color:#1d5fd1;font-weight:700;font-size:.85cqw;padding:.3cqw .9cqw;border-radius:99px}
+.om h4{font-size:2cqw;letter-spacing:-.05cqw;margin:.8cqw 0 .5cqw}
+.om h4 em{font-style:normal;color:#16a34a}
+.om .sub{color:#5a6577;font-size:1cqw}
+.om .info{margin:1.6cqw auto;max-width:34cqw;background:#f6f8fb;border:1px solid #e3e7ee;border-radius:.6cqw;padding:1.1cqw 1.4cqw;text-align:left}
+.om .info div{display:flex;justify-content:space-between;padding:.25cqw 0;font-size:.9cqw}
+.om .info div span{color:#5a6577}
+.om .center{text-align:center}
+.om .btn{display:block;width:100%;max-width:34cqw;margin:.6cqw auto 0;padding:1cqw;border-radius:.5cqw;font-weight:700;font-size:1.05cqw;text-align:center;position:relative;cursor:pointer}
+.om .btn.pr{background:#3dc25b;color:#fff}
+.om .btn.ol{border:1px solid #cfd6e0;color:#333;background:#fff}
+.om .btn.dark{background:#1b2330;color:#fff}
+.om .tgt{outline:.22cqw solid var(--red);outline-offset:.25cqw;animation:pulse 1.6s ease-in-out infinite}
+.om .pill{position:absolute;left:calc(100% + 1.2cqw);top:50%;transform:translateY(-50%);font-size:max(11px,.9cqw)}
+.om .pill.l{left:auto;right:calc(100% + 1.2cqw)}
+.om .pill.b{left:50%;top:calc(100% + 1.4cqw);transform:translateX(-50%)}
+.om .chkl{max-width:34cqw;margin:1.4cqw auto 0;text-align:left;font-size:.95cqw}
+.om .chkl div{padding:.45cqw 0;border-bottom:1px dashed #e6e8ec}
+.om .chkl div b{color:#16a34a;margin-right:.5cqw}
+.om .spin{width:3cqw;height:3cqw;border-radius:50%;border:.35cqw solid #d9f2e0;border-top-color:#3dc25b;margin:0 auto 1cqw;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.om .steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqw;margin-top:1.4cqw}
+.om .st{border:1px solid #e3e7ee;border-radius:.7cqw;padding:1.2cqw;position:relative;background:#fff}
+.om .st .sh{display:flex;justify-content:space-between;font-weight:800;font-size:1.1cqw;margin-bottom:.8cqw}
+.om .st .sh small{color:#16a34a;font-size:.85cqw}
+.om .st .bn{background:#e8f0fd;color:#1d5fd1;font-weight:700;border-radius:.4cqw;padding:.6cqw .8cqw;font-size:.85cqw;margin-bottom:.8cqw}
+.om .st .ck{padding:.35cqw 0;font-size:.88cqw}
+.om .st .ck:before{content:"☑ ";color:#3dc25b}
+.om .st .ck.o:before{content:"☐ ";color:#9aa3af}
+.om .st .fd{display:flex;align-items:center;gap:.6cqw;margin:.45cqw 0;font-size:.85cqw}
+.om .st .fd span{width:4.2cqw;color:#5a6577;flex:none}
+.om .st .fd i{flex:1;font-style:normal;border:1px solid #d5dbe3;border-radius:.3cqw;padding:.4cqw .6cqw;background:#f4f6f9;color:#333}
+.om .st .fd i.lock:after{content:" 🔒";font-size:.7cqw}
+.om .st .note{font-size:.78cqw;color:#a66a00;background:#fff8e6;border-radius:.3cqw;padding:.4cqw .6cqw;margin-top:.5cqw}
+.om .st .btn{max-width:none;margin-top:1cqw;font-size:.95cqw;padding:.8cqw}
+.om .st.dim > :not(.ovl){opacity:.3}
+.om .st .ovl{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.6);border-radius:.7cqw;font-weight:800;color:var(--red-d);font-size:1cqw;text-align:center;padding:1cqw}
+.om .dimbg{position:absolute;inset:11.7cqw 0 0 0;background:rgba(20,28,40,.45);display:grid;place-items:center}
+.om .modal{background:#fff;border-radius:.9cqw;width:36cqw;padding:2cqw 2.2cqw;box-shadow:0 1cqw 3cqw rgba(0,0,0,.25)}
+.om .modal h5{font-size:1.5cqw;text-align:center;margin-bottom:1cqw}
+.om .modal .info{max-width:none;margin:1cqw 0}
+.om .modal .add{background:#ecf8f0;border:1px solid #bfe7cb;border-radius:.5cqw;padding:.9cqw 1.1cqw;font-size:.95cqw}
+.om .modal .add b{color:#16803c}
+.om .modal .btn{max-width:none}
+.rmap{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+.rmap th,.rmap td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+.rmap th{background:#f6f8fb;font-weight:700}
+.rmap td:nth-child(2){text-align:center;width:110px}
+.rmap tr.miss td{color:var(--red-d);font-weight:700;background:#fff3f5}
+.qb code{font-size:12px;background:#eef1f5;padding:1px 6px;border-radius:4px}
+.qb .src{font-size:12px;color:var(--sub);margin-top:6px}
+.endbox .toqa{display:block;width:100%;margin:4px 0 8px;padding:10px;border-radius:10px;background:#fff8e6;border:1px solid #ffe2a1;color:#a66a00;font-weight:700}
+.endbox{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
+.endbox .t{font-weight:800;color:#16803c;font-size:15px}
+.endbox .s{font-size:12px;color:var(--sub);margin:4px 0 8px}
+.endcase{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.endcase:hover{border-color:var(--blue);background:var(--blue-l)}
+.endcase b{display:block;font-size:14px;color:var(--blue)}
+.endcase small{font-size:12px;color:var(--sub)}
+
+@media (max-width:1300px){
+  .shot-wrap{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .layout{flex-direction:column;align-items:stretch}
+  .side{width:auto;border-right:0;border-bottom:1px solid var(--line)}
+}
+@media (max-width:1000px){
+  .shot-wrap{grid-template-columns:1fr}
+  .starter{grid-template-columns:1fr}
+  .dg-grid{grid-template-columns:130px 1fr 130px;gap:0 36px}
+  .cbox{font-size:13px;height:56px}
+}
+@media (max-width:640px){
+  main{padding:16px}
+  .top,.steps{padding-left:16px;padding-right:16px}
+  .diagram{padding:16px}
+  .dg-grid{grid-template-columns:96px 1fr 96px;gap:0 18px}
+  .cbox{font-size:12px;height:52px}
+  .pill{font-size:11px;padding:4px 10px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>공무원연금공단 → 헬스케어 · 온누리시장 제휴 플로우<small>PC · 고객사별 이동 시연</small></h1>
+  <div class="sp"></div>
+  <div class="ctx">
+    <button class="chip btn" id="ctxCust" title="구조도에서 고객사 변경">고객사 <b id="ctxCustName">-</b></button>
+    <span class="chip" id="ctxCase">-</span>
+  </div>
+</header>
+
+<nav class="steps" id="steps"></nav>
+
+<div class="layout">
+<!-- 좌측 메뉴: 서비스 · 선택 고객사 · 이동 케이스 -->
+<aside class="side">
+  <div class="sblk">
+    <div class="sh">서비스</div>
+    <div class="svc-tabs" id="svcTabs">
+      <button data-svc="hc"><span>1</span><b>헬스케어로 이동</b><small>복지몰 「건강관리」 → 복리후생관 → 헬스케어</small></button>
+      <button data-svc="on"><span>2</span><b>온누리시장으로 이동</b><small>복지몰 「지역상생관」 → 온누리 게이트 → 전용관</small></button>
+    </div>
+  </div>
+  <div class="sblk">
+    <div class="sh">선택 고객사</div>
+    <div class="custs" id="sideCust"></div>
+    <div class="map" id="selMap"></div>
+    <div class="hint" id="selHint"></div>
+  </div>
+  <div class="sblk">
+    <div class="sh">이동 케이스 <span class="tag">회원가입은 최초 1회</span></div>
+    <div class="cases" id="cases"></div>
+    <button class="startbtn" id="startBtn">플로우 시작 ▶</button>
+  </div>
+</aside>
+
+<main>
+  <!-- 1p 구조도 -->
+  <section class="page" data-p="map">
+    <div class="ptitle">
+      <div><div class="eyebrow">01 · 고객사별 구조도</div><h2 id="mapTitle">공단 고객사 → 공무원연금복지몰 → 이제너두 복리후생관</h2></div>
+      <div class="sp"></div>
+      <div class="pg">파란 박스(공단 고객사)를 클릭하면 해당 고객사 플로우가 선택됩니다</div>
+    </div>
+
+    <div class="diagram" id="diagram">
+      <svg class="wires" id="wires"></svg>
+      <div class="dg-grid">
+        <div>
+          <div class="col-h">공무원연금공단<small>공단 고객사</small></div>
+          <div class="cust" id="colB"></div>
+        </div>
+        <div>
+          <div class="col-h" style="border-color:transparent">&nbsp;<small>&nbsp;</small></div>
+          <div class="mall" id="mall">
+            <div class="bar"><i></i>https://www.gwp.or.kr/coprn/moa/coptSvcMainRn.jdo?mobileYn=N</div>
+            <img id="mallImg" src="img/01_공단복지몰.png" alt="공무원연금복지몰 메뉴">
+            <div class="cap" id="mallCap"></div>
+          </div>
+        </div>
+        <div>
+          <div class="col-h" id="colYh">이제너두<small>복리후생관 고객사</small></div>
+          <div class="cust" id="colY"></div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--blue-box)"></i>공단 고객사 (클릭 → 플로우 선택)</span>
+        <span id="legY"><i style="background:var(--yellow)"></i>이제너두 복리후생관 고객사 (1:1 매핑)</span>
+        <span><i style="background:var(--red)"></i>선택된 고객사 이동 경로</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 마지막 페이지: 확인 요청 사항 -->
+  <section class="page" data-p="qa">
+    <div class="ptitle">
+      <div><div class="eyebrow">확인 요청 사항</div><h2>정확한 공수 산정을 위해 아래 내용 확인 부탁드립니다</h2></div>
+    </div>
+    <div class="qa-list">
+      <div class="qa">
+        <div class="qn">1</div>
+        <div class="qb">
+          <h3>고객사 단위 vs 계열사 구분</h3>
+          <p>현재 구조와 같이 <b>고객사 단위</b>로 진행할 경우 <b>SSO 개발 기간이 추가</b>됩니다.</p>
+          <p class="ask">현재와 같이 고객사 단위로 진행할 것인지, 계열사 구분으로 진행할 것인지 확인 필요</p>
+          <div class="qrel"><button data-jump="join:map">관련 화면 · 고객사별 구조도 ▸</button></div>
+        </div>
+      </div>
+      <div class="qa">
+        <div class="qn">2</div>
+        <div class="qb">
+          <h3>리다이렉션 도착 화면 · 게이트 페이지 필요 여부</h3>
+          <p class="ask">리다이렉션의 경우 헬스케어 <b>개인 건강검진</b>이 맞는지?</p>
+          <p class="ask">헬스케어 <b>게이트 페이지</b>가 필요한지?</p>
+          <div class="qrel"><button data-jump="redir:hmain">2-2 리다이렉션 O · 헬스케어 메인 ▸</button><button data-jump="noredir:gate">2-1 · 헬스케어 게이트 ▸</button></div>
+        </div>
+      </div>
+      <div class="qa">
+        <div class="qn">3</div>
+        <div class="qb">
+          <h3>지역 구분 값 불일치</h3>
+          <p>지역검색의 경우 <b>공무원연금공단의 지역 구분</b>과 <b>헬스케어의 지역 구분</b> 값이 서로 상이한 것으로 보입니다.</p>
+          <div class="crops">
+            <figure><div class="crop c1"></div><figcaption>공무원연금복지몰 · 건강관리 (검진) 지역<br><small>서울/경기/인천, 세종/대전/충청 … 권역 묶음</small></figcaption></figure>
+            <figure><div class="crop c2"></div><figcaption>헬스케어 · 검진상품 지역/가격대<br><small>시·도 단위 선택 (예: 서울특별시)</small></figcaption></figure>
+          </div>
+          <table class="rmap">
+            <thead><tr><th>공단 (검진) 권역</th><th>공단 검진 업체 수</th><th>헬스케어 시·도 매핑(안)</th></tr></thead>
+            <tbody>
+              <tr><td>서울/경기/인천</td><td>24</td><td>서울특별시 · 경기도 · 인천광역시</td></tr>
+              <tr><td>세종/대전/충청</td><td>4</td><td>세종특별자치시 · 대전광역시 · 충청북도 · 충청남도</td></tr>
+              <tr><td>대구/경북</td><td>2</td><td>대구광역시 · 경상북도</td></tr>
+              <tr><td>광주/전북</td><td>3</td><td>광주광역시 · 전북특별자치도</td></tr>
+              <tr><td>강원</td><td>2</td><td>강원특별자치도</td></tr>
+              <tr><td>부산/경남/울산</td><td>3</td><td>부산광역시 · 경상남도 · 울산광역시</td></tr>
+              <tr><td>제주</td><td>2</td><td>제주특별자치도</td></tr>
+              <tr class="miss"><td>— (권역 없음)</td><td>-</td><td>전라남도 — 공단 메뉴에 대응 권역 없음</td></tr>
+            </tbody>
+          </table>
+          <p class="ask">지역 값 매핑 기준(권역 1개 → 시·도 N개) 확인 필요 — 권역 클릭 시 헬스케어 지역검색 기본값을 무엇으로 할지, 전라남도 처리 방법</p>
+          <p class="src">출처: 프로젝트MD/공무원연금공단/공무원연금복지몰 메뉴구조.md (2026-12-08 분석)</p>
+        </div>
+      </div>
+      <div class="qa">
+        <div class="qn">4</div>
+        <div class="qb">
+          <h3>공단 복지몰 내 헬스케어 링크 등록 위치</h3>
+          <p>공단 「건강관리」 메뉴는 <b>의료 플랫폼(3) · 병원(11) · (검진) 7개 권역</b> 구조이며, 업종 메뉴 링크는 <code>mnuId=99</code> + 암호화 index 방식으로 공단이 등록합니다. (옴니케어·한국건강관리협회 등은 권역마다 반복 노출)</p>
+          <p class="ask">헬스케어 링크를 검진 7개 권역마다 각각 등록할지(권역값 전달), 단일 링크 1개로 등록할지?</p>
+          <p class="ask">링크 등록 위치를 (검진) 권역 하위 / 의료 플랫폼 / 신규제휴업체 중 어디로 할지?</p>
+          <div class="qrel"><button data-jump="join:mall">관련 화면 · 공무원연금복지몰 ▸</button></div>
+        </div>
+      </div>
+      <div class="qa">
+        <div class="qn">5</div>
+        <div class="qb">
+          <h3>온누리시장 연결 — 고객사 구분 · 가입 시점</h3>
+          <p>헬스케어는 이제너두 <b>고객사별 복리후생관</b>으로 연결되고, 온누리시장은 <b>공무원연금공단 회원 전용관 1곳</b>으로 연결되는 구조입니다. 통합 회원가입은 제외되어 복리후생관(임직원등록)과 온누리시장 회원가입은 <b>서비스별로 각각</b> 진행합니다.</p>
+          <p class="ask">온누리시장에서도 공단 고객사(교육청·학교 등) 단위 구분이 필요한지? (실적 집계·전용관 분리 여부)</p>
+          <p class="ask">온누리시장 가입 시점: SB 기준 <b>게이트 진입 시 가입 유도</b>로 반영 — 기존 「서비스 화면 안내(안)」의 <b>구매하기 시 가입</b> 방식과 어느 쪽으로 확정할지?</p>
+          <div class="qrel"><button data-jump="on_join:map">2. 온누리시장 · 구조도 ▸</button><button data-jump="on_join:on_s2">2-1 · 온누리 회원가입 ▸</button><button data-jump="on_link:on_s3">2-2 · 기존 회원 연결 ▸</button><button data-jump="join:join">1-1 · 복리후생관 회원가입 ▸</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 화면 페이지(공통 템플릿) -->
+  <section class="page" data-p="screen">
+    <div class="ptitle">
+      <div><div class="eyebrow" id="sEyebrow"></div><h2 id="sTitle"></h2></div>
+      <div class="sp"></div>
+      <div class="pg" id="sPg"></div>
+    </div>
+    <div class="shot-wrap">
+      <div class="browser">
+        <div class="bar"><i></i><span class="url" id="sUrl"></span></div>
+        <div class="screen" id="sScreen"></div>
+      </div>
+      <aside class="card desc" id="sDesc"></aside>
+    </div>
+  </section>
+</main>
+</div>
+
+<script>
+(function(){
+  var CUSTS = ['충남교육청', '0000 초등학교', '서울남부교육청'];
+  var state = { cust: 0, cs: 'join', page: 'map', region: '서울/경기/인천', gnb: '건강관리' };
+
+  /* ── 공단 복지몰 HTML 목업 (메뉴: 프로젝트MD/공무원연금공단/공무원연금복지몰 메뉴구조.md) ── */
+  var GW_ROWS = [
+    ['의료 플랫폼', ['서울메디컬', '세이프닥', '비케어'], 0],
+    ['병원', ['경희의료원', '이수스마트치과', '미켈란치과', '밝은눈안과'], 11],
+    ['(검진) 서울/경기/인천', null, 24], ['(검진) 세종/대전/충청', null, 4], ['(검진) 대구/경북', null, 2],
+    ['(검진) 광주/전북', null, 3], ['(검진) 강원', null, 2], ['(검진) 부산/경남/울산', null, 3], ['(검진) 제주', null, 2]
+  ];
+  function gwPanel(){
+    var r = GW_ROWS.filter(function(x){ return x[0] === '(검진) ' + state.region; })[0];
+    var h = '<h5>' + r[0] + ' · ' + r[2] + '곳</h5>';
+    h += '<div class="v hc" data-gw-go="hc">이제너두 헬스케어<em>안</em><small>종합건강검진 · 임직원가</small><span class="pill">' + gwPill('hc') + '</span></div>';
+    h += '<div class="v">옴니케어 (KMI한국의학연구소 외 16개 기관)</div><div class="v">한국건강관리협회</div>';
+    if (r[2] > 2) h += '<div class="v more">… 외 ' + (r[2] - 2) + '곳</div>';
+    return h;
+  }
+  /* ── 온누리 게이트·가입 HTML 목업 ── */
+  function omPill(t, cls){ return '<span class="pill' + (cls ? ' ' + cls : '') + '" data-next>' + t + '</span>'; }
+  function omGate(c){
+    var info = '<div class="info"><div><span>고객사 (cust_cd)</span><b>공무원연금공단 · ' + c + '</b></div><div><span>공단 회원 ID (user_id)</span><b>gp1234***</b></div><div><span>이름 (user_nm)</span><b>홍*동</b></div></div>';
+    if (state.cs === 'on_member') return '<div class="om"><div class="hd"></div><div class="bd center">' +
+      '<div class="spin"></div><span class="gw-badge">공무원연금공단 회원 전용</span><h4>공단 회원 확인 중… <em>자동 로그인</em></h4>' +
+      '<div class="sub">공단에서 전달된 정보로 온누리시장 계정을 확인하고 있어요</div>' + info +
+      '<div class="chkl"><div><b>✓</b>cust_cd + user_id + user_nm 3종 수신</div><div><b>✓</b>user_id로 온누리 계정 조회 → 계정 있음</div><div><b>✓</b>이름 일치 → 세션 발급 (자동 로그인)</div>' +
+      '<div class="tgt" style="position:relative;padding:.6cqw;border-radius:.4cqw"><b>→</b>공단 회원 전용관으로 이동' + omPill('자동 로그인 → 공단 회원 전용관') + '</div></div></div></div>';
+    return '<div class="om"><div class="hd"></div><div class="bd center">' +
+      '<span class="gw-badge">공무원연금공단 회원 전용</span><h4>공무원연금공단 회원님, <em>온누리시장</em>에 오신 것을 환영합니다</h4>' +
+      '<div class="sub">공단 회원 정보가 확인되었습니다. 처음 이용하시면 회원가입 후 공단 회원 전용관을 이용하실 수 있어요.</div>' + info +
+      '<div class="btn pr tgt" data-next>공단 회원으로 가입하기' + omPill(state.cs === 'on_link' ? '가입하기 → 본인인증에서 CI 확인' : '가입하기 → 회원가입 (1/3)') + '</div>' +
+      '<div class="btn ol">이미 온누리시장 회원이에요 · 로그인</div></div></div>';
+  }
+  function omJoin(c){
+    var link = state.cs === 'on_link';
+    return '<div class="om"><div class="hd"></div><div class="bd"><h4 style="margin-top:0">회원가입 <span style="font-size:1cqw;color:#5a6577;font-weight:600">공무원연금공단 경로 인식형</span></h4><div class="steps3">' +
+      '<div class="st"><div class="sh">① 약관 동의<small>1/3</small></div><div class="bn">공무원연금공단 회원으로 가입합니다</div>' +
+        '<div class="ck">이용약관 (필수)</div><div class="ck">개인정보 수집·이용 (필수)</div><div class="ck o">마케팅 수신 (선택)</div><div class="btn ol" style="margin-top:.6cqw">전체 동의</div><div class="btn pr">다음</div></div>' +
+      '<div class="st"><div class="sh">② 본인인증<small>2/3</small></div><div class="sub" style="font-size:.9cqw">휴대폰 본인인증</div>' +
+        '<div class="note">인증 시 CI가 생성되어 계정에 연결됩니다. 기존 온누리 회원(동일 CI)이면 신규 가입 대신 공단 값 추가로 분기</div>' +
+        '<div class="btn pr' + (link ? ' tgt' : '') + '"' + (link ? ' data-next' : '') + '>인증하기' + (link ? omPill('CI 일치 → 기존 회원 연결', 'b') : '') + '</div></div>' +
+      '<div class="st' + (link ? ' dim' : '') + '"><div class="sh">③ 정보 입력<small>3/3</small></div>' +
+        '<div class="fd"><span>이름</span><i class="lock">홍길동</i></div><div class="fd"><span>아이디</span><i class="lock">gp1234</i></div>' +
+        '<div class="fd"><span>휴대폰</span><i>010-****-5678</i></div><div class="fd"><span>소속</span><i class="lock">공무원연금공단 · ' + c + '</i></div>' +
+        '<div class="note">이름·아이디는 공단 전달값 자동입력 — 위·변조 방지 위해 읽기 전용 권고 (수정 가능 여부 미정)</div>' +
+        '<div class="btn pr' + (link ? '' : ' tgt') + '"' + (link ? '' : ' data-next') + '>가입 완료' + (link ? '' : omPill('가입 완료 → 공단 회원 전용관', 'l')) + '</div>' +
+        (link ? '<div class="ovl">CI 중복 감지<br>③ 정보 입력 생략 → 기존 회원 연결</div>' : '') + '</div>' +
+      '</div></div></div>';
+  }
+  function omLink(c){
+    return '<div class="om" style="min-height:46cqw"><div class="hd"></div><div class="dimbg"><div class="modal">' +
+      '<h5>이미 가입된 회원입니다</h5><div class="sub">입력하신 정보로 조회된 계정이 있습니다.</div>' +
+      '<div class="info"><div><span>아이디</span><b>ab****</b></div><div><span>가입일</span><b>2024.03.12</b></div><div><span>현재 소속</span><b>온누리시장 일반 회원</b></div></div>' +
+      '<div class="add">공무원연금공단(<b>' + c + '</b>) 회원 정보를 이 계정에 <b>추가</b>합니다.<br><span style="color:#5a6577">기존 소속·주문·포인트는 그대로 유지됩니다.</span></div>' +
+      '<div class="btn pr tgt" data-next style="margin-top:1.2cqw">계정 연결하고 계속' + omPill('연결 → 공단 회원 전용관') + '</div>' +
+      '<div class="btn ol">다른 계정으로 로그인</div></div></div></div>';
+  }
+  function gwPill(svc){
+    if (svc !== svcOf()) return svc === 'on' ? '클릭 → 2. 온누리시장 케이스로 전환' : '클릭 → 1. 헬스케어 케이스로 전환';
+    return {
+      join: '클릭 → 복리후생관 회원가입', noredir: '클릭 → 자동 로그인 → 복리후생관 메인', redir: '클릭 → 자동 로그인 → 헬스케어 메인 직행',
+      on_join: '클릭 → 온누리 게이트 (가입 유도)', on_link: '클릭 → 온누리 게이트 (가입 유도)', on_member: '클릭 → 온누리 게이트 (자동 로그인)'
+    }[state.cs];
+  }
+  function gwHtml(c){
+    var rows = GW_ROWS.map(function(x){
+      var reg = x[1] ? '' : x[0].replace('(검진) ', '');
+      return '<div class="row' + (reg === state.region ? ' on' : '') + '"' + (reg ? ' data-gw-reg="' + reg + '"' : ' data-gw-etc="' + GW_ROWS.indexOf(x) + '"') + '>' + x[0] + '</div>';
+    }).join('');
+    var m = ['제휴카드', '온라인쇼핑몰', '숙박', '여행', '건강관리', '생활서비스', '지역상생관', '공단직영시설', '이벤트', '고객지원'];
+    return '<div class="gw">' +
+      '<div class="crop logo"></div><div class="search">검색어를 입력하세요<i>⌕</i></div><div class="login">🔒로그인</div>' +
+      '<div class="gnb"><span class="all">≡ 전체메뉴 보기</span>' + m.map(function(x){
+        var dd = x === '건강관리' || x === '지역상생관';
+        return '<span class="m' + (x === state.gnb ? ' on' : (x === '이벤트' || x === '고객지원' ? ' blue' : '')) + (dd ? ' dd-t' : '') + '"' + (dd ? ' data-gw-gnb="' + x + '"' : '') + '>' + x + '</span>';
+      }).join('') + '</div>' +
+      '<div class="hr"></div>' +
+      '<div class="crop bn-l"></div><div class="crop bn-r"></div><div class="crop bn-b"></div>' +
+      '<div class="dots"><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div>' +
+      '<div class="quick"><div>⌂ 홈</div><div>🎁 이벤트</div><div>☆ 즐겨찾기</div><div>📖 e-book</div><div>? 문의하기</div></div>' +
+      (state.gnb === '지역상생관'
+        ? '<div class="dd dd-local"><div class="p1">지역상생관<div class="crop ill2"></div></div><div class="p2">' +
+            ['지역경제활력관', '소상공인지원관', '지역특산품기획관'].map(function(x){ return '<div class="row plain">' + x + '</div>'; }).join('') +
+            '<div class="v onnuri" data-gw-go="on">온누리시장<em>NEW</em><span class="pill">' + gwPill('on') + '</span></div></div></div>'
+        : '<div class="dd"><div class="p1">건강관리<div class="crop ill"></div></div><div class="p2">' + rows + '</div><div class="p3" id="gwP3">' + gwPanel() + '</div></div>') +
+      '</div>';
+  }
+  function gwBind(root){
+    var p3 = root.querySelector('#gwP3');
+    root.querySelectorAll('[data-gw-gnb]').forEach(function(el){
+      function sw(){ if (state.gnb !== el.dataset.gwGnb) { state.gnb = el.dataset.gwGnb; renderScreen(state.page); } }
+      el.addEventListener('mouseenter', sw); el.addEventListener('click', sw);
+    });
+    root.querySelectorAll('[data-gw-reg]').forEach(function(el){
+      el.addEventListener('mouseenter', function(){
+        state.region = el.dataset.gwReg;
+        root.querySelectorAll('.dd .row').forEach(function(r){ r.classList.toggle('on', r === el); });
+        p3.innerHTML = gwPanel();
+      });
+      el.addEventListener('click', function(){ state.region = el.dataset.gwReg; render(); });
+    });
+    root.querySelectorAll('[data-gw-etc]').forEach(function(el){
+      el.addEventListener('mouseenter', function(){
+        var x = GW_ROWS[+el.dataset.gwEtc];
+        root.querySelectorAll('.dd .row').forEach(function(r){ r.classList.toggle('on', r === el); });
+        p3.innerHTML = '<h5>' + x[0] + ' · ' + (x[2] || x[1].length) + '곳</h5>' + x[1].map(function(v){ return '<div class="v">' + v + '</div>'; }).join('') +
+          (x[2] > x[1].length ? '<div class="v more">… 외 ' + (x[2] - x[1].length) + '곳</div>' : '') +
+          '<p class="none">헬스케어 링크는 (검진) 권역 하위에 등록(안)<br>— 권역에 마우스를 올려 확인</p>';
+      });
+    });
+    root.querySelector('.gw').addEventListener('click', function(e){
+      var t = e.target.closest('[data-gw-go]'); if (!t) return;
+      if (t.dataset.gwGo === svcOf()) go(1);
+      else { state.cs = t.dataset.gwGo === 'on' ? 'on_join' : 'join'; state.page = FLOW[state.cs][2]; render(); window.scrollTo({ top: 0 }); }
+    });
+  }
+  var CASES = {
+    join:      { svc: 'hc', name: '1-1. 비회원', short: '헬스케어 · 비회원 · 회원가입 1회' },
+    noredir:   { svc: 'hc', name: '1-2. 회원 · 리다이렉션 X', short: '헬스케어 · 회원 · 복리후생관 메인 경유' },
+    redir:     { svc: 'hc', name: '1-3. 회원 · 리다이렉션 O', short: '헬스케어 · 회원 · 헬스케어 메인 직행' },
+    on_join:   { svc: 'on', name: '2-1. 신규 회원', short: '온누리시장 · 신규 · 게이트에서 회원가입 1회' },
+    on_link:   { svc: 'on', name: '2-2. 기존 온누리 회원', short: '온누리시장 · CI 중복 · 공단 값 추가' },
+    on_member: { svc: 'on', name: '2-3. 공단 연결 회원', short: '온누리시장 · 자동 로그인 · 전용관 직행' }
+  };
+  var SVC = { hc: '헬스케어', on: '온누리시장' };
+  function svcOf(k){ return CASES[k || state.cs].svc; }
+  function caseName(k){ return SVC[svcOf(k)] + ' ' + CASES[k || state.cs].name; }
+
+  /* 화면 정의 — hs: [left%, top%, width%, height%] */
+  var S = {
+    mall: {
+      no: 2, label: '공단 복지몰', code: 'PC-01', tag: ['공단 복지몰', ''],
+      title: function(){ return svcOf() === 'on' ? '공무원연금복지몰 > 지역상생관 > 온누리시장 클릭' : '공무원연금복지몰 > 건강관리 > (검진) 지역 클릭'; },
+      url: 'https://www.gwp.or.kr/coprn/moa/coptSvcMainRn.jdo?mobileYn=N',
+      img: 'img/01_공단복지몰.png',
+      html: gwHtml, bind: gwBind,
+      hs: [],
+      pill: null,
+      chip: function(c){ return ['공단 로그인 · <b>' + c + '</b> 소속', 79, 2.4]; },
+      desc: function(c){ return svcOf() === 'on' ? [
+        ['진입 경로', '공단 복지몰 로그인 → GNB 「지역상생관」 → 지역특산품기획관 하단 <b style="display:inline;color:var(--red-d)">온누리시장</b>(신규) 클릭'],
+        ['지역상생관 메뉴 구조', '지역경제활력관 · 소상공인지원관 · 지역특산품기획관 + 온누리시장(신규)'],
+        ['전달 값', '고객사(<b style="display:inline;color:inherit">' + c + '</b>) + 회원 식별값을 온누리시장으로 전달 → 공단 회원 전용관 진입'],
+        ['분기', '온누리 게이트(진입 라우터)에서 판별 — ' + {
+          on_join: '온누리 미가입 → <b style="display:inline;color:var(--red-d)">회원가입(최초 1회)</b>',
+          on_link: '기존 온누리 회원(동일 CI) → 신규 가입 차단, <b style="display:inline;color:var(--red-d)">공단 값 추가</b>',
+          on_member: '공단 연결 회원 → <b style="display:inline;color:inherit">자동 로그인</b> → 전용관'
+        }[state.cs]],
+        ['링크 체계', '업종 메뉴는 <code>coptSvcSubRn.jdo?mnuId=99</code> + 암호화 index → 온누리시장 링크는 공단이 메뉴에 등록']
+      ] : [
+        ['진입 경로', '공단 복지몰 로그인 → GNB 「건강관리」 → (검진) <b style="display:inline;color:inherit">' + state.region + '</b> → 이제너두 헬스케어 링크(안) 클릭'],
+        ['건강관리 메뉴 구조', '의료 플랫폼(3) · 병원(11) · (검진) 7개 권역 — 서울/경기/인천(24) · 세종/대전/충청(4) · 대구/경북(2) · 광주/전북(3) · 강원(2) · 부산/경남/울산(3) · 제주(2)'],
+        ['온누리시장 메뉴 (신규)', 'GNB 「지역상생관」 > 지역특산품기획관 하단에 <b style="display:inline;color:var(--red-d)">온누리시장</b> 신규 등록 — 상단 메뉴에 마우스를 올려 확인'],
+        ['링크 체계', '업종 메뉴는 <code>coptSvcSubRn.jdo?mnuId=99</code> + 암호화 index → 헬스케어 링크는 공단이 메뉴에 등록'],
+        ['전달 값', '고객사(<b style="display:inline;color:inherit">' + c + '</b>) + 회원 식별값을 이제너두로 전달'],
+        ['분기', {
+          join: '비회원(이제너두 가입 이력 없음) → <b style="display:inline;color:var(--red-d)">복리후생관 회원가입(최초 1회)</b>',
+          noredir: '회원 · 리다이렉션 X → 자동 로그인 → <b style="display:inline;color:inherit">복리후생관 메인</b> 진입',
+          redir: '회원 · 리다이렉션 O → 자동 로그인 → <b style="display:inline;color:inherit">헬스케어 메인</b> 직행 (복리후생관 메인·게이트 생략)'
+        }[state.cs]]
+      ]; },
+      chk: function(){ return svcOf() === 'on'
+        ? '공단 → 온누리시장 전달 값(고객사 코드·회원 ID·이름) 형식 협의<br>지역상생관 하단 온누리시장 메뉴 등록 공단 승인'
+        : '공단 → 이제너두 전달 값(고객사 코드·회원 ID·이름) 형식 협의<br>헬스케어 링크 등록 위치: 검진 7개 권역별 각각 / 단일 링크'; }
+    },
+    /* ── 2. 온누리시장 — 게이트·가입: SB_공단_헬스케어_온누리_회원가입 §4·§5 (통합 회원가입 제외) ── */
+    on_gate: {
+      label: '온누리 게이트', code: 'ON-01', tag: ['진입 판별', 'b'],
+      title: function(){ return state.cs === 'on_member' ? '온누리 게이트 — 자동 로그인' : '온누리 게이트 — 로그인/가입 유도'; },
+      url: 'onnuri-mall.co.kr/gate?cust_cd=GEPS (공단 경로 진입)',
+      html: omGate, hs: [], pill: null,
+      chip: null,
+      desc: function(c){ return [
+        ['수신 값', '공단 → 온누리: <code>cust_cd</code> + <code>user_id</code> + <code>user_nm</code> 3종 세트로 매칭 (URL 값만으로 식별 금지, 리퍼러 신뢰 안 함)'],
+        ['판별 (자동 로그인 로직)', 'user_id로 계정 조회 → ① 계정 없음 → 가입 유도 ② 계정 있음 + 이름 일치 → 세션 발급(자동 로그인) → 전용관 ③ 이름 불일치 → 로그인 화면 + 사유 안내'],
+        ['이 케이스', {
+          on_join: '계정 없음 → 「공단 회원으로 가입하기」 → 회원가입(S-2)',
+          on_link: '공단 연결 계정 없음 → 가입 진행 → 본인인증 단계에서 기존 온누리 회원(CI) 확인',
+          on_member: '계정 있음 + 이름 일치 → 자동 로그인 → 공단 회원 전용관(S-4)'
+        }[state.cs]],
+        ['경로 보존', '로그인·리다이렉션 이후에도 cust_cd 세션 유지 (주문 실적 공단 채널 귀속)']
+      ]; },
+      chk: '자동 로그인 실패(값 누락·만료·이름 불일치) 시 로그인 화면(S-5) 사유별 문구 · 세션 만료 재시도 1회'
+    },
+    on_s2: {
+      label: '회원가입(최초 1회)', code: 'ON-02', tag: ['최초 1회', 'r'],
+      title: function(){ return state.cs === 'on_link' ? '회원가입 — 본인인증에서 기존 회원(CI) 감지' : '회원가입 (최초 1회) — 경로 인식형'; },
+      url: 'onnuri-mall.co.kr/join (공단 경로)',
+      html: omJoin, hs: [], pill: null, chip: null,
+      desc: function(c){ return [
+        ['① 약관 동의', '이용약관·개인정보(필수), 마케팅(선택) — 상단 "공무원연금공단 회원으로 가입합니다" 배너'],
+        ['② 본인인증', '휴대폰 본인인증 → CI 생성·계정 연결. ' + (state.cs === 'on_link' ? '<b style="display:inline;color:var(--red-d)">CI 중복 → 즉시 기존 회원 연결(S-3)로 분기</b>' : 'CI 중복 시 기존 회원 연결(S-3)로 분기')],
+        ['③ 정보 입력', '이름·아이디 = 공단값 자동입력(읽기 전용 권고), 휴대폰 = 인증값, 소속 = 공무원연금공단 · ' + c + ' (읽기 전용)'],
+        ['가입 완료', '공단 회원 전용관(S-4)으로 이동']
+      ]; },
+      chk: '자동입력 값(이름·아이디) 수정 가능 여부 · 공단 CI 직접 전달 여부'
+    },
+    on_s3: {
+      label: '기존 회원 연결', code: 'ON-03', tag: ['값 추가', 'r'],
+      title: '기존 회원 고객사 연결 (중복 회원)',
+      url: 'onnuri-mall.co.kr/join (CI 중복)',
+      html: omLink, hs: [], pill: null, chip: null,
+      desc: function(c){ return [
+        ['원칙', '기존 온누리 회원은 신규 가입 불가 — <b style="display:inline;color:inherit">전환이 아닌 고객사 값 추가</b>'],
+        ['안내 문구', '"공무원연금공단 회원 정보를 이 계정에 추가합니다. 기존 소속·주문·포인트는 그대로 유지됩니다."'],
+        ['복수 고객사', '1계정 N고객사 허용, 로그인 시 고객사 선택 요구 없음, 주문은 진입 경로(cust_cd) 기준 귀속'],
+        ['이력', '연결 후 전용관(S-4) 이동, 연결 이력(사유·처리자·일시) 어드민 기록']
+      ]; },
+      chk: '고객사 값 추가 시 고지 문구·동의 절차 · 복수 고객사 회원 화면 노출 우선순위(공단 우선 여부) · CI 중복+이름 불일치 → 연결 차단·CS 이관'
+    },
+    on_hall: {
+      label: '공단 회원 전용관', code: 'ON-04', tag: ['회원 전용', 'r'],
+      title: '온누리시장 · 공단 회원 전용관',
+      url: 'onnuri-mall.co.kr/geps (공단 회원 전용관)',
+      imgs: ['img/on_01_회원전용관.jpg', 'img/on_02_전용관TOP50.jpg'],
+      hs: [[36, 92.1, 28.3, 3.3]],
+      pill: function(){ return ['전체보기 → 온누리시장 메인', 66, 92]; },
+      chip: function(c){ return ['공단 <b>' + c + '</b> 회원 · 로그인', 72, 1.2]; },
+      desc: function(c){ return [
+        ['진입', { on_join: '회원가입 완료 직후 진입', on_link: '기존 계정에 공단 값 추가 후 진입', on_member: '자동 로그인 후 바로 진입' }[state.cs] + ' (SB S-4 고객사 전용 홈)'],
+        ['전용관 첫 화면', '공단 회원 전용 메인 — 공단 회원 혜택(1% 상시 적립·전용 쿠폰·기획전), 온누리시장 공통 혜택'],
+        ['전용 기획전', '공단 일정에 맞춘 시즌 기획전·회원 감사전'],
+        ['최저가 TOP 50', '판매 데이터 기반 인기 최저가 상품, 매일 오전 갱신 · 카테고리별 보기'],
+        ['전체보기', '「온누리시장 전체보기」 클릭 → 온누리시장 메인']
+      ]; },
+      chk: '전용관 기획전 배너·혜택 문구 검토 및 승인, 공단 로고 사용 승인'
+    },
+    on_main: {
+      label: '온누리시장 메인', code: 'ON-05', tag: ['공단 로고 적용', 'b'],
+      title: '온누리시장 메인 (공단 로고 적용)',
+      url: 'www.onnuri-mall.co.kr',
+      img: 'img/on_03_온누리메인.jpg',
+      hs: [[6.3, 5.6, 17.9, 6], [3.7, 73.7, 23, 25.6]],
+      pill: function(){ return ['상품 클릭 → 상품 상세', 28, 82]; },
+      chip: null,
+      desc: function(c){ return [
+        ['전체 상품', '전국 전통시장 상품을 온누리시장과 동일하게 이용'],
+        ['공단 로고 적용', '공단 회원 접속 시 상단 로고를 공무원연금공단 로고로 표시'],
+        ['회원 전용관 이동', '로고 클릭 시 언제든 회원 전용관으로 복귀'],
+        ['상품 선택', '상품 클릭 → 상품 상세']
+      ]; },
+      chk: null
+    },
+    on_detail: {
+      label: '상품 상세', code: 'ON-06', tag: ['온누리시장 동일', 'g'],
+      title: '상품 상세에서 「구매하기」',
+      url: 'www.onnuri-mall.co.kr/goods',
+      img: 'img/on_04_상품상세.jpg',
+      hs: [[80, 89.5, 15.9, 6.3]],
+      pill: function(){ return ['구매하기 → 주문결제 (로그인 상태)', 56, 80]; },
+      chip: null,
+      desc: function(c){ return [
+        ['상품 정보', '상품 정보·가격·배송 정보를 온누리시장과 동일하게 제공'],
+        ['디지털 온누리상품권', '결제 가능한 상품은 동일하게 표시'],
+        ['「구매하기」', '게이트에서 가입·연결·자동 로그인을 마쳤으므로 추가 가입 없이 바로 주문결제']
+      ]; },
+      chk: null
+    },
+    on_order: {
+      label: '주문결제', code: 'ON-07', tag: ['온누리시장 동일', 'g'],
+      title: '주문결제',
+      url: 'www.onnuri-mall.co.kr/order',
+      img: 'img/on_06_주문결제.png',
+      hs: [[70.1, 46.2, 25, 6]],
+      pill: function(){ return ['결제하기 → 주문 완료', 70, 53.5]; },
+      chip: null,
+      desc: function(c){ return [
+        ['주문자 · 배송지', '회원가입 정보 자동 입력, 변경 가능'],
+        ['결제수단', '디지털 온누리상품권, 토스페이, 신용카드, 삼성페이, 네이버페이, 카카오페이, 엘페이, 페이코, 온누리전자상품권'],
+        ['상품권 충전 혜택', '디지털 온누리상품권 충전 시 7% 할인 안내'],
+        ['실적 집계', '결제 시점 진입 경로(cust_cd) 기준 공단 채널 실적으로 귀속']
+      ]; },
+      chk: null
+    },
+    join: {
+      no: 3, label: '회원가입(최초 1회)', code: 'PC-02', tag: ['최초 1회', 'r'], join: true,
+      title: '회원가입 (최초 1회) — 임직원등록',
+      url: '이제너두 복리후생관 · 임직원등록(회원가입)',
+      img: 'img/02_회원가입.png',
+      hs: [[23.9, 53.1, 52.8, 5.8]],
+      pill: function(){ return ['가입 완료 → 복리후생관 메인', 52, 46.5]; },
+      chip: function(c){ return ['소속 고객사: <b>' + c + '</b> (자동 지정)', 59, 3]; },
+      desc: function(c){ return [
+        ['최초 1회만', '이제너두에 처음 들어오는 공단 회원만 1회 가입. 이후에는 가입 화면 없이 복리후생관 메인으로 접속'],
+        ['가입 절차', '가입약관 동의 → 사원번호 입력 → 만 14세 이상 동의 → 본인인증(휴대폰·카드·i-PIN)'],
+        ['소속 고객사', '공단에서 전달된 값으로 <b style="display:inline;color:inherit">' + c + '</b> 복리후생관 회원으로 등록'],
+        ['기존 회원', '본인인증(CI) 결과 기존 회원이면 신규 가입 대신 고객사 값 추가 안내']
+      ]; },
+      chk: '사원번호 자동 입력 여부 · 기존 회원 안내 문구 확정'
+    },
+    main: {
+      no: 4, label: '복리후생관 메인', code: 'PC-03', tag: ['복리후생관', 'b'],
+      title: '복리후생관 메인',
+      url: function(c){ return '이제너두 복리후생관 · ' + c; },
+      img: 'img/03_복리후생관메인.png',
+      hs: [[41.0, 11.8, 3.8, 3.2]],
+      hsSoft: true,
+      pill: function(){ return ['클릭 → 헬스케어 게이트', 46, 11.2]; },
+      chip: function(c){ return ['<b>' + c + '</b> 복리후생관', 1.2, 2]; },
+      desc: function(c){ return [
+        ['접속 기준', state.cs === 'join'
+          ? '회원가입 완료 직후 복리후생관 메인으로 진입'
+          : '회원은 회원가입 없이 <b style="display:inline;color:inherit">자동 로그인</b>으로 바로 진입 (리다이렉션 X)'],
+        ['고객사 화면', '<b style="display:inline;color:inherit">' + c + '</b> 복리후생관 메인 노출 (상단 회원명 표시 = 로그인 상태)'],
+        ['헬스케어 이동', '「건강관리」 메뉴 → 헬스케어(제휴사)로 이동']
+      ]; },
+      chk: '헬스케어 이동 진입점(건강관리 메뉴/배너) 위치 확정 필요 — 점선 표시는 (안)'
+    },
+    move: {
+      no: 5, label: '헬스케어 이동', code: 'PC-04', tag: ['제휴사 이동', ''],
+      title: '헬스케어(제휴사) 이동',
+      url: '이제너두 → 헬스케어(제휴사) 연결',
+      img: 'img/04_헬스케어이동.png',
+      hs: [],
+      pill: function(){ return ['자동 이동 → 헬스케어 게이트', 38, 64]; },
+      chip: null,
+      desc: function(c){ return [
+        ['이동 안내', '「해당 제휴 사이트로 이동 중」 로딩 화면 노출 후 자동 이동'],
+        ['자동 로그인', '복리후생관 로그인 정보로 헬스케어에 자동 로그인 (재로그인 없음)'],
+        ['고지', '제휴 연동 사이트는 제휴사 책임하에 운영됨을 안내']
+      ]; },
+      chk: null
+    },
+    gate: {
+      no: 6, label: '헬스케어 게이트', code: 'PC-05', tag: ['개인결제 선택', 'g'],
+      title: '헬스케어 게이트 (개인결제 선택)',
+      url: '헬스케어(제휴사) · Total Health Care Service',
+      img: 'img/05_헬스케어게이트.png',
+      hs: [[34.3, 73.3, 10.8, 6.4]],
+      pill: function(){ return ['바로가기 → 헬스케어 메인', 13, 82]; },
+      chip: function(c){ return ['<b>' + c + '</b> 회원 로그인 유지', 79, 9.5]; },
+      desc: function(c){ return [
+        ['개인결제 (건강검진)', '부모·가족·지인 모두 기업검진과 동일한 우대 혜택'],
+        ['개인결제 (예방접종)', '부모·가족·지인 모두 필수 예방접종 우대 혜택'],
+        ['선택', '건강검진 「바로가기」 클릭 → 헬스케어 메인']
+      ]; },
+      chk: null
+    },
+    hmain: {
+      no: 7, label: '헬스케어 메인', code: 'PC-06', tag: ['헬스케어', 'g'],
+      title: '헬스케어 메인 (종합건강검진 서비스)',
+      url: '헬스케어(제휴사) · 종합건강검진 서비스',
+      img: 'img/06_헬스케어메인.png',
+      hs: [],
+      pill: null,
+      chip: function(c){ return ['<b>' + c + '</b> 회원 로그인 유지', 79, 9.5]; },
+      desc: function(c){ return [
+        ['진입 경로', state.cs === 'redir'
+          ? '리다이렉션 O — 공단 복지몰 클릭 시 <b style="display:inline;color:inherit">헬스케어 메인 직행</b> (복리후생관 메인·게이트 생략)'
+          : '헬스케어 게이트에서 개인결제(건강검진) 「바로가기」로 진입'],
+        ['임직원 가격', '기업 임직원에게 제공되는 특별한 가격'],
+        ['가족도, 지인도', '임직원 본인은 물론 가족·지인도 동일 가격'],
+        ['내 집 앞 병원', '전국 300여 병원 중 편한 병원 선택'],
+        ['나의 예약 현황', '우측 「나의 예약 현황」에서 예약 내역 확인']
+      ]; },
+      chk: null
+    },
+    search: {
+      no: 8, label: '헬스케어 지역검색', code: 'PC-07', tag: ['검진상품', 'g'],
+      title: '헬스케어 지역검색 (검진상품)',
+      url: '헬스케어(제휴사) · 검진상품',
+      img: 'img/07_헬스케어지역검색.png',
+      hs: [[31.2, 45.9, 11.9, 4.8]],
+      hsSoft: true,
+      pill: function(){ return ['공단에서 선택한 지역 기본 선택 (안)', 44, 46]; },
+      chip: null,
+      desc: function(c){ return [
+        ['검색 조건', '지역/가격대 · 상품연도 · 카테고리 · 검색어'],
+        ['지역 기본값', '공단 복지몰에서 클릭한 (검진) 지역 → 지역 기본 선택 (안)'],
+        ['결과', '지도보기 / 검색 → 검진기관·상품 선택 후 예약']
+      ]; },
+      chk: '공단 메뉴 지역값 → 헬스케어 지역검색 전달 여부 확인 필요'
+    }
+  };
+  var FLOW = {
+    join:    ['map', 'mall', 'join', 'main', 'gate', 'hmain'],
+    noredir: ['map', 'mall', 'main', 'gate', 'hmain'],
+    redir:   ['map', 'mall', 'hmain'],
+    on_join:   ['map', 'mall', 'on_gate', 'on_s2', 'on_hall', 'on_main', 'on_detail', 'on_order'],
+    on_link:   ['map', 'mall', 'on_gate', 'on_s2', 'on_s3', 'on_hall', 'on_main', 'on_detail', 'on_order'],
+    on_member: ['map', 'mall', 'on_gate', 'on_hall', 'on_main', 'on_detail', 'on_order']
+  };
+  var ALLS = {
+    hc: ['map', 'mall', 'join', 'main', 'gate', 'hmain', 'qa'],
+    on: ['map', 'mall', 'on_gate', 'on_s2', 'on_s3', 'on_hall', 'on_main', 'on_detail', 'on_order', 'qa']
+  };
+
+  function $(s){ return document.querySelector(s); }
+  function custName(){ return CUSTS[state.cust]; }
+  function val(v){ return typeof v === 'function' ? v(custName()) : v; }
+
+  /* ── 구조도 ── */
+  function buildDiagram(){
+    var b = '', y = '';
+    CUSTS.forEach(function(n, i){
+      b += '<button class="cbox b" data-i="' + i + '">' + n.replace(' ', '<br>') + '<span class="go">선택 ▸</span></button>';
+      y += '<div class="cbox y" data-i="' + i + '">' + n.replace(' ', '<br>') + '</div>';
+    });
+    $('#colB').innerHTML = b + '<div class="cbox b more" title="기타 공단 고객사">…</div>';
+    buildDiagram.yHc = y + '<div class="cbox y more" title="기타 고객사" style="background:none;color:var(--sub)">…</div>';
+    buildDiagram.yOn = '<div class="cbox g sel" data-one>온누리시장<br>공무원연금공단<br>회원 전용관</div>';
+    $('#colB').addEventListener('click', function(e){
+      var t = e.target.closest('.cbox[data-i]'); if (!t) return;
+      state.cust = +t.dataset.i; render();
+    });
+    $('#colB').addEventListener('dblclick', function(e){
+      if (e.target.closest('.cbox[data-i]')) go(1);
+    });
+  }
+  function drawWires(){
+    var d = $('#diagram'), svg = $('#wires'), R = d.getBoundingClientRect(), m = $('#mall').getBoundingClientRect();
+    var mx1 = m.left - R.left, mx2 = m.right - R.left, my = m.top - R.top + m.height * 0.42;
+    var p = '';
+    document.querySelectorAll('#colB .cbox[data-i]').forEach(function(el){
+      var r = el.getBoundingClientRect(), x = r.right - R.left, yy = r.top - R.top + r.height / 2, mid = (x + mx1) / 2;
+      p += '<path class="' + (+el.dataset.i === state.cust ? 'hot' : '') + '" d="M' + x + ' ' + yy + ' H' + mid + ' V' + my + ' H' + mx1 + '"/>';
+    });
+    document.querySelectorAll('#colY .cbox[data-i], #colY .cbox[data-one]').forEach(function(el){
+      var r = el.getBoundingClientRect(), x = r.left - R.left, yy = r.top - R.top + r.height / 2, mid = (x + mx2) / 2;
+      p += '<path class="' + (el.dataset.one !== undefined || +el.dataset.i === state.cust ? 'hot' : '') + '" d="M' + mx2 + ' ' + my + ' H' + mid + ' V' + yy + ' H' + x + '"/>';
+    });
+    svg.setAttribute('viewBox', '0 0 ' + R.width + ' ' + R.height);
+    // 선택 경로를 위로
+    svg.innerHTML = p.replace(/(<path class="hot"[^>]*\/>)/g, '').concat((p.match(/<path class="hot"[^>]*\/>/g) || []).join(''));
+  }
+
+  /* ── 화면 페이지 ── */
+  function renderScreen(key){
+    var s = S[key], c = custName(), f = FLOW[state.cs], idx = f.indexOf(key), title = val(s.title);
+    if (key === 'mall' && state.gnbSvc !== svcOf()) { state.gnbSvc = svcOf(); state.gnb = svcOf() === 'on' ? '지역상생관' : '건강관리'; }
+    $('#sEyebrow').textContent = String(idx + 1).padStart(2, '0') + ' · ' + caseName() + ' 플로우';
+    $('#sTitle').textContent = title;
+    $('#sPg').textContent = (idx + 1) + ' / ' + f.length;
+    $('#sUrl').textContent = val(s.url);
+    $('#sScreen').classList.toggle('html', !!s.html);
+    $('#sScreen').classList.toggle('multi', !!s.imgs);
+    var h = s.html ? s.html(c) : (s.imgs || [s.img]).map(function(src){ return '<img src="' + src + '" alt="' + title + '">'; }).join('');
+    if (!s.html) s.hs.forEach(function(r){
+      h += '<div class="hs' + (s.hsSoft ? ' soft' : '') + '" style="left:' + r[0] + '%;top:' + r[1] + '%;width:' + r[2] + '%;height:' + r[3] + '%"></div>';
+    });
+    var pl = !s.html && s.pill && s.pill();
+    if (pl && idx < f.length - 1) h += '<div class="pill" data-next style="left:' + pl[1] + '%;top:' + pl[2] + '%">' + pl[0] + '</div>';
+    else if (pl) h += '<div class="pill" style="left:' + pl[1] + '%;top:' + pl[2] + '%;cursor:default">' + pl[0] + '</div>';
+    var ch = s.chip && s.chip(c);
+    if (ch) h += '<div class="cchip" style="left:' + ch[1] + '%;top:' + ch[2] + '%">' + ch[0] + '</div>';
+    $('#sScreen').innerHTML = h;
+    if (s.bind) s.bind($('#sScreen'));
+
+    var d = '<div class="code"><span>' + s.code + '</span><em class="' + s.tag[1] + '">' + s.tag[0] + '</em></div><h3>' + title + '</h3><ul>';
+    s.desc(c).forEach(function(x){ d += '<li><b>' + x[0] + '</b>' + x[1] + '</li>'; });
+    d += '</ul><div class="ctxbox"><div class="t">고객사 이동 경로</div>' + '공단 <b>' + c + '</b> → 공무원연금복지몰 → ' + routeTail() + '</div>';
+    var chk = val(s.chk);
+    if (chk) d += '<div class="chk"><div class="t">확인 필요</div>' + chk + '</div>';
+    if (idx === f.length - 1) {
+      d += '<div class="endbox"><div class="t">✔ ' + caseName() + ' 플로우 완료</div><div class="s">다른 케이스 보기 (' + c + ')</div>';
+      Object.keys(CASES).forEach(function(k){
+        if (k !== state.cs) d += '<button class="endcase" data-case-go="' + k + '"><b>' + caseName(k) + '</b><small>' + FLOW[k].slice(1).map(function(x){ return S[x].label; }).join(' → ') + '</small></button>';
+      });
+      d += '<button class="toqa" data-jump="' + state.cs + ':qa">확인 요청 사항 보기 ▸</button>';
+      d += '<div class="nav"><button data-prev>◀ 이전</button><button data-tomap>고객사 변경</button><button class="nx" data-case-go="' + state.cs + '">↻ 다시 보기</button></div></div>';
+    } else {
+      d += '<div class="nav"><button data-prev>◀ 이전</button><button class="nx" data-next>다음 ▶</button></div>';
+    }
+    $('#sDesc').innerHTML = d;
+  }
+
+  function routeTail(){
+    var c = custName();
+    if (svcOf() === 'on') return '온누리 게이트 → 공단 회원 전용관 → 온누리시장';
+    return state.cs === 'redir' ? '헬스케어 메인 (리다이렉션)' : '이제너두 <b>' + c + '</b> 복리후생관 → 헬스케어';
+  }
+
+  /* ── 공통 ── */
+  function renderSteps(){
+    var f = FLOW[state.cs], h = '';
+    ALLS[svcOf()].forEach(function(k, i){
+      var on = k === state.page, inF = k === 'qa' || f.indexOf(k) > -1;
+      var lbl = k === 'map' ? '고객사 구조도' : k === 'qa' ? '확인 요청 사항' : S[k].label;
+      var n = k === 'qa' ? '?' : inF ? f.indexOf(k) + 1 : '–';
+      h += (i ? '<span class="arr">▶</span>' : '') + '<button class="' + (on ? 'on ' : '') + (k === 'join' || k === 'on_s2' || k === 'on_s3' ? 'join ' : '') + (inF ? '' : 'skip') + '" data-k="' + k + '"><span class="n">' + n + '</span>' + lbl + '</button>';
+    });
+    $('#steps').innerHTML = h;
+  }
+  function render(){
+    var c = custName();
+    $('#ctxCustName').textContent = c;
+    var sv = svcOf(), on = sv === 'on';
+    $('#ctxCase').textContent = caseName();
+    document.querySelectorAll('#svcTabs button').forEach(function(el){ el.classList.toggle('on', el.dataset.svc === sv); });
+    if (render.sv !== sv) {
+      render.sv = sv;
+      $('#colY').innerHTML = on ? buildDiagram.yOn : buildDiagram.yHc;
+      $('#colYh').innerHTML = on ? '온누리시장<small>공단 회원 전용관</small>' : '이제너두<small>복리후생관 고객사</small>';
+      $('#mapTitle').textContent = on ? '공단 고객사 → 공무원연금복지몰 → 온누리시장 공단 회원 전용관' : '공단 고객사 → 공무원연금복지몰 → 이제너두 복리후생관';
+      $('#mallImg').src = on ? 'img/01_공단복지몰_지역상생관.png' : 'img/01_공단복지몰.png';
+      $('#mallCap').innerHTML = on
+        ? '공무원연금복지몰 · 지역상생관 > 온누리시장(신규)<small>고객사와 관계없이 공무원연금공단 회원 전용관으로 연결</small>'
+        : '공무원연금복지몰 · 건강관리<small>의료 플랫폼 · 병원 · (검진) 7개 권역 — 고객사 값을 전달해 이제너두 동일 고객사로 연결</small>';
+      $('#legY').innerHTML = on ? '<i style="background:#22a55a"></i>온누리시장 공단 회원 전용관 (N:1)' : '<i style="background:var(--yellow)"></i>이제너두 복리후생관 고객사 (1:1 매핑)';
+      $('#selHint').innerHTML = on
+        ? '공단 복지몰 진입 시 전달된 고객사 값과 관계없이 <b>공무원연금공단 회원 전용관</b>으로 연결됩니다. (고객사 구분 여부는 확인 요청 5번)'
+        : '공단 복지몰 진입 시 전달된 고객사 값으로 이제너두 <b>동일 고객사 복리후생관</b>에 연결됩니다.';
+    }
+    $('#cases').innerHTML = Object.keys(CASES).filter(function(k){ return svcOf(k) === sv; }).map(function(k){
+      var chain = FLOW[k].slice(1).map(function(x){ return x === 'join' || x === 'on_s2' || x === 'on_s3' ? '<span class="j">' + S[x].label + '</span>' : S[x].label; }).join(' → ');
+      var j = FLOW[k].indexOf('join') > -1 || FLOW[k].indexOf('on_s2') > -1;
+      return '<button class="case' + (k === state.cs ? ' on' : '') + '" data-case="' + k + '"><b>' + CASES[k].name + (k === 'on_link' ? ' <em>공단 값 추가</em>' : j ? ' <em>회원가입 1회</em>' : ' <em class="g">자동 로그인</em>') + '</b><div class="chain">고객사 → ' + chain + '</div></button>';
+    }).join('');
+    document.querySelectorAll('#colB .cbox[data-i]').forEach(function(el){ el.classList.toggle('sel', +el.dataset.i === state.cust); });
+    document.querySelectorAll('#colY .cbox[data-i]').forEach(function(el){ el.classList.toggle('sel', +el.dataset.i === state.cust); });
+    $('#sideCust').innerHTML = CUSTS.map(function(n, i){
+      return '<button class="' + (i === state.cust ? 'on' : '') + '" data-ci="' + i + '"><i></i>' + n + '</button>';
+    }).join('');
+    $('#selMap').innerHTML = '<span class="b">' + c + '</span><i>▶</i><span class="m">공무원연금복지몰</span><i>▶</i>' +
+      (on ? '<span class="g">공단 회원 전용관</span><i>▶</i><span class="m">온누리시장</span>'
+          : (state.cs === 'redir' ? '' : '<span class="y">' + c + ' 복리후생관</span><i>▶</i>') + '<span class="m">헬스케어</span>');
+    $('#startBtn').textContent = '▶ ' + CASES[state.cs].name + ' 플로우 시작';
+    document.querySelectorAll('.page').forEach(function(p){
+      var want = state.page === 'map' || state.page === 'qa' ? state.page : 'screen';
+      p.classList.toggle('on', p.dataset.p === want);
+    });
+    if (state.page === 'map') requestAnimationFrame(drawWires); else if (state.page !== 'qa') renderScreen(state.page);
+    renderSteps();
+  }
+  function go(delta){
+    var f = FLOW[state.cs], i = f.indexOf(state.page);
+    if (state.page === 'qa') { if (delta < 0) { state.page = f[f.length - 1]; render(); } return; }
+    if (i < 0) i = 0;
+    if (delta > 0 && i === f.length - 1) { state.page = 'qa'; render(); window.scrollTo({ top: 0 }); return; }
+    var n = Math.max(0, Math.min(f.length - 1, i + delta));
+    state.page = f[n]; render(); window.scrollTo({ top: 0 });
+  }
+
+  buildDiagram();
+  $('#cases').addEventListener('click', function(e){
+    var b = e.target.closest('.case'); if (!b) return;
+    state.cs = b.dataset.case;
+    if (state.page !== 'map' && state.page !== 'qa' && FLOW[state.cs].indexOf(state.page) < 0) state.page = FLOW[state.cs][1];
+    render();
+  });
+  $('#sideCust').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-ci]'); if (!b) return;
+    state.cust = +b.dataset.ci; render();
+  });
+  $('#svcTabs').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-svc]'); if (!b || b.dataset.svc === svcOf()) return;
+    state.cs = b.dataset.svc === 'on' ? 'on_join' : 'join';
+    if (state.page !== 'map' && state.page !== 'qa' && FLOW[state.cs].indexOf(state.page) < 0) state.page = FLOW[state.cs][1];
+    render();
+  });
+  $('#startBtn').addEventListener('click', function(){ state.page = FLOW[state.cs][1]; render(); window.scrollTo({ top: 0 }); });
+  $('#ctxCust').addEventListener('click', function(){ state.page = 'map'; render(); });
+  $('#steps').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-k]'); if (!b) return;
+    state.page = b.dataset.k; render();
+  });
+  document.addEventListener('click', function(e){
+    var cg = e.target.closest('[data-case-go]'), jp = e.target.closest('[data-jump]');
+    if (jp) { var a = jp.dataset.jump.split(':'); state.cs = a[0]; state.page = a[1]; render(); window.scrollTo({ top: 0 }); }
+    else if (cg) { state.cs = cg.dataset.caseGo; state.page = FLOW[state.cs][1]; state.gnbSvc = null; render(); window.scrollTo({ top: 0 }); }
+    else if (e.target.closest('[data-tomap]')) { state.page = 'map'; render(); window.scrollTo({ top: 0 }); }
+    else if (e.target.closest('[data-next]:not([disabled])')) go(1);
+    else if (e.target.closest('[data-prev]')) go(-1);
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight') go(1);
+    if (e.key === 'ArrowLeft') go(-1);
+  });
+  window.addEventListener('resize', function(){ if (state.page === 'map') drawWires(); });
+  $('#mall img').addEventListener('load', function(){ if (state.page === 'map') drawWires(); });
+  render();
+})();
+</script>
+</body>
+</html>
