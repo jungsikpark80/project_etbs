@@ -3,24 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>프로젝트 시연 목록</title>
+<title>프로젝트 리스트</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Pretendard,'Noto Sans KR',sans-serif;background:#f5f6f7;color:#111;padding:60px 16px}
-.wrap{max-width:640px;margin:0 auto}
-h1{font-size:22px;margin-bottom:24px}
-a{display:block;background:#fff;border:1px solid #e5e5e5;border-radius:6px;padding:20px 24px;margin-bottom:10px;color:#111;text-decoration:none}
-a:hover{border-color:#111}
-b{font-size:16px;display:block}
-span{font-size:13px;color:#777;margin-top:6px;display:block}
+.wrap{max-width:960px;margin:0 auto}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+h1{font-size:24px}
+.count{font-size:13px;color:#777;margin-top:6px}
+.count b{color:#111}
+.view{display:flex;border:1px solid #d9d9d9;border-radius:6px;overflow:hidden;background:#fff}
+.view button{border:0;background:none;padding:7px 14px;font:inherit;font-size:13px;color:#777;cursor:pointer}
+.view button.on{background:#111;color:#fff}
+
+/* 게시판형 */
+table{width:100%;border-collapse:collapse;background:#fff;border-top:2px solid #111}
+th{font-size:13px;font-weight:600;color:#555;background:#fafafa;padding:12px 10px;border-bottom:1px solid #e5e5e5;white-space:nowrap}
+td{padding:16px 10px;border-bottom:1px solid #eee;font-size:14px;vertical-align:middle}
+td.c{text-align:center;white-space:nowrap}
+td.no{color:#999;width:56px}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#f8f9fb}
+tbody tr:hover .tit{text-decoration:underline}
+.tit{font-size:15px;font-weight:600;color:#111;text-decoration:none}
+.desc{font-size:13px;color:#777;margin-top:4px}
+.date{color:#555}
+.first{display:block;font-size:11px;color:#aaa;margin-top:2px}
+
+.ver{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:4px;background:#eef3ff;color:#2f5bd3}
+.ver.v1{background:#f0f0f0;color:#555}
+.edits{display:block;font-size:11px;color:#999;margin-top:3px}
+
+/* 블럭형 */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:20px 22px;color:#111;text-decoration:none}
+.card:hover{border-color:#111}
+.card .meta{display:flex;align-items:center;gap:8px;font-size:12px;color:#777;margin-bottom:12px}
+.card .tit{font-size:16px}
+.card .desc{flex:1}
+.card .foot{font-size:11px;color:#aaa;margin-top:14px;padding-top:12px;border-top:1px solid #f0f0f0}
+
+.hide{display:none}
+@media (max-width:640px){
+  body{padding:32px 16px}
+  /* 모바일에서는 게시판도 블럭처럼 쌓기 */
+  table,thead,tbody,tr,td{display:block}
+  thead{display:none}
+  table{border-top:0;background:none}
+  tbody tr{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:14px 16px;margin-bottom:10px}
+  td{border:0;padding:0}
+  td.no{display:none}
+  td.c{display:inline-block;margin-top:10px;margin-right:10px;text-align:left}
+  .edits,.first{display:inline;margin-left:4px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>프로젝트 시연 목록</h1>
-  <a href="상품상세_팝업시연/index.html"><b>상품상세 팝업 시연</b><span>상품상세 페이지 + 팝업 10종 (PC)</span></a>
-  <a href="근조상품_신청_MO.html"><b>근조상품 신청 (MO)</b><span>모바일 화면</span></a>
+  <div class="head">
+    <div>
+      <h1>프로젝트 리스트</h1>
+      <p class="count">총 <b id="total">0</b>건 · 최근 배포순</p>
+    </div>
+    <div class="view" role="tablist" aria-label="보기 방식">
+      <button type="button" data-view="list" class="on">게시판</button>
+      <button type="button" data-view="card">블럭</button>
+    </div>
+  </div>
+
+  <table id="list">
+    <thead>
+      <tr><th>No</th><th style="text-align:left">프로젝트</th><th>배포버전</th><th>배포일자</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div id="card" class="cards hide"></div>
 </div>
+
+<script>
+/*
+  프로젝트 추가·수정 방법
+  - 새 프로젝트: 아래 배열에 항목 추가 (deploys: [최초 배포일])
+  - 수정 배포:   해당 항목 deploys 배열에 배포일 1개 추가 → 버전 자동 증가
+  - 버전 규칙:   v1.0 = 최초 배포, 이후 수정 1회마다 +0.1 (v1.1, v1.2 …)
+*/
+var projects = [
+  {
+    title: '상품상세 팝업 시연',
+    desc: '상품상세 페이지 + 팝업 10종 · PC/MO 뷰 전환',
+    href: '상품상세_팝업시연/index.html',
+    deploys: ['2026-11-26', '2026-12-02']
+  },
+  {
+    title: '근조상품 신청 (MO)',
+    desc: '근조상품 신청 모바일 화면',
+    href: '근조상품_신청_MO.html',
+    deploys: ['2026-11-26']
+  }
+];
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+var rows = projects.map(function(p){
+  var d = p.deploys.slice().sort();
+  var edits = d.length - 1;
+  return {p:p, latest:d[d.length-1], first:d[0], edits:edits, ver:'v1.' + edits};
+}).sort(function(a,b){return a.latest < b.latest ? 1 : a.latest > b.latest ? -1 : 0});
+
+document.getElementById('total').textContent = rows.length;
+
+document.querySelector('#list tbody').innerHTML = rows.map(function(r,i){
+  var vc = r.edits ? 'ver' : 'ver v1';
+  return '<tr data-href="'+esc(r.p.href)+'">'
+    + '<td class="c no">'+(rows.length-i)+'</td>'
+    + '<td><a class="tit" href="'+esc(r.p.href)+'">'+esc(r.p.title)+'</a><p class="desc">'+esc(r.p.desc)+'</p></td>'
+    + '<td class="c"><span class="'+vc+'">'+r.ver+'</span><span class="edits">수정 '+r.edits+'회</span></td>'
+    + '<td class="c date">'+r.latest+(r.edits ? '<span class="first">최초 '+r.first+'</span>' : '')+'</td>'
+    + '</tr>';
+}).join('');
+
+document.getElementById('card').innerHTML = rows.map(function(r){
+  var vc = r.edits ? 'ver' : 'ver v1';
+  return '<a class="card" href="'+esc(r.p.href)+'">'
+    + '<div class="meta"><span class="'+vc+'">'+r.ver+'</span><span>'+r.latest+' 배포</span></div>'
+    + '<b class="tit">'+esc(r.p.title)+'</b>'
+    + '<p class="desc">'+esc(r.p.desc)+'</p>'
+    + '<div class="foot">최초 배포 '+r.first+' · 수정 '+r.edits+'회</div>'
+    + '</a>';
+}).join('');
+
+document.querySelectorAll('#list tbody tr').forEach(function(tr){
+  tr.addEventListener('click',function(e){ if(e.target.tagName!=='A') location.href = tr.getAttribute('data-href'); });
+});
+
+var btns = document.querySelectorAll('.view button');
+function setView(v){
+  btns.forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-view')===v); });
+  document.getElementById('list').classList.toggle('hide', v!=='list');
+  document.getElementById('card').classList.toggle('hide', v!=='card');
+  try{ localStorage.setItem('projView', v); }catch(e){}
+}
+btns.forEach(function(b){ b.addEventListener('click',function(){ setView(b.getAttribute('data-view')); }); });
+try{ var saved = localStorage.getItem('projView'); if(saved) setView(saved); }catch(e){}
+</script>
 </body>
 </html>
