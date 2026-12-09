@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>식권대장 회원플로우 목업</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root {
+  --bg: #eef0f3; --panel: #ffffff; --text: #1d2430; --muted: #6a7382; --line: #dfe3e8;
+  --accent: #2f5bd3; --accent-soft: #e9eefc; --warn: #b7791f; --danger: #d64545; --violet: #6b46c1; --info: #2b6cb0;
+  --fd-head: #d9d9d9; --fd-common: #eff3f8; --fd-text: #404040; --fd-body: #595959;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #15171b; --panel: #1e2126; --text: #e6e9ee; --muted: #9aa3b0; --line: #30353d; --accent: #7fa2ff; --accent-soft: #1f2a44;
+    --fd-head: #2c3038; --fd-common: #1f2633; --fd-text: #e6e9ee; --fd-body: #b4bcc8; }
+}
+:root[data-theme="dark"] { --bg: #15171b; --panel: #1e2126; --text: #e6e9ee; --muted: #9aa3b0; --line: #30353d; --accent: #7fa2ff; --accent-soft: #1f2a44;
+  --fd-head: #2c3038; --fd-common: #1f2633; --fd-text: #e6e9ee; --fd-body: #b4bcc8; }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: "Pretendard", "맑은 고딕", "Malgun Gothic", system-ui, sans-serif; font-size: 14px; line-height: 1.5; word-break: keep-all; }
+button, input, select { font: inherit; }
+
+.top { padding: 18px 24px 0; max-width: 1240px; margin: 0 auto; }
+.top h1 { margin: 0; font-size: 18px; }
+.top p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.wrap { display: grid; grid-template-columns: 300px auto 320px; gap: 28px; justify-content: center; align-items: start; max-width: 1240px; margin: 0 auto; padding: 18px 24px 60px; }
+@media (max-width: 1120px) { .wrap { grid-template-columns: 1fr; justify-items: center; } .wrap > aside { width: 100%; max-width: 420px; } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.panel + .panel { margin-top: 16px; }
+.panel h2 { margin: 0 0 10px; font-size: 14px; }
+.grp { margin-bottom: 12px; }
+.grp .lb { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+.opt { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; font-size: 13px; }
+.opt small { color: var(--muted); }
+.run { width: 100%; padding: 10px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; }
+.jumps { display: flex; flex-wrap: wrap; gap: 6px; }
+.jumps button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+.jumps button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.jumps .sep { width: 100%; height: 0; }
+
+.viewbar { display: flex; justify-content: center; margin-bottom: 14px; }
+.toggle { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+.toggle button { border: 0; background: none; color: var(--muted); padding: 7px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--text); color: var(--panel); }
+
+/* 기능정의 */
+.fd-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.fd-top .id { font-size: 12px; font-weight: 700; color: #fff; background: #595959; border-radius: 4px; padding: 1px 7px; }
+.fd-top .nm { font-weight: 700; }
+.fd { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.fd-h { background: var(--fd-head); color: var(--fd-text); font-weight: 700; font-size: 13px; text-align: center; padding: 6px; }
+.fd-r { display: flex; border-top: 1px solid var(--line); transition: background .15s; }
+.fd-r[data-ref] { cursor: pointer; }
+.fd-r.hl { background: var(--accent-soft); }
+.fd-n { width: 38px; flex: none; display: flex; justify-content: center; padding-top: 9px; }
+.fd-c { flex: 1; padding: 8px 10px 9px 2px; font-size: 13px; }
+.fd-c b { display: block; color: var(--fd-text); }
+.fd-c p { margin: 2px 0 0; color: var(--fd-body); }
+.fd-c code { font-size: 11.5px; background: var(--accent-soft); padding: 0 4px; border-radius: 4px; }
+.fd-r.cm .fd-n { background: var(--fd-head); align-items: center; padding-top: 0; font-size: 11.5px; font-weight: 700; color: var(--fd-text); }
+.fd-r.cm .fd-c { background: var(--fd-common); color: var(--danger); padding: 8px 10px; }
+.nb { min-width: 22px; height: 22px; padding: 0 4px; border-radius: 11px; background: #e84040; color: #fff; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+.tag { display: inline-block; font-size: 11px; font-weight: 700; border: 1px solid currentColor; border-radius: 4px; padding: 0 5px; margin-left: 6px; line-height: 17px; vertical-align: 1px; }
+.tag.미정 { color: var(--danger); } .tag.잠정 { color: var(--warn); } .tag.확인필요 { color: var(--info); } .tag.목업 { color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; font-size: 11.5px; color: var(--muted); }
+
+.log { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow: auto; font-size: 12px; }
+.log li { padding: 6px 0; border-top: 1px solid var(--line); }
+.log li:first-child { border-top: 0; }
+.log time { color: var(--muted); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.log li.err { color: var(--danger); } .log li.ok { color: #2f855a; } .log li.api { color: var(--info); }
+.log code { font-size: 11px; background: var(--accent-soft); padding: 0 4px; border-radius: 4px; word-break: break-all; }
+
+body.screen-only #descPanel, body.screen-only .memo { display: none; }
+
+/* 기기 프레임 */
+.device { width: 390px; height: 800px; border-radius: 46px; background: #111; padding: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.phone { position: relative; width: 100%; height: 100%; border-radius: 35px; overflow: hidden; background: #fff; color: #1d2430; display: flex; flex-direction: column; }
+.stbar { height: 34px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 6px 26px 0; font-size: 13px; font-weight: 700; }
+.url { flex: none; margin: 0 12px 6px; height: 28px; border-radius: 8px; background: #f1f3f6; color: #5d6675; font-size: 11px; display: flex; align-items: center; padding: 0 10px; gap: 6px; white-space: nowrap; overflow: hidden; }
+.url[hidden] { display: none; }
+#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+/* 번호 뱃지 */
+body.desc #screen [data-n] { position: relative; }
+body.desc #screen [data-n]::after { content: attr(data-n); position: absolute; top: -7px; left: -7px; z-index: 5; min-width: 18px; height: 18px; padding: 0 3px; border-radius: 9px; background: #e84040; color: #fff; font: 800 10px/18px Pretendard, sans-serif; text-align: center; pointer-events: none; }
+#screen [data-n].tgt { outline: 2px solid #e84040; outline-offset: 2px; border-radius: 6px; }
+
+/* 화면 공통 */
+.scroll { flex: 1; overflow: auto; }
+.pg { padding: 16px 18px; }
+.mh { flex: none; height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; border-bottom: 1px solid #eceef1; }
+.mh b { font-size: 16px; }
+.mh .ic { width: 28px; font-size: 20px; color: #333; cursor: pointer; background: none; border: 0; padding: 0; }
+.foot { flex: none; display: flex; gap: 8px; padding: 12px 16px 22px; border-top: 1px solid #eceef1; background: #fff; }
+.foot.col { flex-direction: column; }
+.btn { flex: 1; height: 50px; border-radius: 12px; border: 0; font-weight: 700; font-size: 15px; cursor: pointer; }
+.btn.pri { background: var(--c, #2f5bd3); color: #fff; }
+.btn.pri:disabled { background: #c9ced6; cursor: not-allowed; }
+.btn.ghost { background: #f1f3f6; color: #333; }
+.row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 14px; }
+.row span { color: #6a7382; }
+.center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 6px; }
+.center .big-ic { font-size: 48px; margin-bottom: 8px; }
+.center h3 { margin: 0; font-size: 19px; }
+.center p { margin: 0; color: #6a7382; font-size: 14px; }
+.center .code { font-size: 12px; color: #9aa1ac; margin-top: 4px; }
+.center .btns { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 24px; }
+.center .btns .btn { flex: none; }
+.memo { margin-top: 12px; padding: 8px 10px; border: 1px dashed #e84040; border-radius: 8px; background: #fff5f5; color: #b83232; font-size: 11.5px; text-align: left; }
+.spin { width: 44px; height: 44px; border-radius: 50%; border: 4px solid #e5e8ec; border-top-color: var(--c); animation: sp 0.9s linear infinite; margin-bottom: 14px; }
+@keyframes sp { to { transform: rotate(360deg); } }
+
+/* 앱 홈 (운영사 영역) */
+.app-hd { flex: none; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; color: #fff; font-size: 17px; }
+.app-body { flex: 1; overflow: auto; padding: 16px; background: #f4f5f7; }
+.app-card { background: #fff; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; }
+.app-card small { color: #6a7382; } .app-card strong { font-size: 26px; } .app-card span { font-size: 12px; color: #9aa1ac; }
+.app-menu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+.app-menu div { background: #fff; border-radius: 12px; padding: 12px 0; text-align: center; font-size: 22px; }
+.app-menu span { display: block; font-size: 11.5px; color: #333; margin-top: 2px; }
+.app-banner { width: 100%; border: 0; border-radius: 14px; padding: 16px; background: linear-gradient(120deg, var(--c), color-mix(in srgb, var(--c) 60%, #000)); color: #fff; text-align: left; cursor: pointer; display: grid; grid-template-columns: 1fr auto; align-items: center; }
+.app-banner small { grid-column: 1; font-size: 10px; font-weight: 800; background: rgba(255,255,255,.25); border-radius: 4px; padding: 0 5px; width: max-content; }
+.app-banner b { grid-column: 1; font-size: 17px; margin-top: 4px; }
+.app-banner span { grid-column: 1; font-size: 12.5px; opacity: .9; }
+.app-banner i { grid-column: 2; grid-row: 1 / 4; font-size: 26px; font-style: normal; }
+.app-sec { margin: 16px 0 8px; font-weight: 700; }
+.app-list div { height: 56px; border-radius: 12px; background: #fff; margin-bottom: 8px; }
+.app-tab { flex: none; height: 58px; display: flex; justify-content: space-around; align-items: center; border-top: 1px solid #eceef1; font-size: 12px; color: #9aa1ac; }
+.app-tab .on { color: var(--c); font-weight: 700; }
+
+/* 동의 */
+.pg h3 { margin: 4px 0 16px; font-size: 20px; line-height: 1.4; }
+.box { border: 1px solid #e5e8ec; border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; }
+.box .hint { margin: 6px 0 0; font-size: 12px; color: #9aa1ac; }
+.chk { display: flex; align-items: center; gap: 8px; padding: 9px 0; font-size: 14px; cursor: pointer; }
+.chk input { width: 18px; height: 18px; accent-color: var(--c); }
+.chk.all { font-weight: 700; border-bottom: 1px solid #eceef1; padding-bottom: 12px; margin-bottom: 4px; }
+.chk em { font-style: normal; color: var(--c); font-size: 12.5px; }
+.chk a { margin-left: auto; font-size: 12px; color: #9aa1ac; text-decoration: underline; }
+.modal { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 10; padding: 28px; }
+.modal .mbox { background: #fff; border-radius: 16px; padding: 22px 18px 16px; width: 100%; text-align: center; }
+.modal p { margin: 0 0 18px; font-size: 15px; }
+.modal .mbtn { display: flex; gap: 8px; }
+.toast { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); background: rgba(20,22,26,.88); color: #fff; font-size: 13px; padding: 8px 14px; border-radius: 999px; white-space: nowrap; z-index: 20; }
+
+/* 몰 홈 */
+.pt { margin: 14px 16px 0; border-radius: 14px; padding: 14px 16px; background: var(--c); color: #fff; display: flex; justify-content: space-between; align-items: center; }
+.pt small { opacity: .85; display: block; } .pt strong { font-size: 24px; }
+.pt button { border: 0; background: rgba(255,255,255,.2); color: #fff; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+.who { margin: 8px 18px 0; font-size: 12.5px; color: #6a7382; }
+.cats { display: flex; gap: 6px; padding: 14px 16px 4px; overflow: auto; }
+.cats button { flex: none; border: 1px solid #e0e3e8; background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer; color: #333; }
+.cats button.on { background: #1d2430; border-color: #1d2430; color: #fff; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; padding: 10px 16px 16px; }
+.pc { cursor: pointer; }
+.im { aspect-ratio: 1; border-radius: 12px; background: #f3f4f6; display: flex; align-items: center; justify-content: center; font-size: 46px; }
+.pn { font-size: 13.5px; margin-top: 6px; line-height: 1.35; }
+.pp { font-weight: 800; font-size: 15px; }
+.okb { display: inline-block; font-size: 10.5px; font-weight: 700; color: var(--c); border: 1px solid var(--c); border-radius: 4px; padding: 0 4px; margin-top: 3px; }
+
+/* 상세·결제 */
+.bigim { aspect-ratio: 1.15; background: #f3f4f6; display: flex; align-items: center; justify-content: center; font-size: 110px; }
+.ptag { font-size: 12px; color: #6a7382; }
+.price b { font-size: 22px; display: block; }
+.price span { font-size: 12.5px; font-weight: 700; }
+.price .g { color: #2f855a; } .price .r { color: #d64545; }
+.info { margin-top: 14px; border-top: 1px solid #eceef1; padding-top: 10px; }
+.sec { border-bottom: 8px solid #f4f5f7; padding: 14px 18px; }
+.sec h4 { margin: 0 0 8px; font-size: 15px; display: flex; justify-content: space-between; }
+.sec h4 a { font-size: 12.5px; font-weight: 500; color: #6a7382; text-decoration: underline; cursor: pointer; }
+.line { display: flex; align-items: center; gap: 10px; }
+.line .im { width: 54px; font-size: 26px; flex: none; }
+.line div { flex: 1; } .line small { display: block; color: #6a7382; }
+.inp { width: 100%; border: 1px solid #dfe3e8; border-radius: 10px; padding: 10px 12px; font-size: 14px; color: #1d2430; background: #fff; margin-top: 6px; }
+.sub { font-size: 12px; color: #9aa1ac; margin-top: 6px; }
+.pay { display: flex; align-items: center; gap: 8px; border: 1px solid #dfe3e8; border-radius: 10px; padding: 11px 12px; margin-bottom: 8px; font-size: 14px; }
+.pay.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 7%, #fff); font-weight: 700; }
+.pay.dis { color: #b0b6bf; }
+.pay input { accent-color: var(--c); }
+.acc { color: var(--c); }
+.warnbox { margin-top: 8px; background: #fff1f1; color: #c53030; font-size: 13px; padding: 9px 12px; border-radius: 10px; }
+.done { text-align: center; padding: 26px 0 18px; }
+.done .ck { width: 60px; height: 60px; border-radius: 50%; background: var(--c); color: #fff; font-size: 30px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+.done h3 { margin: 0; } .done p { margin: 4px 0 0; color: #6a7382; font-size: 13px; }
+
+/* V1.1 메인 */
+.main-h .logo { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+.main-h .logo i { width: 18px; height: 18px; border-radius: 5px; display: inline-block; }
+.main-h .logo span { color: #6a7382; font-weight: 600; }
+.hd-ic { display: flex; gap: 4px; }
+.hd-ic button { border: 0; background: none; font-size: 17px; cursor: pointer; padding: 2px; }
+.pt .who2 { font-size: 11.5px; opacity: .85; margin-top: 2px; }
+.hero { margin: 14px 16px 0; height: 150px; border-radius: 14px; padding: 18px; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; cursor: pointer; position: relative; }
+.hero small { font-size: 11px; font-weight: 800; opacity: .85; }
+.hero b { font-size: 20px; line-height: 1.3; }
+.hero span { font-size: 12.5px; opacity: .9; }
+.hero .cnt { position: absolute; right: 12px; bottom: 12px; background: rgba(0,0,0,.3); border-radius: 999px; padding: 1px 8px; font-size: 11px; }
+.qcat { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 16px 12px 4px; }
+.qcat button { border: 0; background: none; cursor: pointer; font-size: 12px; color: #333; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.qcat button i { font-style: normal; font-size: 22px; width: 48px; height: 48px; border-radius: 16px; background: #f3f4f6; display: flex; align-items: center; justify-content: center; }
+.sect { padding: 18px 16px 4px; }
+.st-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.st-h b { font-size: 16px; } .st-h span { font-size: 12px; color: #d64545; font-weight: 700; }
+.hscroll { display: flex; gap: 10px; overflow: auto; padding-bottom: 4px; }
+.hscroll .pc { flex: 0 0 128px; }
+.dc { color: #d64545; font-weight: 800; margin-right: 4px; }
+.orig { color: #9aa1ac; text-decoration: line-through; font-size: 12px; }
+.rank { display: flex; gap: 10px; align-items: center; padding: 6px 0; cursor: pointer; }
+.rank em { font-style: normal; font-weight: 800; width: 16px; color: var(--c); }
+.rank .im { width: 60px; font-size: 28px; flex: none; }
+.rank div:last-child { flex: 1; font-size: 13.5px; }
+.mfoot { margin-top: 18px; background: #f4f5f7; padding: 16px 18px 24px; font-size: 11.5px; color: #8a919c; line-height: 1.7; }
+.mfoot b { color: #555; }
+
+/* V1.1 복합결제 */
+.ptin { display: flex; gap: 6px; align-items: center; }
+.ptin .inp { margin-top: 0; text-align: right; }
+.ptin button { flex: none; height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--c); background: #fff; color: var(--c); font-weight: 700; cursor: pointer; }
+.cardpay { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #dfe3e8; }
+.cardpay .lb { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+.sec select { width: 100%; height: 42px; border: 1px solid #dfe3e8; border-radius: 10px; padding: 0 10px; background: #fff; color: #1d2430; margin-top: 2px; }
+.cardpay .two { display: grid; grid-template-columns: 1fr 110px; gap: 6px; }
+.tot { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; padding-top: 10px; border-top: 1px solid #eceef1; }
+.tot b { font-size: 19px; }
+</style>
+</head>
+<body class="desc">
+<div class="top">
+  <h1>[목업] 식권대장 회원플로우 V1.1 <small style="font-weight:500;color:var(--muted)">2026-11-30</small></h1>
+  <p>e식권 앱 배너 → SSO(자동 로그인) → 최초 동의 → <b>신규 고객사 복리후생관 메인</b> → 식권포인트 + 신용카드(이제너두 PG) 결제. V1.1: 메인 페이지 추가, 결제에 자사 PG(신용카드) 추가</p>
+</div>
+<div class="wrap">
+  <aside>
+    <div class="panel">
+      <h2>시나리오</h2>
+      <div class="grp"><div class="lb">연동 앱</div>
+        <label class="opt"><input type="radio" name="app" value="sik" checked> 식신e식권 <small>한국전자식권</small></label>
+        <label class="opt"><input type="radio" name="app" value="com"> 컴패스식권 <small>하이콤</small></label></div>
+      <div class="grp"><div class="lb">접근 환경</div>
+        <label class="opt"><input type="radio" name="env" value="app" checked> e식권 앱 웹뷰</label>
+        <label class="opt"><input type="radio" name="env" value="web"> PC·모바일 웹 직접 접근</label></div>
+      <div class="grp"><div class="lb">회원 유형</div>
+        <label class="opt"><input type="radio" name="first" value="1" checked> 최초 방문 <small>동의 필요</small></label>
+        <label class="opt"><input type="radio" name="first" value="0"> 재방문 <small>동의 생략</small></label></div>
+      <div class="grp"><div class="lb">토큰 상태</div>
+        <label class="opt"><input type="radio" name="token" value="ok" checked> 정상</label>
+        <label class="opt"><input type="radio" name="token" value="exp_ok"> 만료 → 갱신 성공</label>
+        <label class="opt"><input type="radio" name="token" value="exp_fail"> 만료 → 갱신 실패 <small>재로그인</small></label>
+        <label class="opt"><input type="radio" name="token" value="bad"> 불일치 <small>10003</small></label></div>
+      <div class="grp"><div class="lb">포인트 잔액</div>
+        <label class="opt"><input type="radio" name="point" value="enough" checked> 충분</label>
+        <label class="opt"><input type="radio" name="point" value="short"> 부족 <small>12,000P</small></label></div>
+      <button class="run" onclick="run()">▶ 시나리오 실행</button>
+    </div>
+    <div class="panel">
+      <h2>화면 바로가기</h2>
+      <div class="jumps" id="jumps"></div>
+    </div>
+    <div class="panel">
+      <h2>연동 로그 <small style="font-weight:500;color:var(--muted)">(시뮬레이션)</small></h2>
+      <ul class="log" id="log"><li><time>--:--:--</time>시나리오를 실행하세요</li></ul>
+    </div>
+  </aside>
+
+  <main>
+    <div class="viewbar"><div class="toggle">
+      <button id="vScreen" aria-pressed="false" onclick="setView(false)">화면만</button>
+      <button id="vDesc" aria-pressed="true" onclick="setView(true)">화면+디스크립션</button>
+    </div></div>
+    <div class="device"><div class="phone" id="phone">
+      <div class="stbar"><span>9:41</span><span>▂▄▆ ▮</span></div>
+      <div class="url" id="url"><span>🔒</span><span id="urlTxt"></span></div>
+      <div id="screen"></div>
+    </div></div>
+  </main>
+
+  <aside id="descPanel">
+    <div class="panel" id="fd"></div>
+    <div class="panel">
+      <h2>표기</h2>
+      <div class="legend">
+        <span><span class="tag 미정" style="margin:0">미정</span> 정책 결정 전</span>
+        <span><span class="tag 잠정" style="margin:0">잠정</span> 기획 제안</span>
+        <span><span class="tag 확인필요" style="margin:0">확인필요</span> 운영사·법무 확인</span>
+        <span><span class="tag 목업" style="margin:0">목업</span> 시연용 생략</span>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const won = n => n.toLocaleString('ko-KR');
+const APPS = {
+  sik: { name: '식신e식권', op: '한국전자식권', color: '#f05a28', pointName: '식신e식권포인트', bal: 120000, crp: '(주)한빛푸드', path: 'sik' },
+  com: { name: '컴패스식권', op: '하이콤', color: '#1f6fd1', pointName: '컴패스식권포인트', bal: 85000, crp: '(주)누리테크', path: 'compass' }
+};
+const PRODUCTS = [
+  { id: 1, nm: '6년근 홍삼정 스틱 30포', pr: 39900, ct: '건강', rate: 18, tax: '과세', em: '🌿' },
+  { id: 2, nm: '무선 핸디 청소기', pr: 89000, orig: 129000, ct: '가전', rate: 12, tax: '과세', em: '🧹' },
+  { id: 3, nm: '제주 감귤 5kg', pr: 24900, ct: '식품', rate: 15, tax: '면세', em: '🍊' },
+  { id: 4, nm: '캠핑 폴딩 체어 2개 세트', pr: 45000, orig: 59000, ct: '생활', rate: 11, tax: '과세', em: '🪑' },
+  { id: 7, nm: '하루 견과 선물세트 30봉', pr: 29900, orig: 39900, ct: '식품', rate: 14, tax: '면세', em: '🥜' },
+  { id: 8, nm: '저자극 스킨케어 3종 세트', pr: 32000, ct: '뷰티', rate: 20, tax: '과세', em: '🧴' },
+  { id: 5, nm: '모바일 상품권 5만원', pr: 50000, ct: '생활', rate: 3.5, tax: '면세', em: '🎫' },
+  { id: 6, nm: '제주 항공권 패키지', pr: 189000, ct: '생활', rate: 5.8, tax: '인보이스', em: '✈️' }
+];
+const hiddenP = p => p.rate <= 6.9 && (p.tax === '면세' || p.tax === '인보이스');
+
+const S = { app: 'sik', env: 'app', first: true, token: 'ok', point: 'enough' };
+let st = { cur: '01', prod: PRODUCTS[0], bal: 0, agree: [0, 0, 0], modal: null, cat: '전체', appr: '', order: '', used: 0, busy: false };
+const A = () => APPS[S.app];
+const U = () => ({ nm: '김지원', mnm: '김*원', hp: '010-1234-5678', mhp: '010-****-5678', crp: A().crp, code: 'U0012345' });
+
+/* ── 로그 ── */
+function log(msg, cls = '') {
+  const t = new Date().toTimeString().slice(0, 8);
+  const ul = $('#log');
+  if (ul.dataset.init !== '1') { ul.innerHTML = ''; ul.dataset.init = '1'; }
+  ul.insertAdjacentHTML('beforeend', `<li class="${cls}"><time>${t}</time>${msg}</li>`);
+  ul.scrollTop = ul.scrollHeight;
+}
+function clearLog() { const ul = $('#log'); ul.innerHTML = ''; ul.dataset.init = '1'; }
+function toast(m) {
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = m;
+  $('#phone').appendChild(el); setTimeout(() => el.remove(), 1600);
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/* ── 공통 조각 ── */
+function mallHead(title, o = {}) {
+  const left = o.back ? `<button class="ic" onclick="go('${o.back}')">‹</button>` : '<span class="ic"></span>';
+  const right = o.close ? `<button class="ic" onclick="closeWebview()">✕</button>` : '<span class="ic"></span>';
+  return `<div class="mh"${o.n ? ` data-n="${o.n}"` : ''}>${left}<b>${title}</b>${right}</div>`;
+}
+const terms = () => ['복리후생관 이용약관', '개인정보 수집·이용 동의', `개인정보 제3자 제공 동의 (${A().op} → 이제너두)`];
+
+/* ── 화면 ── */
+const SC = {
+  '01': () => ({ url: null, h: `
+    <div class="app-hd" style="background:${A().color}"><b>${A().name}</b><span>🔔 ☰</span></div>
+    <div class="app-body">
+      <div class="app-card"><small>${A().pointName}</small><strong>${won(st.bal)} P</strong><span>${U().crp}</span></div>
+      <div class="app-menu"><div>🍽️<span>식권 결제</span></div><div>📍<span>가맹점</span></div><div>🧾<span>이용내역</span></div><div>🎁<span>선물</span></div></div>
+      <button class="app-banner" data-n="1" onclick="onBanner()"><small>NEW</small><b>복리후생관 오픈</b><span>식권포인트로 생활용품·건강식품 구매</span><i>›</i></button>
+      <div class="app-sec">오늘의 추천 가맹점</div><div class="app-list"><div></div><div></div></div>
+      <div class="memo" data-n="2">배너 클릭 시 웹뷰 오픈 + POST 전달: usrToken · refreshToken · expireDt + 앱 구분값(${A().path})</div>
+    </div>
+    <div class="app-tab"><span class="on">홈</span><span>결제</span><span>내역</span><span>MY</span></div>` }),
+
+  '02': () => ({ url: `/${A().path}/sso`, h: `
+    <div class="center"><div class="spin" data-n="1"></div><h3>회원 정보를 확인하고 있어요</h3><p>잠시만 기다려 주세요</p>
+    <div class="memo" data-n="2">웹뷰 판별 → GET /fs/v2/usr → (만료 시) 토큰 갱신 → 연동 이력 조회(고객사+usrCode)</div></div>` }),
+
+  '03': () => {
+    const all = st.agree.every(Boolean);
+    return { url: `/${A().path}/agree`, h: `
+    ${mallHead('서비스 이용 동의')}
+    <div class="scroll pg">
+      <h3 data-n="1">${A().op}에서 받은 정보로<br>별도 가입 없이 이용할 수 있어요</h3>
+      <div class="box" data-n="2">
+        <div class="row"><span>이름</span><b>${U().mnm}</b></div>
+        <div class="row"><span>휴대폰</span><b>${U().mhp}</b></div>
+        <div class="row"><span>회사</span><b>${U().crp}</b></div>
+        <p class="hint">정보 변경은 ${A().name} 앱에서 할 수 있어요</p>
+      </div>
+      <label class="chk all" data-n="3"><input type="checkbox" ${all ? 'checked' : ''} onchange="agreeAll(this.checked)"> 전체 동의</label>
+      <div data-n="4">${terms().map((t, i) => `<label class="chk"><input type="checkbox" ${st.agree[i] ? 'checked' : ''} onchange="agreeOne(${i},this.checked)"><span><em>[필수]</em> ${t}</span><a onclick="event.preventDefault();toast('약관 상세 레이어 (목업 생략)')">보기</a></label>`).join('')}</div>
+    </div>
+    <div class="foot"><button class="btn ghost" data-n="6" onclick="st.modal='cancel';render()">취소</button><button class="btn pri" data-n="5" ${all ? '' : 'disabled'} onclick="agree()">동의하고 시작하기</button></div>` };
+  },
+
+  '04': () => {
+    const ok = PRODUCTS.filter(p => !hiddenP(p));
+    const vis = ok.filter(p => st.cat === '전체' || p.ct === st.cat);
+    const hid = PRODUCTS.filter(hiddenP);
+    const deals = ok.filter(p => p.orig);
+    const best = [1, 3, 2].map(id => PRODUCTS.find(p => p.id === id));
+    const HERO = [
+      { s: 'WELCOME', t: `${A().name} 임직원 전용<br>복리후생관 오픈`, d: '첫 구매 무료배송 · 식권포인트 결제', bg: `linear-gradient(120deg, ${A().color}, #2b2f38)` },
+      { s: '건강 기획전', t: '식권포인트로<br>건강 챙기기', d: '건강식품 최대 30%', bg: 'linear-gradient(120deg, #2f855a, #1f4d3a)' },
+      { s: '시즌 특가', t: '겨울 생활가전<br>특가전', d: '~12/31까지', bg: 'linear-gradient(120deg, #6b46c1, #2d2350)' }
+    ];
+    const h = HERO[st.slide % HERO.length];
+    const price = p => `<div class="pp">${p.orig ? `<span class="dc">${Math.round((1 - p.pr / p.orig) * 100)}%</span>` : ''}${won(p.pr)}원</div>${p.orig ? `<div class="orig">${won(p.orig)}원</div>` : ''}`;
+    return { url: `/${A().path}/main`, h: `
+    <div class="mh main-h" data-n="1"><button class="ic" onclick="closeWebview()">✕</button><b class="logo"><i style="background:var(--c)"></i>${A().name}<span>복리후생관</span></b><span class="hd-ic"><button onclick="toast('검색 (목업 생략)')">🔍</button><button onclick="toast('장바구니 (목업 생략)')">🛒</button></span></div>
+    <div class="scroll">
+      <div class="pt" data-n="2"><div><small>사용 가능 ${A().pointName}</small><strong>${won(st.bal)}P</strong><div class="who2">${U().nm}님 · ${U().crp}</div></div><button onclick="refreshPoint()" title="새로고침">↻</button></div>
+      <div class="hero" data-n="3" style="background:${h.bg}" onclick="st.slide++;render()"><small>${h.s}</small><b>${h.t}</b><span>${h.d}</span><span class="cnt">${st.slide % HERO.length + 1} / ${HERO.length}</span></div>
+      <div class="qcat" data-n="4">${[['🌿', '건강'], ['🔌', '가전'], ['🍎', '식품'], ['🏠', '생활'], ['💄', '뷰티']].map(([e, c]) => `<button onclick="st.cat='${c}';render();document.getElementById('catSec').scrollIntoView({behavior:'smooth'})"><i>${e}</i>${c}</button>`).join('')}</div>
+      <div class="sect" data-n="5"><div class="st-h"><b>⏰ 오늘의 타임딜</b><span>23:59:59 남음</span></div>
+        <div class="hscroll">${deals.map(p => `<div class="pc" onclick="openProd(${p.id})"><div class="im">${p.em}</div><div class="pn">${p.nm}</div>${price(p)}</div>`).join('')}</div></div>
+      <div class="sect" data-n="6"><div class="st-h"><b>${A().crp.replace(/\(주\)/, '')} 임직원 BEST</b></div>
+        ${best.map((p, i) => `<div class="rank" onclick="openProd(${p.id})"><em>${i + 1}</em><div class="im">${p.em}</div><div>${p.nm}<div class="pp">${won(p.pr)}원</div></div></div>`).join('')}</div>
+      <div class="sect" id="catSec" data-n="7"><div class="st-h"><b>카테고리별 상품</b></div></div>
+      <div class="cats" style="padding-top:0">${['전체', '건강', '가전', '식품', '생활', '뷰티'].map(c => `<button class="${c === st.cat ? 'on' : ''}" onclick="st.cat='${c}';render()">${c}</button>`).join('')}</div>
+      <div class="grid">${vis.map((p, i) => `<div class="pc" onclick="openProd(${p.id})"><div class="im">${p.em}</div><div class="pn">${p.nm}</div>${price(p)}<span class="okb"${i === 0 ? ' data-n="8"' : ''}>포인트 결제</span></div>`).join('')}</div>
+      <div class="pg" style="padding-top:0"><div class="memo">노출 제외 ${hid.length}건 (수익률 6.9% 이하 면세/인보이스): ${hid.map(p => `${p.nm} ${p.rate}%·${p.tax}`).join(' / ')}</div></div>
+      <div class="mfoot" data-n="9"><b>고객센터 1588-0000</b> (평일 09:00~18:00)<br>운영: (주)이제너두 · 제휴: ${A().op}<br>이용약관 · 개인정보처리방침 · 사업자정보</div>
+    </div>` };
+  },
+
+  '05': () => {
+    const p = st.prod, ok = st.bal >= p.pr;
+    return { url: `/${A().path}/goods/${p.id}`, h: `
+    ${mallHead('상품 상세', { back: '04' })}
+    <div class="scroll">
+      <div class="bigim" data-n="1">${p.em}</div>
+      <div class="pg">
+        <div class="ptag">${p.ct}</div><h3 style="margin:2px 0 10px">${p.nm}</h3>
+        <div class="price" data-n="2"><b>${won(p.pr)}원</b><span class="${ok ? 'g' : 'r'}">${ok ? '✓ 보유 포인트로 전액 결제 가능' : `포인트 ${won(st.bal)}P + 신용카드 ${won(p.pr - st.bal)}원으로 결제`}</span></div>
+        <div class="info"><div class="row"><span>배송비</span><b>무료</b></div><div class="row"><span>결제수단</span><b>${A().pointName} · 신용카드</b></div></div>
+        <div class="memo" data-n="3">과세 유형: ${p.tax} → 사용 승인 시 ${p.tax === '과세' ? 'reqPointTax·reqPointTaxVat' : 'reqPoint(비과세)'}로 구분</div>
+      </div>
+    </div>
+    <div class="foot"><button class="btn pri" data-n="4" onclick="go('06')">구매하기</button></div>` };
+  },
+
+  '06': () => {
+    const p = st.prod, pt = st.usePt, card = p.pr - pt, max = Math.min(st.bal, p.pr);
+    const block = st.busy || (card > 0 && !st.card);
+    const CARDS = ['국민카드', '신한카드', '삼성카드', '현대카드', '롯데카드', '하나카드', '우리카드', 'BC카드', 'NH농협카드'];
+    return { url: `/${A().path}/order`, h: `
+    ${mallHead('주문·결제', { back: '05' })}
+    <div class="scroll">
+      <div class="sec" data-n="1"><h4>주문 상품</h4><div class="line"><div class="im">${p.em}</div><div><b>${p.nm}</b><small>수량 1개 · 무료배송</small></div><b>${won(p.pr)}원</b></div></div>
+      <div class="sec" data-n="2"><h4>주문자</h4><div class="row"><span>이름</span><b>${U().nm}</b></div><div class="row"><span>휴대폰</span><b>${U().hp}</b></div></div>
+      <div class="sec" data-n="3"><h4>배송지 ${S.first ? '' : '<a onclick="toast(\'배송지 목록 (목업 생략)\')">변경</a>'}</h4>
+        ${S.first
+          ? `<input class="inp" value="${U().nm}" aria-label="받는 분"><input class="inp" value="${U().hp}" aria-label="연락처"><input class="inp" placeholder="주소 검색" aria-label="주소"><div class="sub">첫 주문 때 입력한 배송지는 기본 배송지로 저장돼요</div>`
+          : `<b>${U().nm} · ${U().hp}</b><div style="color:#6a7382;font-size:13.5px">서울특별시 중구 세종대로 110, 12층</div>`}
+      </div>
+      <div class="sec" data-n="4"><h4>${A().pointName} <span style="font-size:13px;font-weight:500;color:#6a7382">보유 ${won(st.bal)}P</span></h4>
+        <div class="ptin"><input class="inp" inputmode="numeric" value="${won(pt)}" aria-label="사용 포인트" onchange="setPt(this.value)"><span>P</span><button onclick="setPt(${pt === max ? 0 : max})">${pt === max ? '사용 안 함' : '전액 사용'}</button></div>
+        <div class="sub">포인트를 먼저 쓰고, 남은 금액은 신용카드로 결제해요 (최대 ${won(max)}P)</div>
+      </div>
+      <div class="sec" data-n="5"><h4>결제수단 <span style="font-size:12.5px;font-weight:500;color:#6a7382">이제너두 PG</span></h4>
+        ${card > 0 ? `
+        <label class="pay on"><input type="radio" name="pm" checked> 신용카드</label>
+        <label class="pay dis"><input type="radio" name="pm" disabled> 간편결제 <span class="tag 미정">미정</span></label>
+        <div class="two" style="display:grid;grid-template-columns:1fr 110px;gap:6px">
+          <select aria-label="카드사" onchange="st.card=this.value;render()"><option value="">카드사 선택</option>${CARDS.map(c => `<option ${st.card === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+          <select aria-label="할부" ${card < 50000 ? 'disabled' : ''}><option>일시불</option><option>2개월</option><option>3개월</option></select>
+        </div>
+        <div class="sub">${card < 50000 ? '5만원 미만은 일시불만 가능해요' : '할부는 카드사 정책을 따라요'}</div>`
+        : `<div class="pay on" style="justify-content:space-between"><span>✓ ${A().pointName}로 전액 결제</span></div><div class="sub">포인트 사용 금액을 줄이면 신용카드 결제가 열려요</div>`}
+      </div>
+      <div class="sec" data-n="6" style="border-bottom:0"><h4>결제 금액</h4>
+        <div class="row"><span>상품 금액</span><b>${won(p.pr)}원</b></div>
+        <div class="row"><span>${A().pointName}</span><b class="acc">-${won(pt)}P</b></div>
+        <div class="row"><span>신용카드</span><b>${won(card)}원</b></div>
+        <div class="row"><span>결제 후 잔여 포인트</span><b>${won(st.bal - pt)}P</b></div>
+        <div class="tot"><span>최종 결제</span><b>${won(p.pr)}원</b></div>
+      </div>
+    </div>
+    <div class="foot"><button class="btn pri" data-n="7" ${block ? 'disabled' : ''} onclick="pay()">${st.busy ? '결제 중…' : card > 0 && !st.card ? '카드사를 선택해 주세요' : won(p.pr) + '원 결제하기'}</button></div>` };
+  },
+  '07': () => ({ url: `/${A().path}/order/complete`, h: `
+    ${mallHead('주문 완료', { close: true })}
+    <div class="scroll pg">
+      <div class="done" data-n="1"><div class="ck">✓</div><h3>주문이 완료되었어요</h3><p>주문번호 ${st.order}</p></div>
+      <div class="box" data-n="2">
+        <div class="row"><span>상품</span><b>${st.prod.nm}</b></div>
+        ${st.used ? `<div class="row"><span>${A().pointName}</span><b>${won(st.used)}P</b></div><div class="row"><span>포인트 승인번호</span><b>${st.appr}</b></div>` : ''}
+        ${st.cardAmt ? `<div class="row"><span>신용카드 (${st.card})</span><b>${won(st.cardAmt)}원</b></div><div class="row"><span>카드 승인번호</span><b>${st.pgAppr}</b></div>` : ''}
+        <div class="tot"><span>총 결제</span><b>${won(st.prod.pr)}원</b></div>
+        <div class="row" style="margin-top:6px"><span>잔여 포인트</span><b>${won(st.bal)}P</b></div>
+      </div>
+    </div>
+    <div class="foot col" data-n="3"><button class="btn pri" onclick="goHome()">쇼핑 계속하기</button><button class="btn ghost" onclick="toast('주문내역 (목업 생략)')">주문내역 보기</button></div>` }),
+
+  'E1': () => ({ url: `welfare-mall/${A().path} (모바일 브라우저)`, h: `
+    <div class="center"><div class="big-ic" data-n="1">📱</div><h3>e식권 앱에서만 이용할 수 있어요</h3>
+    <p>컴패스식권 또는 식신e식권 앱의<br>복리후생관 배너로 들어와 주세요</p>
+    <div class="memo" data-n="2">웹뷰가 아닌 접근(PC·모바일 웹, URL 직접 입력)은 이 화면으로 차단</div></div>` }),
+
+  'E2': () => ({ url: `/${A().path}/sso`, h: `
+    <div class="center"><div class="big-ic">⚠️</div><h3 data-n="1">회원 정보를 확인할 수 없어요</h3>
+    <p>${A().name} 앱에서 다시 들어와 주세요</p><div class="code" data-n="2">오류코드 10003</div>
+    <div class="btns"><button class="btn pri" data-n="3" onclick="closeWebview()">${A().name} 앱으로 돌아가기</button></div></div>` }),
+
+  'E3': () => ({ url: `/${A().path}/sso`, h: `
+    <div class="center"><div class="big-ic">🔒</div><h3 data-n="1">로그인이 만료되었어요</h3>
+    <p>${A().name} 계정으로 다시 로그인하면<br>이어서 이용할 수 있어요</p>
+    <div class="btns"><button class="btn pri" data-n="2" onclick="relogin()">${A().name} 로그인</button><button class="btn ghost" data-n="3" onclick="closeWebview()">앱으로 돌아가기</button></div></div>` }),
+
+  'E4': () => ({ url: `/${A().path}/agree`, h: `
+    <div class="center"><div class="big-ic">📄</div><h3 data-n="1">동의 후 이용할 수 있어요</h3>
+    <p>복리후생관은 정보 제공 동의 후<br>이용할 수 있어요</p>
+    <div class="btns"><button class="btn pri" data-n="2" onclick="go('03')">다시 동의하기</button><button class="btn ghost" data-n="3" onclick="closeWebview()">앱으로 돌아가기</button></div></div>` })
+};
+
+/* ── 기능정의 ── */
+const FD = {
+  '01': ['MB-01', 'e식권 앱 홈 (운영사 영역)', [
+    [1, '복리후생관 배너', '클릭 시 앱 내 웹뷰로 복리후생관을 연다. 배너 위치·이미지는 운영사가 관리', '확인필요'],
+    [2, '전달값', '<code>usrToken</code>·<code>refreshToken</code>·<code>expireDt</code>를 POST로 전달. 고객사 구분용 앱 구분값 추가 필요', '확인필요']],
+    '앱 화면은 운영사 영역으로, 목업은 진입 흐름 설명용'],
+  '02': ['MB-02', '회원 확인 (SSO 처리)', [
+    [1, '로딩', '토큰 검증부터 연동 이력 확인까지 표시. 처리가 짧으면 노출하지 않음', '잠정'],
+    [2, '처리 순서', '① 웹뷰 판별(아니면 MB-E1) ② <code>GET /fs/v2/usr</code> ③ 10004면 <code>POST /fs/v2/usr/token/refresh</code>, 실패 시 MB-E3 ④ 10003이면 MB-E2 ⑤ 고객사+usrCode로 연동 이력 조회 → 최초 MB-03 / 재방문 MB-04(메인)']],
+    'SSO(자동 로그인): 별도 아이디·비밀번호 없음. 토큰은 서버 세션에만 저장. 앱 구분값으로 자사 플랫폼의 신규 고객사 몰을 찾아 메인부터 연다'],
+  '03': ['MB-03', '정보 제공 동의 (최초 1회)', [
+    [1, '안내 문구', '운영사명을 넣어 "별도 가입 없이 이용"을 안내'],
+    [2, '조회된 회원정보', '<code>usrNm</code>·<code>hpNum</code>(마스킹), <code>crpNm</code> 표시. 수정 불가, 변경은 운영사 앱에서'],
+    [3, '전체 동의', '필수 항목 일괄 체크/해제'],
+    [4, '필수 약관 3종', '이용약관 / 개인정보 수집·이용 / 제3자 제공(운영사→이제너두). [보기]는 약관 레이어. 동의 화면 노출 주체(앱/몰)·수집 항목은 법무 확인', '확인필요'],
+    [5, '동의하고 시작하기', '필수 모두 체크 시 활성. 연동회원 생성(고객사+usrCode, 동의 일시·약관 버전 저장) → MB-04'],
+    [6, '취소', '확인 팝업 → [취소하기] 시 MB-E4']],
+    '재방문 회원은 이 화면 생략. 약관 개정 시 재동의 노출(잠정)'],
+  '04': ['MB-04', '복리후생관 메인 (신규 고객사)', [
+    [1, '헤더', '고객사 몰 로고(앱명 + 복리후생관). ✕ = 웹뷰 닫고 e식권 앱 복귀. 🔍 검색 / 🛒 장바구니'],
+    [2, '포인트 잔액', '<code>GET /fs/v2/usr/point/valid</code>. 진입·새로고침·결제 직전마다 조회(몰에 잔액 저장 안 함). 이름 · 회사명(<code>crpNm</code>) 함께 표시'],
+    [3, '메인 배너', '고객사 전용 배너 롤링. 관리자에서 고객사별 등록', '잠정'],
+    [4, '퀵 카테고리', '누르면 7번 카테고리 상품으로 이동·필터'],
+    [5, '타임딜', '할인율·정가 표시. 고객사별 기획전 구성', '목업'],
+    [6, '임직원 BEST', '해당 고객사 회원 구매 기준 랭킹', '잠정'],
+    [7, '카테고리별 상품', '수익률 6.9% 이하 면세/인보이스 상품(상품/여행/제휴)은 메인 전 영역에서 노출·판매 차단'],
+    [8, '포인트 결제 뱃지', '식권포인트 결제 가능 상품 표시'],
+    [9, '푸터', '고객센터·운영사(이제너두)·제휴사 표기, 약관 링크']],
+    '자사 플랫폼에 신규 고객사로 세팅 → 고객사별 메인·상품·수수료 분리. 외부 포인트 사용 내역은 표시 안 함'],
+  '05': ['MB-05', '상품 상세', [
+    [1, '상품 이미지', '—', '목업'],
+    [2, '가격·결제 안내', '보유 포인트로 전액 결제 가능 여부, 부족하면 "포인트 n P + 신용카드 n원" 안내'],
+    [3, '과세 유형', '내부 처리용(화면 비노출). 사용 승인 시 과세·부가세·비과세 필드 매핑 기준', '확인필요'],
+    [4, '구매하기', 'MB-06 이동. 제외 상품 URL 직접 접근 시 "판매하지 않는 상품" 안내 후 홈']]],
+  '06': ['MB-06', '주문·결제', [
+    [1, '주문 상품', '상품명·수량·금액'],
+    [2, '주문자', 'API 회원정보(이름·휴대폰) 그대로 표시, 수정 불가'],
+    [3, '배송지', '최초 주문: 받는 분·연락처 기본값(주문자) + 주소 입력, 기본 배송지로 저장. 재방문: 저장된 배송지 + [변경]'],
+    [4, '식권포인트 사용', '기본값 = min(보유, 상품금액). 직접 입력 또는 [전액 사용]/[사용 안 함]. 0P면 카드 단독 결제'],
+    [5, '결제수단 (이제너두 PG)', '남은 금액이 있으면 신용카드 노출: 카드사 선택 필수, 5만원 이상 할부. 포인트로 전액 결제되면 카드 영역 닫힘. 간편결제 지원 여부', '미정'],
+    [6, '결제 금액', '상품 금액 / 포인트 차감 / 신용카드 / 잔여 포인트 / 최종 결제'],
+    [7, '결제하기', '① 잔액 재조회 ② PG 카드 인증 ③ <code>POST /fs/v2/sett</code>(totCash=총액, reqPointTot=포인트분) ④ PG 승인. PG 승인 실패 시 포인트 승인 취소(<code>PUT /fs/v2/sett</code>)', '잠정']],
+    '복합결제 순서·실패 롤백은 개발팀 확인. 중복 클릭 방지(reqTrCd 10101). 포인트분은 운영사 청구, 카드분은 PG 정산'],
+  '07': ['MB-07', '주문 완료', [
+    [1, '완료 메시지', '자사 주문번호 표시'],
+    [2, '결제 정보', '포인트: 승인번호(<code>apprTrCd</code>)·사용 포인트(<code>apprPoint</code>) / 카드: 카드사·금액·PG 승인번호. 쓴 수단만 표시. 잔여 포인트(재조회)'],
+    [3, '버튼', '쇼핑 계속하기 → MB-04 메인 / 주문내역 → 자사 주문 건만 표시. 취소 시 포인트(<code>PUT /fs/v2/sett</code>·<code>pmodi</code>)와 카드(PG 취소)를 함께 처리']],
+    '회원 직접 취소 가능 범위(배송 전 등)와 부분취소 시 포인트·카드 환불 순서는 미정'],
+  'E1': ['MB-E1', '앱 전용 안내', [
+    [1, '안내', 'APP ONLY. 앱 이름과 배너 경로를 안내'],
+    [2, '판별 기준', '웹뷰 UA·전달 파라미터로 판별. 기준은 개발팀 확인', '확인필요']]],
+  'E2': ['MB-E2', '인증 오류', [
+    [1, '안내 문구', '토큰 없음·불일치(10003) 시'],
+    [2, '오류 코드', 'CS 대응용으로 작게 표시', '잠정'],
+    [3, '앱으로 돌아가기', '웹뷰 닫기(앱 브릿지 함수 필요)', '확인필요']]],
+  'E3': ['MB-E3', '식권 재로그인', [
+    [1, '안내 문구', 'refresh 토큰으로도 갱신 실패 시'],
+    [2, '로그인 버튼', '<code>GET /us/uta</code> 호출 → 운영사 로그인 → <code>returnUrl</code>로 새 토큰 수신 → MB-02부터 재처리'],
+    [3, '앱으로 돌아가기', '웹뷰 닫기']]],
+  'E4': ['MB-E4', '이용 불가 (동의 거부)', [
+    [1, '안내 문구', '동의 없이는 이용 불가 안내'],
+    [2, '다시 동의하기', 'MB-03으로 이동'],
+    [3, '앱으로 돌아가기', '웹뷰 닫기. 연동회원 미생성, 다음 진입 시 다시 최초 동의']]]
+};
+const JUMPS = [['01', '앱 홈'], ['02', '회원 확인'], ['03', '동의'], ['04', '메인'], ['05', '상품 상세'], ['06', '결제'], ['07', '완료'], ['|'], ['E1', 'E1 앱 전용'], ['E2', 'E2 인증 오류'], ['E3', 'E3 재로그인'], ['E4', 'E4 동의 거부']];
+
+/* ── 렌더 ── */
+function render() {
+  const r = SC[st.cur]();
+  const phone = $('#phone');
+  phone.style.setProperty('--c', A().color);
+  $('#url').hidden = !r.url;
+  $('#urlTxt').textContent = r.url || '';
+  let h = r.h;
+  if (st.modal === 'cancel') h += `<div class="modal"><div class="mbox"><p>동의하지 않으면<br>복리후생관을 이용할 수 없어요.<br>취소할까요?</p><div class="mbtn"><button class="btn ghost" onclick="st.modal=null;render()">계속 진행</button><button class="btn pri" onclick="st.modal=null;log('정보 제공 동의 거부 → 연동회원 미생성','err');go('E4')">취소하기</button></div></div></div>`;
+  $('#screen').innerHTML = h;
+  $('#jumps').innerHTML = JUMPS.map(([id, lb]) => id === '|' ? '<span class="sep"></span>' : `<button class="${id === st.cur ? 'on' : ''}" onclick="jump('${id}')">${lb}</button>`).join('');
+  const [fid, nm, rows, common] = FD[st.cur];
+  $('#fd').innerHTML = `<div class="fd-top"><span class="id">${fid}</span><span class="nm">${nm}</span></div>
+    <div class="fd"><div class="fd-h">Description</div>
+    ${rows.map(([n, t, d, tag]) => `<div class="fd-r" data-ref="${n}"><div class="fd-n"><span class="nb">${n}</span></div><div class="fd-c"><b>${t}${tag ? `<span class="tag ${tag}">${tag}</span>` : ''}</b><p>${d}</p></div></div>`).join('')}
+    ${common ? `<div class="fd-r cm"><div class="fd-n">공통</div><div class="fd-c">${common}</div></div>` : ''}</div>`;
+  document.querySelectorAll('.fd-r[data-ref]').forEach(row => {
+    const tgt = () => document.querySelector(`#screen [data-n="${row.dataset.ref}"]`);
+    row.onmouseenter = () => { row.classList.add('hl'); tgt()?.classList.add('tgt'); };
+    row.onmouseleave = () => { row.classList.remove('hl'); tgt()?.classList.remove('tgt'); };
+  });
+}
+function go(id) { st.cur = id; render(); }
+function setView(desc) {
+  document.body.classList.toggle('desc', desc);
+  document.body.classList.toggle('screen-only', !desc);
+  $('#vDesc').setAttribute('aria-pressed', desc); $('#vScreen').setAttribute('aria-pressed', !desc);
+}
+function readScenario() {
+  const v = n => document.querySelector(`input[name="${n}"]:checked`).value;
+  S.app = v('app'); S.env = v('env'); S.first = v('first') === '1'; S.token = v('token'); S.point = v('point');
+}
+function resetState() {
+  readScenario();
+  const bal = S.point === 'enough' ? A().bal : 12000;
+  st = { cur: '01', prod: PRODUCTS[0], bal, usePt: Math.min(bal, PRODUCTS[0].pr), card: '', cardAmt: 0, pgAppr: '', slide: 0, agree: [0, 0, 0], modal: null, cat: '전체', appr: '', order: '', used: 0, busy: false };
+}
+function setPt(v) {
+  const n = parseInt(String(v).replace(/[^0-9]/g, ''), 10) || 0;
+  st.usePt = Math.max(0, Math.min(n, st.bal, st.prod.pr)); render();
+}
+function jump(id) { if (!st.bal) resetState(); st.modal = null; go(id); }
+document.querySelectorAll('aside input[type="radio"]').forEach(i => i.addEventListener('change', () => { const c = st.cur; resetState(); st.cur = c; render(); }));
+
+/* ── 흐름 ── */
+function run() {
+  resetState(); clearLog();
+  log(`시나리오 시작: ${A().name} / ${S.env === 'app' ? '앱 웹뷰' : '웹 직접 접근'} / ${S.first ? '최초' : '재방문'}`);
+  if (S.env !== 'app') { log('웹뷰 판별 실패 → 접근 차단', 'err'); go('E1'); return; }
+  go('01'); log('복리후생관 배너를 눌러 진행하세요');
+}
+async function onBanner() {
+  if (S.env !== 'app') { go('E1'); return; }
+  log(`앱 → 웹뷰 오픈, POST <code>usrToken·refreshToken·expireDt</code> + 앱구분 <code>${A().path}</code>`, 'api');
+  go('02'); await wait(700);
+  log('웹뷰 판별 OK');
+  log('<code>GET /fs/v2/usr</code> (usrToken)', 'api'); await wait(500);
+  if (S.token === 'bad') { log('응답 10003 usrToken 불일치', 'err'); go('E2'); return; }
+  if (S.token.startsWith('exp')) {
+    log('응답 10004 usrToken 만료', 'err');
+    log('<code>POST /fs/v2/usr/token/refresh</code> (refreshToken)', 'api'); await wait(500);
+    if (S.token === 'exp_fail') { log('토큰 갱신 실패 → 식권 재로그인 필요', 'err'); go('E3'); return; }
+    log('새 usrToken·refreshToken 발급', 'ok');
+    log('<code>GET /fs/v2/usr</code> 재시도', 'api'); await wait(400);
+  }
+  afterUser();
+}
+async function relogin() {
+  log(`<code>GET /us/uta</code> → ${A().name} 로그인 → returnUrl로 새 토큰 수신`, 'api');
+  go('02'); await wait(800);
+  log('<code>GET /fs/v2/usr</code>', 'api'); await wait(300);
+  afterUser();
+}
+function afterUser() {
+  const u = U();
+  log(`회원 확인 OK: usrCode <code>${u.code}</code> · ${u.nm} · ${u.crp}`, 'ok');
+  log(`연동 이력 조회 (고객사 <code>${A().path}</code> + usrCode)`);
+  if (S.first) { log('연동 이력 없음 → 정보 제공 동의'); go('03'); }
+  else { log('연동 이력 있음 → 회원정보 변경분 갱신, 동의 생략'); goHome(); }
+}
+function agreeAll(v) { st.agree = st.agree.map(() => v ? 1 : 0); render(); }
+function agreeOne(i, v) { st.agree[i] = v ? 1 : 0; render(); }
+function agree() {
+  log('필수 약관 3종 동의 → 연동회원 생성 (동의 일시·약관 버전 저장)', 'ok');
+  S.first = false; document.querySelector('input[name="first"][value="0"]').checked = true;
+  goHome();
+}
+function goHome() {
+  log(`<code>GET /fs/v2/usr/point/valid</code> → point ${won(st.bal)}`, 'api');
+  st.cat = '전체'; go('04');
+}
+function refreshPoint() { log(`<code>GET /fs/v2/usr/point/valid</code> → point ${won(st.bal)}`, 'api'); toast('포인트를 새로 불러왔어요'); }
+function openProd(id) { st.prod = PRODUCTS.find(p => p.id === id); st.usePt = Math.min(st.bal, st.prod.pr); st.card = ''; go('05'); }
+function closeWebview() { log('웹뷰 닫기 → e식권 앱 복귀'); st.modal = null; go('01'); }
+async function pay() {
+  if (st.busy) return;
+  const p = st.prod, pt = st.usePt, card = p.pr - pt;
+  st.busy = true; render();
+  const d = new Date(), ymd = d.toISOString().slice(0, 10).replace(/-/g, '');
+  st.order = `ORD${ymd}${String(Math.floor(Math.random() * 1e5)).padStart(5, '0')}`;
+  log(`결제 요청: 포인트 ${won(pt)}P + 신용카드 ${won(card)}원 = ${won(p.pr)}원`);
+  if (pt > 0) log(`결제 직전 잔액 재조회 <code>GET /fs/v2/usr/point/valid</code> → ${won(st.bal)}`, 'api');
+  if (card > 0) { log(`이제너두 PG 결제창 → ${st.card} 카드 인증`, 'api'); await wait(700); log('카드 인증 완료', 'ok'); }
+  st.appr = ''; st.pgAppr = '';
+  if (pt > 0) {
+    const tax = p.tax === '과세' ? Math.round(pt / 1.1) : 0, vat = p.tax === '과세' ? pt - tax : 0, free = p.tax === '과세' ? 0 : pt;
+    log(`<code>POST /fs/v2/sett</code> {totCash:${p.pr}, reqPointTot:${pt}, reqPointTax:${tax}, reqPointTaxVat:${vat}, reqPoint:${free}, reqTrCd:${st.order}}`, 'api');
+    await wait(600);
+    st.appr = String(Date.now()).slice(0, 13);
+    log(`포인트 승인 OK apprTrCd <code>${st.appr}</code>, apprPoint ${won(pt)}`, 'ok');
+  }
+  if (card > 0) {
+    log(`이제너두 PG 승인 요청 ${won(card)}원`, 'api'); await wait(600);
+    st.pgAppr = String(Math.floor(1e7 + Math.random() * 9e7));
+    log(`PG 승인 OK <code>${st.pgAppr}</code> (실패 시 포인트 승인 취소 PUT /fs/v2/sett)`, 'ok');
+  }
+  st.used = pt; st.cardAmt = card; st.bal -= pt; st.busy = false;
+  log('주문 확정 → 포인트분은 운영사 청구, 카드분은 PG 정산', 'ok');
+  go('07');
+}
+
+resetState(); render();
+</script>
+</body>
+</html>

@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>제너두서점 내 서재</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --primary:#4b1fc8; --primary-d:#3a14a3; --primary-l:#f1ecff;
+  --lime:#b6f23a; --cyan:#22c7d6; --yellow:#ffd83a;
+  --ink:#111; --ink2:#444; --ink3:#888; --line:#e6e6ea; --bg:#fff; --bg2:#f6f6f9;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);font-size:15px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit}
+.wrap{max-width:1560px;margin:0 auto;padding:0 24px}
+
+/* ===== Header ===== */
+header.top{border-top:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:32px;height:96px}
+.logo{display:flex;align-items:center;gap:22px;cursor:pointer}
+.logo .co{font-size:30px;color:#3b5aa8;font-weight:500;letter-spacing:-1px}
+.logo .co b{color:#2b4a9a;font-weight:700}
+.logo .bar{width:1px;height:36px;background:#ddd}
+.logo .shop{font-size:36px;font-weight:900;letter-spacing:-2px}
+.search{flex:1;max-width:540px;position:relative}
+.search input{width:100%;height:58px;border:2px solid #222;border-radius:30px;padding:0 60px 0 28px;font-size:16px;outline:none}
+.search input:focus{border-color:var(--primary)}
+.search button{position:absolute;right:18px;top:50%;transform:translateY(-50%);width:32px;height:32px}
+.promo{display:flex;align-items:center;gap:10px;margin-left:auto;padding-right:28px;border-right:1px solid var(--line)}
+.promo .thumb{width:56px;height:44px;background:linear-gradient(135deg,#2c5e2e,#c9a04a);border-radius:4px}
+.promo small{display:block;color:var(--ink3);font-size:13px}
+.promo b{font-size:16px}
+.icons{display:flex;gap:22px}
+.icons button{position:relative;width:36px;height:36px}
+.icons .cnt{position:absolute;top:-4px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--primary);color:#fff;font-size:11px;font-weight:700;line-height:18px;display:none}
+
+/* GNB */
+nav.gnb{display:flex;align-items:center;gap:6px;height:64px}
+.gnb a{display:flex;align-items:center;gap:8px;height:44px;padding:0 24px;font-size:19px;color:#222;text-decoration:none;border-radius:22px;position:relative;cursor:pointer}
+.gnb a:first-child{padding-left:0;font-weight:800}
+.gnb a:hover{color:var(--primary)}
+.gnb a.lib{font-weight:800;color:var(--primary)}
+.gnb a.lib .ic{width:22px;height:22px}
+.gnb a.lib .new{position:absolute;top:2px;right:6px;background:#ff3b5c;color:#fff;font-size:10px;font-weight:800;padding:1px 5px;border-radius:8px}
+.gnb a.on{background:var(--primary);color:#fff}
+.gnb a.on .new{display:none}
+
+/* ===== Main ===== */
+.banner{background:var(--primary);border-radius:6px;height:510px;position:relative;overflow:hidden;color:#fff;padding:100px 126px}
+.banner .tag{display:inline-block;background:var(--yellow);color:#111;font-weight:800;padding:10px 22px;border-radius:24px;font-size:19px}
+.banner h2{font-size:48px;font-weight:900;margin:28px 0 36px;letter-spacing:-1.5px}
+.banner p{font-size:23px;line-height:1.8;color:#cfc4ff;font-weight:600}
+.banner .art{position:absolute;right:200px;top:50px;width:420px;height:420px}
+.banner .art div{position:absolute;display:flex;align-items:center;justify-content:center;flex-direction:column;font-weight:900;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.3)}
+.banner .a1{width:230px;height:230px;border-radius:40px;background:linear-gradient(145deg,#7a3cff,#4a12d0);left:10px;top:0;transform:rotate(-8deg);font-size:58px;line-height:1;z-index:3}
+.banner .a1 small{font-size:15px;color:#9ad0ff;margin-top:12px}
+.banner .a2{width:240px;height:240px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d7ff6a,#79c41a);left:20px;top:210px;color:#1c3d07;font-size:58px;line-height:1;z-index:2}
+.banner .a3{width:230px;height:230px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#62f0f5,#14a7c2);left:190px;top:80px;color:#1d2a8a;font-size:58px;line-height:1;transform:rotate(60deg);z-index:1}
+.banner .ctrl{position:absolute;right:42px;bottom:40px;display:flex;gap:8px}
+.banner .ctrl span{background:#2a1080;border-radius:24px;padding:12px 22px;font-size:19px;font-weight:700}
+.quick{display:flex;justify-content:center;gap:52px;padding:50px 0 30px}
+.quick a{display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;text-decoration:none;color:#222;font-weight:600}
+.quick .c{width:126px;height:126px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:56px;transition:transform .2s}
+.quick a:hover .c{transform:translateY(-4px)}
+.sec-h{display:flex;align-items:end;justify-content:space-between;margin:50px 0 22px}
+.sec-h h3{font-size:26px;font-weight:800}
+.sec-h a{color:var(--ink3);font-size:14px;cursor:pointer}
+.mini-lib{background:var(--primary-l);border-radius:14px;padding:26px 30px;display:flex;align-items:center;gap:30px}
+.mini-lib .txt b{display:block;font-size:21px;margin-bottom:6px}
+.mini-lib .txt span{color:var(--ink2)}
+.mini-lib .covers{display:flex;gap:12px;margin-left:auto}
+.mini-lib .covers .cover{width:70px;height:100px;font-size:9px}
+.mini-lib .go{background:var(--primary);color:#fff;padding:14px 24px;border-radius:26px;font-weight:700;white-space:nowrap}
+.best{display:grid;grid-template-columns:repeat(6,1fr);gap:26px;margin-bottom:80px}
+.best .bk .cover{aspect-ratio:3/4.3}
+.best .t{margin-top:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.best .a{font-size:13px;color:var(--ink3);margin-top:4px}
+.best .p{margin-top:6px}.best .p em{color:#ff3b5c;font-style:normal;font-weight:800;margin-right:4px}
+
+/* Cover (generated) */
+.cover{position:relative;border-radius:3px 6px 6px 3px;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:12% 10%;box-shadow:inset 6px 0 8px -4px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.15);font-weight:800;line-height:1.25;word-break:keep-all}
+.cover .ct{font-size:1em}
+.cover .ca{font-size:.7em;font-weight:500;opacity:.85}
+.cover::after{content:"";position:absolute;left:5%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.18)}
+
+/* ===== Library — 이제너두 주문서 페이지 디자인 가이드 적용 =====
+   화이트 배경 · 1px #ddd 구분선 · 섹션 타이틀 24px Bold · 우측 요약 박스(2px 블랙 라인)
+   기본 버튼: 1px 라인 / 주요 버튼: #333 채움 / 금액 강조: 레드 / 링크·안내: 블루 */
+#vLib{--g-line:#ddd;--g-line2:#e5e5e5;--g-red:#e8222a;--g-blue:#2b6de8;--g-dark:#333;max-width:1248px;padding-top:64px}
+.pg-head{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:32px;border-bottom:1px solid var(--g-line)}
+.pg-head h2{font-size:34px;font-weight:700;letter-spacing:-1px}
+.crumb{display:flex;gap:12px;align-items:center;font-size:15px;color:#999}
+.crumb b{color:#333;font-weight:500}
+.crumb i{font-style:normal;color:#333}
+.lib-grid{padding-bottom:100px}
+.lib-main{min-width:0}
+.sec{padding:40px 0;border-bottom:1px solid var(--g-line2)}
+.sec:last-child{border-bottom:0}
+.sec-t{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}
+.sec-t h3{font-size:24px;font-weight:700;letter-spacing:-.5px}
+.sec-t h3 small{font-size:16px;font-weight:500;color:#999;margin-left:8px}
+.sec-t h3 small b{color:var(--g-red);font-weight:700}
+.sec-desc{font-size:14px;color:#666;margin:-14px 0 22px}
+
+/* 버튼 */
+.btn{height:40px;padding:0 16px;border:1px solid var(--g-line,#ddd);border-radius:3px;background:#fff;font-size:14px;color:#333;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:#999}
+.btn.line{border-color:#111;color:#111}
+.btn.pri{background:#333;border-color:#333;color:#fff;font-weight:700}
+.btn.pri:hover{background:#111;border-color:#111}
+.btn.sm{height:32px;padding:0 12px;font-size:13px}
+
+/* 탭 — 결제수단 버튼형 */
+.ltabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:40px}
+.ltabs button{height:56px;border:1px solid var(--g-line);border-radius:3px;font-size:17px;color:#666;background:#fff}
+.ltabs button b{color:var(--g-red);margin-left:6px}
+.ltabs button.on{border:2px solid #111;color:#111;font-weight:700}
+
+/* 검색·필터 */
+.tool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+.tool .s{position:relative;flex:1 1 200px}
+.tool input,.tool select{height:40px;border:1px solid var(--g-line);border-radius:3px;padding:0 12px;font-size:14px;background:#fff;outline:none;color:#333}
+.tool .s input{width:100%;padding-right:38px}
+.tool .s svg{position:absolute;right:12px;top:12px}
+.tool input:focus,.tool select:focus{border-color:#111}
+.tool select{padding-right:32px;appearance:none;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23333' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center}
+.tool .result{font-size:14px;color:#666;margin-left:auto}
+.tool .result b{color:#111}
+
+/* 나무 책장 (구매도서) */
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:30px 24px;padding:32px 30px 30px;border-radius:6px;
+  background:
+    linear-gradient(90deg,rgba(0,0,0,.28),transparent 30px,transparent calc(100% - 30px),rgba(0,0,0,.28)),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 9px),
+    linear-gradient(180deg,#5a3a22,#4a2f1b);
+  border:12px solid #8a5a34;border-top-width:16px;
+  box-shadow:inset 0 10px 24px rgba(0,0,0,.45)}
+.shelf .item{cursor:pointer;position:relative;display:flex;flex-direction:column}
+.shelf .item .cover{aspect-ratio:3/4.3;font-size:13px;transition:transform .2s,box-shadow .2s;position:relative;z-index:1;box-shadow:inset 6px 0 8px -4px rgba(0,0,0,.35),4px 0 10px rgba(0,0,0,.35)}
+.shelf .item:hover .cover{transform:translateY(-8px);box-shadow:0 16px 22px rgba(0,0,0,.45)}
+.shelf .item .plank{height:14px;margin:0 -13px;background:linear-gradient(180deg,#c48f5c 0,#a8723f 40%,#8a5a34 100%);box-shadow:0 8px 12px rgba(0,0,0,.4)}
+.shelf .item .t{margin-top:12px;font-weight:600;font-size:14px;line-height:1.35;color:#fff3e4;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.shelf .item .m{font-size:12px;color:#d8bfa3;margin-top:4px}
+.shelf.is-empty{display:block;padding:0}
+.shelf-empty{min-height:360px;display:flex;align-items:center;justify-content:center;text-align:center;padding:40px 20px;
+  background:repeating-linear-gradient(180deg,transparent 0 110px,#a8723f 110px 124px,rgba(0,0,0,.35) 124px 132px)}
+.shelf-empty .box{background:rgba(40,24,12,.8);color:#fff3e4;padding:30px 40px;border-radius:6px;max-width:420px}
+.shelf-empty .e{font-size:44px}
+.shelf-empty b{display:block;font-size:19px;margin:12px 0 8px}
+.shelf-empty p{color:#d8bfa3;line-height:1.6;font-size:14px}
+.shelf-empty .btn{margin-top:18px;border:0}
+.more{display:flex;justify-content:center;margin-top:28px}
+.more .btn{width:100%;height:48px;font-size:15px}
+.more .btn svg{margin-left:4px}
+
+/* 하트 */
+.heart{position:absolute;top:6px;right:6px;z-index:3;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;opacity:0;transition:.15s;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.shelf .item:hover .heart,.heart.on{opacity:1}
+.heart.on svg path{fill:#e8222a;stroke:#e8222a}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;background:#fff}
+.cover::after{z-index:2}
+
+/* 내가 찜한 도서 — 주문 상품 정보 행 스타일 */
+.wl{border-top:1px solid #111}
+.wrow{display:grid;grid-template-columns:84px minmax(0,1fr) 130px 104px;gap:22px;align-items:center;padding:22px 0;border-bottom:1px solid var(--g-line2)}
+.wrow .cover{width:84px;height:120px;font-size:9px;padding:10px 8px;cursor:pointer;border-radius:2px}
+.wrow .cat{font-size:12px;color:#999}
+.wrow .t{font-size:16px;color:#111;margin-top:6px;cursor:pointer;line-height:1.4}
+.wrow .t:hover{text-decoration:underline}
+.wrow .a{font-size:13px;color:#666;margin-top:6px}
+.wrow .own{display:inline-block;font-size:11px;padding:2px 6px;border:1px solid var(--g-blue);color:var(--g-blue);margin-top:8px;border-radius:2px}
+.wrow .pr{text-align:right;font-size:13px;color:#999}
+.wrow .pr del{display:block}
+.wrow .pr b{font-size:17px;color:#111}.wrow .pr em{color:var(--g-red);font-style:normal;font-weight:700;margin-right:4px}
+.wrow .acts{display:flex;flex-direction:column;gap:6px}
+.wrow .acts .btn{width:100%}
+.none{padding:56px 0;text-align:center;color:#999;font-size:15px;line-height:1.7;border-bottom:1px solid var(--g-line2)}
+.none .e{font-size:36px;margin-bottom:8px}
+
+/* 이런 책은 어때요 */
+.rec-list{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 20px}
+.rc{cursor:pointer;position:relative;display:flex;flex-direction:column}
+.rc .cover{aspect-ratio:3/4.3;font-size:12px;box-shadow:0 0 0 1px #eee}
+.rc .heart{opacity:1}
+.rc .why{margin-top:12px;font-size:12px;color:var(--g-blue);line-height:1.4}
+.rc .t{margin-top:4px;font-size:15px;color:#111;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rc .a{font-size:13px;color:#888;margin-top:4px}
+.rc .p{margin-top:6px;font-size:13px;color:#999}.rc .p em{color:var(--g-red);font-style:normal;font-weight:700;margin-right:4px}.rc .p b{font-size:16px;color:#111}
+.rc .btn{width:100%;margin-top:auto}
+.rc .p{margin-bottom:12px}
+
+/* 우측 요약 박스 — 최종 결제 금액 박스 스타일 */
+/* 내 서재 요약 — 상단 가로형 (최종 결제 금액 박스 스타일 유지) */
+.sumbox{border:1px solid var(--g-line);padding:28px 34px 26px;margin-top:32px;background:#fff}
+.sumbox .sum-h{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:2px solid #111}
+.sumbox h4{font-size:20px;font-weight:700}
+.sumbox .note{font-size:13px;color:#777;font-weight:500}
+.sumbox .sum-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 260px;align-items:center;padding-top:22px}
+.sumbox .grp{padding:4px 28px;border-right:1px solid var(--g-line)}
+.sumbox .grp:first-child{padding-left:0}
+.sumbox .grp .l{font-size:15px;color:#333;font-weight:500}
+.sumbox .grp .v{display:block;font-size:28px;font-weight:700;color:#111;margin:8px 0 4px;letter-spacing:-.5px}
+.sumbox .grp .v i{font-style:normal;font-size:16px;font-weight:500;margin-left:2px}
+.sumbox .grp .v.red{color:var(--g-red)}
+.sumbox .grp .s{font-size:13px;color:#888}
+.sumbox .act{padding-left:28px}
+.sumbox .btn{width:100%;height:48px;font-size:15px}
+.sumbox .links{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.sumbox .links .btn{height:40px;font-size:14px;font-weight:400}
+.sumbox .links .btn b{color:var(--g-red);margin-left:4px}
+
+/* 시연 컨트롤 */
+.demo{position:fixed;left:20px;bottom:20px;z-index:60;background:#111;color:#fff;border-radius:24px;padding:5px;display:flex;align-items:center;gap:4px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.demo span{padding:0 8px 0 10px;color:#999;font-weight:700}
+.demo button{padding:8px 14px;border-radius:20px;color:#ccc}
+.demo button.on{background:#fff;color:#111;font-weight:700}
+
+@media (max-width:1100px){
+  .sumbox .sum-b{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sumbox .grp:nth-child(3){border-right:0}
+  .sumbox .act{grid-column:1/-1;padding:20px 0 0;display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px}
+  .sumbox .act .links{display:contents}
+  .sumbox .act .links .btn{height:48px;margin:0}
+  .rec-list{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:700px){
+  #vLib{padding-top:28px}
+  .pg-head{flex-direction:column;align-items:flex-start;gap:10px;padding-bottom:20px}.pg-head h2{font-size:26px}
+  .sumbox{padding:22px 18px;margin-top:20px}
+  .sumbox .sum-h{flex-direction:column;align-items:flex-start;gap:6px}
+  .sumbox .grp{padding:4px 10px}.sumbox .grp .l{font-size:13px}.sumbox .grp .v{font-size:20px}.sumbox .grp .v i{font-size:13px}.sumbox .grp .s{font-size:11px}
+  .sumbox .act{grid-template-columns:1fr 1fr}.sumbox .act>.pri{grid-column:1/-1}
+  .shelf{grid-template-columns:repeat(3,1fr);gap:22px 12px;padding:20px 14px;border-width:8px}
+  .shelf .item .plank{margin:0 -7px}
+  .wrow{grid-template-columns:72px minmax(0,1fr);gap:14px}
+  .wrow .cover{width:72px;height:103px;grid-row:span 2}
+  .wrow .pr{text-align:left}
+  .wrow .acts{flex-direction:row;grid-column:2}
+  .rec-list{grid-template-columns:repeat(2,1fr);gap:20px 12px}
+  .demo{left:50%;transform:translateX(-50%);bottom:12px}
+}
+
+/* drawer */
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.dim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:520px;max-width:100%;background:#fff;z-index:51;transform:translateX(100%);transition:transform .3s;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dr-h{display:flex;justify-content:space-between;align-items:center;padding:20px 26px;border-bottom:1px solid var(--line);font-weight:800;font-size:18px}
+.dr-b{flex:1;overflow:auto;padding:26px}
+.dr-top{display:flex;gap:22px}
+.dr-top .cover{width:140px;height:200px;font-size:15px;flex:none}
+.dr-top h3{font-size:22px;line-height:1.35;font-weight:800}
+.dr-top .m{color:var(--ink3);margin-top:8px;font-size:14px;line-height:1.6}
+.st{display:inline-block;font-size:12px;padding:3px 8px;border:1px solid #ddd;border-radius:2px;color:#666}
+.wishbtn{margin-top:16px;height:36px;font-size:13px}
+.wishbtn.on{border-color:#e8222a;color:#e8222a}
+.blk{margin-top:30px}
+.blk h4{font-size:17px;font-weight:700;padding-bottom:12px;border-bottom:2px solid #111}
+table.info{width:100%;border-collapse:collapse;font-size:14px}
+table.info th{text-align:left;color:#333;font-weight:400;padding:9px 0;width:110px}
+table.info td{text-align:right;padding:9px 0;color:#111}
+table.info tr:first-child th,table.info tr:first-child td{padding-top:16px}
+table.info tr.tot td,table.info tr.tot th{border-top:1px solid #ddd;padding-top:14px;font-weight:700;font-size:16px}
+table.info .red{color:#e8222a}
+.dr-f{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:16px 26px;border-top:1px solid #ddd}
+.dr-f .btn{justify-content:center;height:52px;border-radius:3px;font-size:15px}
+
+.toast{position:fixed;left:50%;bottom:40px;transform:translate(-50%,20px);background:#111;color:#fff;padding:14px 26px;border-radius:30px;opacity:0;transition:.25s;z-index:99;font-weight:600}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.hide{display:none!important}
+footer{background:var(--bg2);padding:40px 0;color:var(--ink3);font-size:13px;margin-top:40px}
+
+@media (max-width:1100px){
+  .promo{display:none}
+  .banner{padding:60px 40px;height:420px}.banner .art{right:20px;transform:scale(.7);transform-origin:right top}
+  .best{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:700px){
+  .wrap{padding:0 16px}
+  .hd{flex-wrap:wrap;height:auto;padding:14px 0;gap:12px}
+  .logo .co{font-size:20px}.logo .shop{font-size:24px}
+  .search{order:3;flex-basis:100%}.search input{height:46px}
+  nav.gnb{overflow-x:auto}.gnb a{font-size:15px;padding:0 12px;white-space:nowrap}
+  .banner{height:auto;padding:40px 24px}.banner h2{font-size:28px}.banner p{font-size:16px}.banner .art{display:none}
+  .quick{gap:14px;flex-wrap:wrap}.quick .c{width:70px;height:70px;font-size:30px}
+  .mini-lib{flex-direction:column;align-items:flex-start}.mini-lib .covers{margin:0}
+  .best{grid-template-columns:repeat(2,1fr)}
+  .tool .s{flex-basis:100%}
+  .dr-f{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="hd">
+      <div class="logo" onclick="go('main')">
+        <span class="co">e<b>-</b>제너두</span><span class="bar"></span><span class="shop">제너두서점</span>
+      </div>
+      <form class="search" onsubmit="event.preventDefault();headerSearch()">
+        <input id="hq" placeholder="검색어를 입력해주세요">
+        <button aria-label="검색"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+      </form>
+      <div class="promo"><div class="thumb"></div><div><small>까칠한 책장 #6</small><b>세상에 변하지 않는 가치</b></div></div>
+      <div class="icons">
+        <button aria-label="찜" onclick="go('library','wish')"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8"><path d="M12 20s-7-4.4-9-8.6C1.6 8.3 3.6 5 7 5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.4 3.3 4 6.4C19 15.6 12 20 12 20z"/></svg></button>
+        <button aria-label="장바구니" onclick="toast('장바구니에 '+cart+'권이 담겨 있습니다.')"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8"><rect x="4" y="7" width="16" height="14" rx="2"/><path d="M8 7V5a4 4 0 018 0v2M9 11a3 3 0 006 0"/></svg><span class="cnt" id="cartCnt">0</span></button>
+      </div>
+    </div>
+    <nav class="gnb">
+      <a><svg width="24" height="24" viewBox="0 0 24 24" stroke="#111" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>전체 카테고리</a>
+      <a onclick="go('main')">베스트</a>
+      <a onclick="go('main')">신간도서</a>
+      <a onclick="go('main')">스테디셀러</a>
+      <a class="lib" id="gnbLib" onclick="go('library')">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v16M8 4v16M12 5l4 15M17 4l3 .5v15.5"/><path d="M2 20h20"/></svg>
+        내 서재<span class="new">N</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= MAIN ================= -->
+<main id="vMain" class="wrap">
+  <section class="banner">
+    <span class="tag">제너두 ONLY</span>
+    <h2>책 살 땐, 제너두서점!</h2>
+    <p>10% 할인부터 5% 적립, 무료 배송까지<br>책 구매에 혜택을 더하다</p>
+    <div class="art">
+      <div class="a3">무료<br>배송</div>
+      <div class="a2">5%<br>적립</div>
+      <div class="a1">10%<br>할인<small>모든 도서 할인</small></div>
+    </div>
+    <div class="ctrl"><span>❚❚</span><span>‹ &nbsp;6 / 6&nbsp; ›</span></div>
+  </section>
+
+  <div class="quick">
+    <a><span class="c" style="background:#e6f2f1">🎁</span>이벤트</a>
+    <a><span class="c" style="background:#f6ecd2">🏆</span>베스트</a>
+    <a><span class="c" style="background:#ece4fb">📘</span>신간</a>
+    <a><span class="c" style="background:#e9e9e3">📗</span>추천도서</a>
+    <a><span class="c" style="background:#fbe3e3">📅</span>출간예정</a>
+    <a onclick="go('library')"><span class="c" style="background:#e1f0ec">📚</span><b style="color:var(--primary)">내 서재</b></a>
+  </div>
+
+  <div class="sec-h"><h3>📚 나의 서재</h3><a onclick="go('library')">내 서재 전체보기 ›</a></div>
+  <div class="mini-lib">
+    <div class="txt"><b id="miniTitle"></b><span id="miniSub"></span></div>
+    <div class="covers" id="miniCovers"></div>
+    <button class="go" onclick="go('library')">내 서재 가기 →</button>
+  </div>
+
+  <div class="sec-h"><h3>이번 주 베스트셀러</h3><a>더보기 ›</a></div>
+  <div class="best" id="bestGrid"></div>
+</main>
+
+<!-- ================= LIBRARY ================= -->
+<main id="vLib" class="wrap hide">
+  <div class="pg-head">
+    <h2>내 서재</h2>
+    <div class="crumb"><span>홈</span><i>›</i><b>내 서재</b></div>
+  </div>
+
+  <section class="sumbox" id="sumbox"></section>
+
+  <div class="lib-grid">
+    <div class="lib-main">
+      <div class="ltabs" id="tabs"></div>
+
+      <!-- 구매도서 -->
+      <div id="paneBought">
+        <section class="sec">
+          <div class="sec-t"><h3>구매한 도서<small id="bCnt"></small></h3></div>
+          <div class="tool" id="tool">
+            <div class="s">
+              <input id="q" placeholder="제목·저자·출판사 검색">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            </div>
+            <select id="fYear"></select>
+            <select id="fCat"></select>
+            <select id="fSort">
+              <option value="date">최근 구매순</option>
+              <option value="old">오래된 구매순</option>
+              <option value="title">제목순</option>
+              <option value="price">높은 가격순</option>
+            </select>
+            <span class="result" id="result"></span>
+          </div>
+          <div id="shelf" class="shelf"></div>
+          <div class="more" id="moreWrap"><button class="btn" id="moreBtn" onclick="page++;render()"></button></div>
+        </section>
+      </div>
+
+      <!-- 관심 도서 -->
+      <div id="paneWish" class="hide">
+        <section class="sec">
+          <div class="sec-t"><h3>내가 찜한 도서<small id="wCnt"></small></h3></div>
+          <div class="wl" id="wishList"></div>
+        </section>
+        <section class="sec" id="rec">
+          <div class="sec-t"><h3>이런 책은 어때요</h3><button class="btn sm" onclick="renderRec(true)">↻ 다른 추천 보기</button></div>
+          <p class="sec-desc" id="recSub"></p>
+          <div class="rec-list" id="recList"></div>
+        </section>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- 시연용 컨트롤 (실서비스 미포함) -->
+<div class="demo"><span>시연</span><button id="demoFull" class="on" onclick="setDemo(false)">기본 서재</button><button id="demoEmpty" onclick="setDemo(true)">빈 서재</button></div>
+
+<footer><div class="wrap">㈜이제너두 · 제너두서점 &nbsp;|&nbsp; 디자인 시안(목업) — 데이터는 예시이며 상태값은 브라우저에 저장됩니다.</div></footer>
+
+<!-- drawer -->
+<div class="dim" id="dim" onclick="closeDr()"></div>
+<aside class="drawer" id="drawer">
+  <div class="dr-h">도서 상세 <button onclick="closeDr()" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" stroke="#111" stroke-width="2"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+  <div class="dr-b" id="drBody"></div>
+  <div class="dr-f">
+    <button class="btn" id="drRev" onclick="toast('리뷰 작성 페이지로 이동합니다.')">리뷰 쓰기</button>
+    <button class="btn" id="drOrd" onclick="toast('주문 상세 페이지로 이동합니다.')">주문 상세</button>
+    <button class="btn pri" id="drBuy" onclick="rebuy()">다시 구매하기</button>
+  </div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- 도서 데이터 (실물 표지: ISBN 기준 이미지) ----------
+   목업용 표지 소스: 교보문고 이미지 CDN. 실서비스는 제너두서점 상품 이미지 URL로 대체 */
+const IMG=isbn=>`https://contents.kyobobook.co.kr/sih/fit-in/300x0/pdt/${isbn}.jpg`;
+const PALETTE=[["#4b1fc8","#7a4dff"],["#0f6b5c","#2fb59a"],["#b3261e","#ec6a5e"],["#1d3f8f","#4d7be0"],["#2b2b2b","#6a6a6a"],["#c47a00","#ffb93b"],["#6a1b6e","#c252c7"],["#1e5f2c","#62b26f"]];
+// [ISBN, 제목, 저자, 출판사, 분야, 주제태그, 정가, 구매일(미구매 ""), 찜여부]
+const CATALOG=[
+ ["9791161571188","불편한 편의점","김호연","나무옆의자","소설","힐링소설",14000,"2026-11-24",0],
+ ["9791167740984","도둑맞은 집중력","요한 하리","어크로스","인문","사회·심리",18800,"2026-11-10",0],
+ ["9788936433598","채식주의자","한강","창비","소설","한국문학",15000,"2026-10-28",0],
+ ["9791162540640","아주 작은 습관의 힘","제임스 클리어","비즈니스북스","자기계발","습관",16000,"2026-10-15",0],
+ ["9788966260959","클린 코드","로버트 C. 마틴","인사이트","IT·컴퓨터","개발",33000,"2026-09-30",0],
+ ["9791192300818","마흔에 읽는 쇼펜하우어","강용수","유노북스","인문","철학",17800,"2026-08-21",0],
+ ["9788936439743","혼모노","성해나","창비","소설","한국문학",18000,"2026-07-19",0],
+ ["9788937460449","데미안","헤르만 헤세","민음사","소설","세계고전",8000,"2026-06-08",1],
+ ["9788936456788","아몬드","손원평","창비","소설","한국문학",15000,"2026-04-22",0],
+ ["9788998441012","모순","양귀자","쓰다","소설","한국문학",13000,"2026-02-11",0],
+ ["9791190090018","우리가 빛의 속도로 갈 수 없다면","김초엽","허블","소설","SF",14000,"2025-11-05",0],
+ ["9788937460777","1984","조지 오웰","민음사","소설","세계고전",9800,"2025-04-25",0],
+ /* 찜 (미구매) */
+ ["9788954682152","작별하지 않는다","한강","문학동네","소설","한국문학",16800,"",1],
+ ["9788934972464","사피엔스","유발 하라리","김영사","인문","인류사",22000,"",1],
+ ["9791191056556","미드나잇 라이브러리","매트 헤이그","인플루엔셜","소설","힐링소설",15800,"",1],
+ ["9791188331796","돈의 속성","김승호","스노우폭스북스","경제경영","재테크",17800,"",1],
+ /* 추천 후보 (판매 도서) */
+ ["9788954651134","흰","한강","문학동네","소설","한국문학",14000,"",0],
+ ["9788936434120","소년이 온다","한강","창비","소설","한국문학",15000,"",0],
+ ["9788970127248","총, 균, 쇠","재레드 다이아몬드","문학사상","인문","인류사",28000,"",0],
+ ["9788932473901","이기적 유전자","리처드 도킨스","을유문화사","과학","인류사",25000,"",0],
+ ["9791165341909","달러구트 꿈 백화점","이미예","팩토리나인","소설","힐링소설",13800,"",0],
+ ["9791191891287","메리골드 마음 세탁소","윤정은","북로망스","소설","힐링소설",15000,"",0],
+ ["9791168473690","세이노의 가르침","세이노","데이원","경제경영","재테크",7200,"",0]
+];
+const BOOKS=CATALOG.map((r,i)=>({id:i+1,isbn:r[0],title:r[1],author:r[2],pub:r[3],cat:r[4],tag:r[5],price:r[6],date:r[7],
+  order:r[7]?"XB"+r[7].replace(/-/g,"")+String(1000+i*37).slice(-4):"",pal:PALETTE[i%PALETTE.length],pop:i}));
+const byId=id=>BOOKS.find(b=>b.id===id);
+
+/* ---------- 상태 (시연: 기본/빈 서재 각각 찜 목록 보관) ---------- */
+const KEY="xanadu_mylib_v2";
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+if(!S.full){S.full={};S.fullOrder=[];BOOKS.forEach((b,i)=>{if(CATALOG[i][8]){S.full[b.id]=1}})}
+if(!S.empty)S.empty={};
+let EMPTY=!!S.demoEmpty;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const wishMap=()=>EMPTY?S.empty:S.full;
+const isWish=b=>!!wishMap()[b.id];
+const isBought=b=>!EMPTY&&!!b.date;
+const bought=()=>BOOKS.filter(isBought);
+const wishes=()=>BOOKS.filter(isWish).sort((a,b)=>(wishMap()[b.id]||0)-(wishMap()[a.id]||0)||a.pop-b.pop);
+
+const won=n=>n.toLocaleString("ko-KR");
+const sale=p=>Math.round(p*0.9/10)*10;
+const esc=s=>s.replace(/"/g,"&quot;");
+const cover=(b,extra="")=>`<div class="cover" style="background:linear-gradient(160deg,${b.pal[0]},${b.pal[1]})${extra}"><span class="ct">${b.title}</span><span class="ca">${b.author}</span><img src="${IMG(b.isbn)}" alt="${esc(b.title)} 표지" loading="lazy" onerror="this.remove()"></div>`;
+const heartSvg=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M12 20s-7-4.4-9-8.6C1.6 8.3 3.6 5 7 5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.4 3.3 4 6.4C19 15.6 12 20 12 20z"/></svg>`;
+const $=id=>document.getElementById(id);
+
+/* ---------- 메인 ---------- */
+function renderMain(){
+  const list=bought().sort((a,b)=>b.date.localeCompare(a.date)),w=wishes().length;
+  if(list.length){
+    $("miniTitle").textContent=`지금까지 ${list.length}권의 책을 구매하셨어요`;
+    $("miniSub").textContent=`관심 도서 ${w}권 · 최근 구매 『${list[0].title}』`;
+  }else{
+    $("miniTitle").textContent="아직 서재가 비어 있어요";
+    $("miniSub").textContent=w?`관심 도서 ${w}권이 담겨 있어요`:"제너두서점에서 구매한 책이 이곳에 모여요";
+  }
+  $("miniCovers").innerHTML=list.slice(0,5).map(b=>`<div onclick="go('library');openDr(${b.id})" style="cursor:pointer">${cover(b)}</div>`).join("");
+  const best=[0,13,22,12,20,3].map(i=>BOOKS[i]);
+  $("bestGrid").innerHTML=best.map((b,i)=>`<div class="bk" style="cursor:pointer" onclick="openDr(${b.id})">${cover(b,";font-size:16px")}<div class="t">${i+1}. ${b.title}</div><div class="a">${b.author} · ${b.pub}</div><div class="p"><em>10%</em><b>${won(sale(b.price))}원</b></div></div>`).join("");
+}
+
+/* ---------- 내 서재 ---------- */
+let tab="bought",page=1;const PER=8;   // 구매도서: 8권(PC 책장 2단)씩 더보기
+const TABS=[["bought","구매도서"],["wish","관심 도서"]];
+
+function initFilters(){
+  const years=[...new Set(BOOKS.filter(b=>b.date).map(b=>b.date.slice(0,4)))].sort().reverse();
+  $("fYear").innerHTML=`<option value="">전체 기간</option>`+years.map(y=>`<option value="${y}">${y}년</option>`).join("");
+  const cats=[...new Set(BOOKS.filter(b=>b.date).map(b=>b.cat))].sort();
+  $("fCat").innerHTML=`<option value="">전체 분야</option>`+cats.map(c=>`<option>${c}</option>`).join("");
+  ["q","fYear","fCat","fSort"].forEach(id=>$(id).addEventListener("input",()=>{page=1;render()}));
+}
+function renderSum(){
+  const list=bought();
+  const total=list.reduce((s,b)=>s+sale(b.price),0);
+  const point=list.reduce((s,b)=>s+Math.round(sale(b.price)*0.05),0);
+  const first=list.length?list.map(b=>b.date).sort()[0]:"";
+  $("sumbox").innerHTML=`
+   <div class="sum-h"><h4>내 서재 요약</h4><p class="note">${list.length?"제너두서점에서 구매한 도서 기준이며, 취소·반품된 도서는 제외됩니다.":"아직 구매한 도서가 없어요. 제너두서점에서 첫 책을 만나보세요."}</p></div>
+   <div class="sum-b">
+     <div class="grp"><span class="l">구매한 책</span><b class="v">${list.length}<i>권</i></b><span class="s">첫 구매 ${first?first.slice(0,7).replace("-","."):"-"}</span></div>
+     <div class="grp"><span class="l">총 구매 금액</span><b class="v">${won(total)}<i>원</i></b><span class="s">할인 적용 후 실 결제금액</span></div>
+     <div class="grp"><span class="l">받은 혜택 (적립금)</span><b class="v red">${won(point)}<i>P</i></b><span class="s">결제금액의 5% 적립</span></div>
+     <div class="act">
+       <button class="btn pri" onclick="${list.length?"toast('주문·배송 조회 페이지로 이동합니다.')":"go('main')"}">${list.length?"주문·배송 조회":"베스트셀러 보러가기"}</button>
+       <div class="links"><button class="btn" onclick="setTab('wish')">찜목록<b>${wishes().length}</b></button><button class="btn" onclick="toast('장바구니에 '+cart+'권이 담겨 있습니다.')">장바구니<b id="sumCart">${cart}</b></button></div>
+     </div>
+   </div>`;
+}
+function renderTabs(){
+  const c={bought:bought().length,wish:wishes().length};
+  $("tabs").innerHTML=TABS.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="setTab('${k}')">${l}<b>${c[k]}</b></button>`).join("");
+}
+function hasFilter(){return $("q").value.trim()||$("fYear").value||$("fCat").value}
+function filtered(){
+  const q=$("q").value.trim().toLowerCase(),y=$("fYear").value,c=$("fCat").value,s=$("fSort").value;
+  const r=bought().filter(b=>{
+    if(y&&!b.date.startsWith(y))return false;
+    if(c&&b.cat!==c)return false;
+    if(q&&!(b.title+b.author+b.pub).toLowerCase().includes(q))return false;
+    return true});
+  const SORT={date:(a,b)=>b.date.localeCompare(a.date),old:(a,b)=>a.date.localeCompare(b.date),title:(a,b)=>a.title.localeCompare(b.title,"ko"),price:(a,b)=>b.price-a.price};
+  return r.sort(SORT[s]);
+}
+function emptyShelf(icon,title,desc,btn,act){
+  return `<div class="shelf-empty"><div class="box"><div class="e">${icon}</div><b>${title}</b><p>${desc}</p>${btn?`<button class="btn" onclick="${act}">${btn}</button>`:""}</div></div>`;
+}
+function render(){
+  renderTabs();renderSum();
+  $("paneBought").classList.toggle("hide",tab!=="bought");
+  $("paneWish").classList.toggle("hide",tab!=="wish");
+  if(tab==="bought")renderBought();else{renderWish();renderRec()}
+}
+function renderBought(){
+  const total=bought().length,all=filtered(),items=all.slice(0,page*PER);
+  $("bCnt").innerHTML=` 총 <b>${total}</b>권`;
+  $("tool").classList.toggle("hide",total===0);
+  $("result").innerHTML=hasFilter()?`검색 결과 <b>${all.length}</b>권`:"";
+  $("moreWrap").classList.toggle("hide",items.length>=all.length);
+  $("moreBtn").innerHTML=`더보기 <span style="color:#999">(${items.length}/${all.length})</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>`;
+  const sh=$("shelf");sh.classList.toggle("is-empty",!all.length);
+  if(!all.length){
+    sh.innerHTML=hasFilter()
+      ?emptyShelf("🔍","조건에 맞는 책이 없어요","검색어나 필터를 변경해 보세요.","필터 초기화","resetFilter()")
+      :emptyShelf("📚","아직 구매한 책이 없어요","제너두서점에서 구매한 책이<br>이 책장에 차곡차곡 꽂혀요.","베스트셀러 보러가기","go('main')");
+    return;
+  }
+  sh.innerHTML=items.map(b=>`<div class="item" onclick="openDr(${b.id})">
+      <button class="heart ${isWish(b)?'on':''}" onclick="event.stopPropagation();toggleWish(${b.id})" aria-label="찜">${heartSvg}</button>
+      ${cover(b)}<div class="plank"></div>
+      <div class="t">${b.title}</div><div class="m">${b.date.replace(/-/g,".")} 구매</div></div>`).join("");
+}
+function renderWish(){
+  const list=wishes();
+  $("wCnt").innerHTML=` 총 <b>${list.length}</b>권`;
+  $("wishList").innerHTML=list.length?list.map(b=>{const sp=sale(b.price);return `<div class="wrow">
+     <div onclick="openDr(${b.id})">${cover(b)}</div>
+     <div><div class="cat">${b.cat} · ${b.pub}</div><div class="t" onclick="openDr(${b.id})">${b.title}</div><div class="a">${b.author}</div>${isBought(b)?`<span class="own">구매한 도서</span>`:""}</div>
+     <div class="pr"><del>${won(b.price)}원</del><em>10%</em><b>${won(sp)}원</b></div>
+     <div class="acts"><button class="btn line sm" onclick="addCart(${b.id})">장바구니</button><button class="btn sm" onclick="toggleWish(${b.id})">찜 해제</button></div></div>`}).join("")
+   :`<div class="none"><div class="e">♡</div>찜한 도서가 없어요.<br>아래 추천 도서에서 마음에 드는 책을 찜해 보세요.</div>`;
+}
+
+/* ---------- 이런 책은 어때요 (찜 도서 기반 추천) ----------
+   대상: 구매·찜 도서 제외 판매 도서
+   점수: 같은 작가 +5 / 같은 주제 +3 / 같은 분야 +1 (가장 높은 사유 1개 노출)
+   찜 도서 없으면 → 인기 도서 */
+let recOffset=0;const REC_N=4;
+function recommend(){
+  const ws=wishes(),cands=BOOKS.filter(b=>!isBought(b)&&!isWish(b));
+  if(!ws.length) return {mode:"pop",items:cands.sort((a,b)=>a.pop-b.pop).map(b=>({b,why:"이번 주 많이 찾는 책"}))};
+  const scored=cands.map(b=>{let score=0,best=0,why="";
+    ws.forEach(w=>{
+      if(w.author===b.author){score+=5;if(best<5){best=5;why=`『${w.title}』 작가의 다른 책`}}
+      else if(w.tag===b.tag){score+=3;if(best<3){best=3;why=`『${w.title}』와 비슷한 주제`}}
+      else if(w.cat===b.cat){score+=1;if(best<1){best=1;why=`찜한 분야 · ${b.cat}`}}
+    });return {b,score,why}}).filter(x=>x.score>0).sort((x,y)=>y.score-x.score||x.b.pop-y.b.pop);
+  const rest=cands.filter(b=>!scored.some(x=>x.b===b)).map(b=>({b,why:"이번 주 많이 찾는 책"}));
+  return {mode:"wish",ws,items:scored.concat(rest)};
+}
+function renderRec(next){
+  const r=recommend();
+  if(next)recOffset+=REC_N;if(recOffset>=r.items.length)recOffset=0;
+  const items=r.items.slice(recOffset,recOffset+REC_N);
+  if(items.length<REC_N&&r.items.length>REC_N)items.push(...r.items.slice(0,REC_N-items.length));
+  $("recSub").textContent=r.mode==="wish"
+    ?`찜한 『${r.ws[0].title}』${r.ws.length>1?` 외 ${r.ws.length-1}권`:""}과(와) 비슷한 책을 골라봤어요.`
+    :"찜한 도서가 없어 많이 찾는 책을 보여드려요. 하트를 누르면 취향에 맞춰 추천해 드려요.";
+  $("recList").innerHTML=items.length?items.map(({b,why})=>`<div class="rc" onclick="openDr(${b.id})">
+    <button class="heart ${isWish(b)?'on':''}" onclick="event.stopPropagation();toggleWish(${b.id})" aria-label="찜">${heartSvg}</button>
+    ${cover(b)}<div class="why">${why}</div>
+    <div class="t">${b.title}</div><div class="a">${b.author} · ${b.pub}</div>
+    <div class="p"><em>10%</em><b>${won(sale(b.price))}</b>원</div>
+    <button class="btn line sm" onclick="event.stopPropagation();addCart(${b.id})">장바구니</button></div>`).join("")
+    :`<div class="none" style="grid-column:1/-1">추천할 도서가 없어요.</div>`;
+}
+
+function setTab(k){tab=k;page=1;if(location.hash!=="#library"){go("library",k);return}render();window.scrollTo({top:0})}
+function resetFilter(){$("q").value="";$("fYear").value="";$("fCat").value="";page=1;render()}
+function toggleWish(id){const m=wishMap();if(m[id])delete m[id];else m[id]=Date.now();save();recOffset=0;
+  if(location.hash==="#library")render();else renderMain();
+  if($("drawer").classList.contains("on"))openDr(id);
+  toast(m[id]?"찜 목록에 담았어요. 추천 도서가 업데이트돼요.":"찜을 해제했어요.")}
+
+/* ---------- 도서 상세 ---------- */
+let cur=null;
+function openDr(id){
+  cur=id;const b=byId(id),own=isBought(b),sp=sale(b.price),w=isWish(b);
+  $("drBody").innerHTML=`
+   <div class="dr-top">${cover(b)}<div>
+     <span class="st">${b.cat}</span>
+     <h3 style="margin-top:10px">${b.title}</h3>
+     <div class="m">${b.author} 지음 · ${b.pub}<br>ISBN ${b.isbn}</div>
+     <button class="btn wishbtn ${w?'on':''}" onclick="toggleWish(${b.id})">${w?"♥ 찜 해제":"♡ 찜하기"}</button>
+   </div></div>
+   ${own?`<div class="blk"><h4>구매 정보</h4><table class="info">
+      <tr><th>주문번호</th><td>${b.order}</td></tr>
+      <tr><th>구매일</th><td>${b.date.replace(/-/g,".")}</td></tr>
+      <tr><th>정가</th><td>${won(b.price)}원</td></tr>
+      <tr><th>할인 (10%)</th><td class="red">-${won(b.price-sp)}원</td></tr>
+      <tr><th>배송비</th><td>무료</td></tr>
+      <tr class="tot"><th>결제금액</th><td>${won(sp)}원</td></tr>
+      <tr><th>적립 (5%)</th><td class="red">+${won(Math.round(sp*0.05))}P</td></tr>
+      <tr><th>배송상태</th><td>배송완료</td></tr></table></div>`
+   :`<div class="blk"><h4>판매 정보</h4><table class="info">
+      <tr><th>정가</th><td>${won(b.price)}원</td></tr>
+      <tr><th>할인 (10%)</th><td class="red">-${won(b.price-sp)}원</td></tr>
+      <tr><th>배송비</th><td>무료</td></tr>
+      <tr class="tot"><th>판매가</th><td>${won(sp)}원</td></tr>
+      <tr><th>적립 예정 (5%)</th><td class="red">+${won(Math.round(sp*0.05))}P</td></tr></table></div>`}`;
+  $("drRev").classList.toggle("hide",!own);$("drOrd").classList.toggle("hide",!own);
+  $("drBuy").textContent=own?"다시 구매하기":"장바구니 담기";
+  $("drawer").querySelector(".dr-f").style.gridTemplateColumns=own?"":"1fr";
+  $("dim").classList.add("on");$("drawer").classList.add("on");
+}
+function closeDr(){$("dim").classList.remove("on");$("drawer").classList.remove("on")}
+
+/* ---------- 공통 ---------- */
+let cart=0;
+function addCart(id){cart++;const c=$("cartCnt");c.textContent=cart;c.style.display="block";if($("sumCart"))$("sumCart").textContent=cart;toast(`『${byId(id).title}』을(를) 장바구니에 담았어요.`)}
+function rebuy(){addCart(cur)}
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2000)}
+function headerSearch(){const v=$("hq").value.trim();if(!v)return;if(location.hash==="#library"){tab="bought";$("q").value=v;page=1;render()}else toast(`'${v}' 검색 결과 페이지로 이동합니다.`)}
+function setDemo(on){EMPTY=on;S.demoEmpty=on;save();page=1;recOffset=0;
+  $("demoFull").classList.toggle("on",!on);$("demoEmpty").classList.toggle("on",on);route();toast(on?"시연: 빈 서재 상태":"시연: 기본 서재 상태")}
+
+function go(v,t){if(t){tab=t;page=1}location.hash=v==="library"?"library":"";route();window.scrollTo(0,0)}
+function route(){
+  const lib=location.hash==="#library";
+  $("vMain").classList.toggle("hide",lib);$("vLib").classList.toggle("hide",!lib);
+  $("gnbLib").classList.toggle("on",lib);
+  closeDr();
+  if(lib)render();else renderMain();
+}
+window.addEventListener("hashchange",route);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDr()});
+
+initFilters();
+$("demoFull").classList.toggle("on",!EMPTY);$("demoEmpty").classList.toggle("on",EMPTY);
+route();
+</script>
+</body>
+</html>
