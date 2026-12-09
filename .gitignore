@@ -1,0 +1,13 @@
+# 작업 중 자동 백업 (롤백용, 배포 대상 아님)
+_backup/
+
+# Vercel CLI 로컬 링크 정보
+.vercel/
+
+# Node 의존성 (사용 시)
+node_modules/
+
+# OS 생성 파일
+Thumbs.db
+desktop.ini
+.DS_Store
