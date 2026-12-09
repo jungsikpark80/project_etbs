@@ -88,30 +88,33 @@ tbody tr:hover .tit{text-decoration:underline}
   - 새 프로젝트: 아래 배열에 항목 추가 (deploys: [최초 배포일])
   - 수정 배포:   해당 항목 deploys 배열에 배포일 1개 추가 → 버전 자동 증가
   - 버전 규칙:   v1.0 = 최초 배포, 이후 수정 1회마다 +0.1 (v1.1, v1.2 …)
+  - 영문 URL:    href는 영문 슬러그('slug/')로 적고, vercel.json에 3개 추가
+                 redirects  /slug → /slug/
+                 rewrites   /slug/ → /한글폴더/대표파일.html , /slug/:path+ → /한글폴더/:path+
 */
 var projects = [
   {
     title: '상품상세 팝업 시연',
     desc: '상품상세 페이지 + 팝업 10종 · PC/MO 뷰 전환 (MO 디자인 수정안 반영)',
-    href: '상품상세_팝업시연/index.html',
+    href: 'product-detail/',
     deploys: ['2026-11-26', '2026-12-02', '2026-12-08']
   },
   {
     title: '공무원연금공단 → 헬스케어 · 온누리시장 제휴 플로우',
     desc: '고객사별 구조도 · 1.헬스케어(3케이스) / 2.온누리시장(3케이스) 이동 시연 · 확인 요청 사항',
-    href: '공무원연금공단/공무원연금공단_헬스케어_제휴플로우.html',
+    href: 'gongdan/',
     deploys: ['2026-12-08', '2026-12-09']
   },
   {
     title: '식권대장 회원플로우 목업',
     desc: '식권대장 제휴 회원플로우 목업 (V1.1)',
-    href: '식권대장_제휴/[목업]_식권대장_회원플로우_V1.1_20261130.html',
+    href: 'sikdae/',
     deploys: ['2026-12-09']
   },
   {
     title: '제너두서점 내 서재',
     desc: '제너두서점 내 서재 화면',
-    href: '제너두서점_내서재/index.html',
+    href: 'xanadu-library/',
     deploys: ['2026-12-09']
   }
 ];
