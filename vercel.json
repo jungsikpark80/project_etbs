@@ -19,6 +19,11 @@
       "source": "/xanadu-library",
       "destination": "/xanadu-library/",
       "permanent": false
+    },
+    {
+      "source": "/gongdan-sb",
+      "destination": "/gongdan-sb/",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -53,6 +58,14 @@
     {
       "source": "/xanadu-library/:path+",
       "destination": "/%EC%A0%9C%EB%84%88%EB%91%90%EC%84%9C%EC%A0%90_%EB%82%B4%EC%84%9C%EC%9E%AC/:path+"
+    },
+    {
+      "source": "/gongdan-sb/",
+      "destination": "/%EA%B3%B5%EB%AC%B4%EC%9B%90%EC%97%B0%EA%B8%88%EA%B3%B5%EB%8B%A8/%5B%EB%AA%A9%EC%97%85%5D_%EA%B3%B5%EB%AC%B4%EC%9B%90%EC%97%B0%EA%B8%88%EA%B3%B5%EB%8B%A8_%EC%A0%9C%ED%9C%B4%ED%94%8C%EB%A1%9C%EC%9A%B0_V1.0_20261209.html"
+    },
+    {
+      "source": "/gongdan-sb/:path+",
+      "destination": "/%EA%B3%B5%EB%AC%B4%EC%9B%90%EC%97%B0%EA%B8%88%EA%B3%B5%EB%8B%A8/:path+"
     }
   ]
 }

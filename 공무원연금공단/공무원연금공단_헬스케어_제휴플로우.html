@@ -233,6 +233,22 @@ svg.wires path.hot{stroke:var(--red);stroke-width:3;stroke-dasharray:8 6;animati
 .gw .gnb .m.dd-t{cursor:pointer}
 .gw .gnb .m.dd-t:not(.on):hover{color:#1a73e8}
 .gw .dd.dd-local{left:49.5cqw}
+.gw .dd.dd-shop{left:13cqw}
+.gw .dd-shop .p1{width:13cqw}
+.gw .dd-shop .p2{width:30cqw;border-right:0;padding:.6cqw;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:0 .6cqw}
+.gw .dd-shop .p2 .row{padding:.45cqw .5cqw;font-size:.85cqw}
+.om .fm{max-width:36cqw;margin:0 auto}
+.om .fm .bnr{background:#e9f7ef;border:1px solid #bfe6cd;color:#17633a;font-weight:700;border-radius:.4cqw;padding:.8cqw 1cqw}
+.om .fm .stp{display:grid;grid-template-columns:repeat(3,1fr);gap:.5cqw;margin:1cqw 0 .4cqw}
+.om .fm .stp span{text-align:center;background:#3dc25b;color:#fff;font-weight:700;border-radius:.3cqw;padding:.5cqw 0;font-size:.85cqw}
+.om .fm .stp span.off{background:#eef0f3;color:#9aa3af}
+.om .fm .lb{font-weight:700;font-size:.9cqw;margin:.9cqw 0 .35cqw}
+.om .fm .in{display:flex;border:1px solid #d5dbe3;border-radius:.3cqw;padding:.55cqw .8cqw;background:#f4f6f9;font-size:.9cqw}
+.om .fm .in em{margin-left:auto;font-style:normal;font-size:.75cqw;color:#1a7f45;background:#e9f7ef;border-radius:99px;padding:0 .6cqw}
+.om .fm .res{margin-top:.5cqw;border-radius:.4cqw;padding:.7cqw 1cqw;font-size:.85cqw;line-height:1.55;word-break:keep-all}
+.om .fm .res.ok{background:#f3f8ff;border:1px solid #cfe0fb;color:#1d4fa3}
+.om .fm .res.ng{background:#fdecee;border:1px solid #f6c2c9;color:#b4232f}
+.om .fm .btn{max-width:none}
 .gw .dd-local .p1{width:16cqw}
 .gw .dd-local .p2{width:14cqw;border-right:0;padding:.6cqw 0}
 .gw .dd .row.plain{cursor:default}
@@ -351,7 +367,7 @@ svg.wires path.hot{stroke:var(--red);stroke-width:3;stroke-dasharray:8 6;animati
     <div class="sh">서비스</div>
     <div class="svc-tabs" id="svcTabs">
       <button data-svc="hc"><span>1</span><b>헬스케어로 이동</b><small>복지몰 「건강관리」 → 복리후생관 → 헬스케어</small></button>
-      <button data-svc="on"><span>2</span><b>온누리시장으로 이동</b><small>복지몰 「지역상생관」 → 온누리 게이트 → 전용관</small></button>
+      <button data-svc="on"><span>2</span><b>온누리시장으로 이동</b><small>복지몰 「온라인쇼핑몰」 → 회원 전용관 → 구매 시 가입</small></button>
     </div>
   </div>
   <div class="sblk">
@@ -467,11 +483,13 @@ svg.wires path.hot{stroke:var(--red);stroke-width:3;stroke-dasharray:8 6;animati
       <div class="qa">
         <div class="qn">5</div>
         <div class="qb">
-          <h3>온누리시장 연결 — 고객사 구분 · 가입 시점</h3>
+          <h3>온누리시장 — 고객사 구분 · 기 회원 처리</h3>
           <p>헬스케어는 이제너두 <b>고객사별 복리후생관</b>으로 연결되고, 온누리시장은 <b>공무원연금공단 회원 전용관 1곳</b>으로 연결되는 구조입니다. 통합 회원가입은 제외되어 복리후생관(임직원등록)과 온누리시장 회원가입은 <b>서비스별로 각각</b> 진행합니다.</p>
           <p class="ask">온누리시장에서도 공단 고객사(교육청·학교 등) 단위 구분이 필요한지? (실적 집계·전용관 분리 여부)</p>
-          <p class="ask">온누리시장 가입 시점: SB 기준 <b>게이트 진입 시 가입 유도</b>로 반영 — 기존 「서비스 화면 안내(안)」의 <b>구매하기 시 가입</b> 방식과 어느 쪽으로 확정할지?</p>
-          <div class="qrel"><button data-jump="on_join:map">2. 온누리시장 · 구조도 ▸</button><button data-jump="on_join:on_s2">2-1 · 온누리 회원가입 ▸</button><button data-jump="on_link:on_s3">2-2 · 기존 회원 연결 ▸</button><button data-jump="join:join">1-1 · 복리후생관 회원가입 ▸</button></div>
+          <p class="ask">기 회원(① 온누리시장 ② KT멤버십 ③ POBA누리) 안내 「확인」 시 기존 ID 자동 로그인할지, 로그인 화면(ID 자동입력)으로 이동할지? 기존 계정 주문의 공단 채널 실적 귀속 방법은?</p>
+          <p class="ask">공단 제공 회원 ID·이름 전달 형식 (회원가입 자동입력 · SSO 자동 로그인 기준)</p>
+          <p>※ 가입 시점은 「서비스 화면 안내(안) 수정본」 기준 <b>최초 구매(「구매하기」) 시 1회 가입</b>으로 확정 반영</p>
+          <div class="qrel"><button data-jump="on_join:map">2. 온누리시장 · 구조도 ▸</button><button data-jump="on_join:on_s2">2-1 · 온누리 회원가입 ▸</button><button data-jump="on_link:on_alert">2-2 · 기 회원 안내 ▸</button><button data-jump="join:join">1-1 · 복리후생관 회원가입 ▸</button></div>
         </div>
       </div>
     </div>
@@ -517,48 +535,33 @@ svg.wires path.hot{stroke:var(--red);stroke-width:3;stroke-dasharray:8 6;animati
   }
   /* ── 온누리 게이트·가입 HTML 목업 ── */
   function omPill(t, cls){ return '<span class="pill' + (cls ? ' ' + cls : '') + '" data-next>' + t + '</span>'; }
-  function omGate(c){
-    var info = '<div class="info"><div><span>고객사 (cust_cd)</span><b>공무원연금공단 · ' + c + '</b></div><div><span>공단 회원 ID (user_id)</span><b>gp1234***</b></div><div><span>이름 (user_nm)</span><b>홍*동</b></div></div>';
-    if (state.cs === 'on_member') return '<div class="om"><div class="hd"></div><div class="bd center">' +
-      '<div class="spin"></div><span class="gw-badge">공무원연금공단 회원 전용</span><h4>공단 회원 확인 중… <em>자동 로그인</em></h4>' +
-      '<div class="sub">공단에서 전달된 정보로 온누리시장 계정을 확인하고 있어요</div>' + info +
-      '<div class="chkl"><div><b>✓</b>cust_cd + user_id + user_nm 3종 수신</div><div><b>✓</b>user_id로 온누리 계정 조회 → 계정 있음</div><div><b>✓</b>이름 일치 → 세션 발급 (자동 로그인)</div>' +
-      '<div class="tgt" style="position:relative;padding:.6cqw;border-radius:.4cqw"><b>→</b>공단 회원 전용관으로 이동' + omPill('자동 로그인 → 공단 회원 전용관') + '</div></div></div></div>';
-    return '<div class="om"><div class="hd"></div><div class="bd center">' +
-      '<span class="gw-badge">공무원연금공단 회원 전용</span><h4>공무원연금공단 회원님, <em>온누리시장</em>에 오신 것을 환영합니다</h4>' +
-      '<div class="sub">공단 회원 정보가 확인되었습니다. 처음 이용하시면 회원가입 후 공단 회원 전용관을 이용하실 수 있어요.</div>' + info +
-      '<div class="btn pr tgt" data-next>공단 회원으로 가입하기' + omPill(state.cs === 'on_link' ? '가입하기 → 본인인증에서 CI 확인' : '가입하기 → 회원가입 (1/3)') + '</div>' +
-      '<div class="btn ol">이미 온누리시장 회원이에요 · 로그인</div></div></div>';
-  }
   function omJoin(c){
     var link = state.cs === 'on_link';
-    return '<div class="om"><div class="hd"></div><div class="bd"><h4 style="margin-top:0">회원가입 <span style="font-size:1cqw;color:#5a6577;font-weight:600">공무원연금공단 경로 인식형</span></h4><div class="steps3">' +
-      '<div class="st"><div class="sh">① 약관 동의<small>1/3</small></div><div class="bn">공무원연금공단 회원으로 가입합니다</div>' +
-        '<div class="ck">이용약관 (필수)</div><div class="ck">개인정보 수집·이용 (필수)</div><div class="ck o">마케팅 수신 (선택)</div><div class="btn ol" style="margin-top:.6cqw">전체 동의</div><div class="btn pr">다음</div></div>' +
-      '<div class="st"><div class="sh">② 본인인증<small>2/3</small></div><div class="sub" style="font-size:.9cqw">휴대폰 본인인증</div>' +
-        '<div class="note">인증 시 CI가 생성되어 계정에 연결됩니다. 기존 온누리 회원(동일 CI)이면 신규 가입 대신 공단 값 추가로 분기</div>' +
-        '<div class="btn pr' + (link ? ' tgt' : '') + '"' + (link ? ' data-next' : '') + '>인증하기' + (link ? omPill('CI 일치 → 기존 회원 연결', 'b') : '') + '</div></div>' +
-      '<div class="st' + (link ? ' dim' : '') + '"><div class="sh">③ 정보 입력<small>3/3</small></div>' +
-        '<div class="fd"><span>이름</span><i class="lock">홍길동</i></div><div class="fd"><span>아이디</span><i class="lock">gp1234</i></div>' +
-        '<div class="fd"><span>휴대폰</span><i>010-****-5678</i></div><div class="fd"><span>소속</span><i class="lock">공무원연금공단 · ' + c + '</i></div>' +
-        '<div class="note">이름·아이디는 공단 전달값 자동입력 — 위·변조 방지 위해 읽기 전용 권고 (수정 가능 여부 미정)</div>' +
-        '<div class="btn pr' + (link ? '' : ' tgt') + '"' + (link ? '' : ' data-next') + '>가입 완료' + (link ? '' : omPill('가입 완료 → 공단 회원 전용관', 'l')) + '</div>' +
-        (link ? '<div class="ovl">CI 중복 감지<br>③ 정보 입력 생략 → 기존 회원 연결</div>' : '') + '</div>' +
+    return '<div class="om"><div class="hd"></div><div class="bd"><div class="fm"><h4 style="margin-top:0;text-align:center">회원가입</h4>' +
+      '<div class="bnr">공무원연금공단 회원으로 가입합니다 <span style="font-weight:500">(최초 1회)</span></div>' +
+      '<div class="stp"><span>① 약관 동의</span><span>② 본인인증</span><span' + (link ? ' class="off"' : '') + '>③ 정보 입력</span></div>' +
+      '<div class="lb">휴대폰 본인인증</div><div class="in">010-****-5678 · 인증 완료<em>CI 값 확인</em></div>' +
+      (link
+        ? '<div class="res ng">! <b>기존 가입 여부 확인 (CI 기준)</b><br>이미 가입된 회원 — 케이스 ①~③ (온누리시장 · KT멤버십 · POBA누리) → 신규 가입 차단</div>' +
+          '<div class="btn pr tgt" data-next style="margin-top:1.4cqw">다음' + omPill('CI 일치 → 기 회원 안내', 'b') + '</div>'
+        : '<div class="res ok">✓ <b>기존 가입 여부 확인 (CI 기준)</b><br>온누리시장 · KT멤버십 · POBA누리 가입 이력 없음 → 신규 회원 가입 진행</div>' +
+          '<div class="lb">이름</div><div class="in">홍*동<em>공단 제공</em></div><div class="lb">아이디</div><div class="in">gp1234***<em>공단 제공</em></div>' +
+          '<div class="lb">비밀번호</div><div class="in" style="background:#fff">••••••••</div><div class="lb">소속</div><div class="in">공무원연금공단</div>' +
+          '<div class="btn pr tgt" data-next style="margin-top:1.4cqw">가입 완료' + omPill('가입 완료 → 주문결제', 'l') + '</div>') +
       '</div></div></div>';
   }
-  function omLink(c){
-    return '<div class="om" style="min-height:46cqw"><div class="hd"></div><div class="dimbg"><div class="modal">' +
-      '<h5>이미 가입된 회원입니다</h5><div class="sub">입력하신 정보로 조회된 계정이 있습니다.</div>' +
-      '<div class="info"><div><span>아이디</span><b>ab****</b></div><div><span>가입일</span><b>2024.03.12</b></div><div><span>현재 소속</span><b>온누리시장 일반 회원</b></div></div>' +
-      '<div class="add">공무원연금공단(<b>' + c + '</b>) 회원 정보를 이 계정에 <b>추가</b>합니다.<br><span style="color:#5a6577">기존 소속·주문·포인트는 그대로 유지됩니다.</span></div>' +
-      '<div class="btn pr tgt" data-next style="margin-top:1.2cqw">계정 연결하고 계속' + omPill('연결 → 공단 회원 전용관') + '</div>' +
-      '<div class="btn ol">다른 계정으로 로그인</div></div></div></div>';
+  function omAlert(c){
+    return '<div class="om" style="min-height:46cqw"><div class="hd"></div><div class="dimbg"><div class="modal" style="width:28cqw;text-align:center">' +
+      '<div style="font-weight:700;color:#666">알림</div><div style="font-size:1.3cqw;font-weight:600;line-height:1.6;margin:1.8cqw 0 1cqw">이미 <span style="color:#1d4fa3">온누리시장의</span> 회원으로<br>가입되어 있습니다.</div>' +
+      '<div style="font-size:1.4cqw;font-weight:700;color:#1d4fa3">기존 ID “onnuri_h***”</div>' +
+      '<div class="btn ol tgt" data-next style="width:8cqw;margin:2cqw auto 0">확인' + omPill('확인 → 기존 ID로 주문결제') + '</div>' +
+      '<div class="sub" style="margin-top:1.4cqw;font-size:.8cqw">[가입처]에는 실제 가입 서비스명(온누리시장 / KT멤버십 / POBA누리) 표시 · 「취소」 시 이전 화면 복귀</div></div></div></div>';
   }
   function gwPill(svc){
     if (svc !== svcOf()) return svc === 'on' ? '클릭 → 2. 온누리시장 케이스로 전환' : '클릭 → 1. 헬스케어 케이스로 전환';
     return {
       join: '클릭 → 복리후생관 회원가입', noredir: '클릭 → 자동 로그인 → 복리후생관 메인', redir: '클릭 → 자동 로그인 → 헬스케어 메인 직행',
-      on_join: '클릭 → 온누리 게이트 (가입 유도)', on_link: '클릭 → 온누리 게이트 (가입 유도)', on_member: '클릭 → 온누리 게이트 (자동 로그인)'
+      on_join: '클릭 → 공단 회원 전용관', on_link: '클릭 → 공단 회원 전용관', on_member: '클릭 → 공단 회원 전용관 (자동 로그인)'
     }[state.cs];
   }
   function gwHtml(c){
@@ -570,16 +573,16 @@ svg.wires path.hot{stroke:var(--red);stroke-width:3;stroke-dasharray:8 6;animati
     return '<div class="gw">' +
       '<div class="crop logo"></div><div class="search">검색어를 입력하세요<i>⌕</i></div><div class="login">🔒로그인</div>' +
       '<div class="gnb"><span class="all">≡ 전체메뉴 보기</span>' + m.map(function(x){
-        var dd = x === '건강관리' || x === '지역상생관';
+        var dd = x === '건강관리' || x === '온라인쇼핑몰';
         return '<span class="m' + (x === state.gnb ? ' on' : (x === '이벤트' || x === '고객지원' ? ' blue' : '')) + (dd ? ' dd-t' : '') + '"' + (dd ? ' data-gw-gnb="' + x + '"' : '') + '>' + x + '</span>';
       }).join('') + '</div>' +
       '<div class="hr"></div>' +
       '<div class="crop bn-l"></div><div class="crop bn-r"></div><div class="crop bn-b"></div>' +
       '<div class="dots"><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div>' +
       '<div class="quick"><div>⌂ 홈</div><div>🎁 이벤트</div><div>☆ 즐겨찾기</div><div>📖 e-book</div><div>? 문의하기</div></div>' +
-      (state.gnb === '지역상생관'
-        ? '<div class="dd dd-local"><div class="p1">지역상생관<div class="crop ill2"></div></div><div class="p2">' +
-            ['지역경제활력관', '소상공인지원관', '지역특산품기획관'].map(function(x){ return '<div class="row plain">' + x + '</div>'; }).join('') +
+      (state.gnb === '온라인쇼핑몰'
+        ? '<div class="dd dd-shop"><div class="p1">온라인쇼핑몰</div><div class="p2">' +
+            ['SSG.COM', '특가몰', 'LF몰(구 LG패션)', '우체국쇼핑몰', '퍼스트복지몰', '퍼스트 온누리몰', '11번가', '포팡몰', '포인트샵', '온누리팔도시장', '까사미아', '풀무원 디자인밀', '뉴트리원(건강식품)', 'e제주몰', '동반성장몰'].map(function(x){ return '<div class="row plain">' + x + '</div>'; }).join('') +
             '<div class="v onnuri" data-gw-go="on">온누리시장<em>NEW</em><span class="pill">' + gwPill('on') + '</span></div></div></div>'
         : '<div class="dd"><div class="p1">건강관리<div class="crop ill"></div></div><div class="p2">' + rows + '</div><div class="p3" id="gwP3">' + gwPanel() + '</div></div>') +
       '</div>';
@@ -617,9 +620,9 @@ svg.wires path.hot{stroke:var(--red);stroke-width:3;stroke-dasharray:8 6;animati
     join:      { svc: 'hc', name: '1-1. 비회원', short: '헬스케어 · 비회원 · 회원가입 1회' },
     noredir:   { svc: 'hc', name: '1-2. 회원 · 리다이렉션 X', short: '헬스케어 · 회원 · 복리후생관 메인 경유' },
     redir:     { svc: 'hc', name: '1-3. 회원 · 리다이렉션 O', short: '헬스케어 · 회원 · 헬스케어 메인 직행' },
-    on_join:   { svc: 'on', name: '2-1. 신규 회원', short: '온누리시장 · 신규 · 게이트에서 회원가입 1회' },
-    on_link:   { svc: 'on', name: '2-2. 기존 온누리 회원', short: '온누리시장 · CI 중복 · 공단 값 추가' },
-    on_member: { svc: 'on', name: '2-3. 공단 연결 회원', short: '온누리시장 · 자동 로그인 · 전용관 직행' }
+    on_join:   { svc: 'on', name: '2-1. 신규 회원', short: '온누리시장 · 신규 · 구매 시 회원가입 1회' },
+    on_link:   { svc: 'on', name: '2-2. 기존 가입 회원 (①~③)', short: '온누리시장 · CI 기존 가입 · 기 회원 안내' },
+    on_member: { svc: 'on', name: '2-3. 로그인 회원 (가입 후 N차)', short: '온누리시장 · SSO 자동 로그인 · 바로 주문결제' }
   };
   var SVC = { hc: '헬스케어', on: '온누리시장' };
   function svcOf(k){ return CASES[k || state.cs].svc; }
@@ -629,7 +632,7 @@ svg.wires path.hot{stroke:var(--red);stroke-width:3;stroke-dasharray:8 6;animati
   var S = {
     mall: {
       no: 2, label: '공단 복지몰', code: 'PC-01', tag: ['공단 복지몰', ''],
-      title: function(){ return svcOf() === 'on' ? '공무원연금복지몰 > 지역상생관 > 온누리시장 클릭' : '공무원연금복지몰 > 건강관리 > (검진) 지역 클릭'; },
+      title: function(){ return svcOf() === 'on' ? '공무원연금복지몰 > 온라인쇼핑몰 > 온누리시장 클릭' : '공무원연금복지몰 > 건강관리 > (검진) 지역 클릭'; },
       url: 'https://www.gwp.or.kr/coprn/moa/coptSvcMainRn.jdo?mobileYn=N',
       img: 'img/01_공단복지몰.png',
       html: gwHtml, bind: gwBind,
@@ -637,19 +640,19 @@ svg.wires path.hot{stroke:var(--red);stroke-width:3;stroke-dasharray:8 6;animati
       pill: null,
       chip: function(c){ return ['공단 로그인 · <b>' + c + '</b> 소속', 79, 2.4]; },
       desc: function(c){ return svcOf() === 'on' ? [
-        ['진입 경로', '공단 복지몰 로그인 → GNB 「지역상생관」 → 지역특산품기획관 하단 <b style="display:inline;color:var(--red-d)">온누리시장</b>(신규) 클릭'],
-        ['지역상생관 메뉴 구조', '지역경제활력관 · 소상공인지원관 · 지역특산품기획관 + 온누리시장(신규)'],
-        ['전달 값', '고객사(<b style="display:inline;color:inherit">' + c + '</b>) + 회원 식별값을 온누리시장으로 전달 → 공단 회원 전용관 진입'],
-        ['분기', '온누리 게이트(진입 라우터)에서 판별 — ' + {
-          on_join: '온누리 미가입 → <b style="display:inline;color:var(--red-d)">회원가입(최초 1회)</b>',
-          on_link: '기존 온누리 회원(동일 CI) → 신규 가입 차단, <b style="display:inline;color:var(--red-d)">공단 값 추가</b>',
-          on_member: '공단 연결 회원 → <b style="display:inline;color:inherit">자동 로그인</b> → 전용관'
+        ['진입 경로', '공단 복지몰 로그인 → GNB 「온라인쇼핑몰」 → <b style="display:inline;color:var(--red-d)">온누리시장</b>(신규) 클릭 → 공단 회원 전용관으로 바로 연결'],
+        ['온라인쇼핑몰 메뉴 구조', 'SSG.COM · LF몰 · 퍼스트복지몰 · 11번가 · 포인트샵 · 까사미아 · 특가몰 · 우체국쇼핑몰 · 온누리팔도시장 · e제주몰 · 동반성장몰 … + 온누리시장(신규) — 상단 메뉴에 마우스를 올려 확인'],
+        ['전달 값 (SSO)', '공단 → 온누리시장 회원 ID·이름 제공(예정) — 가입 후 재방문은 자동 로그인, 미가입 회원은 비로그인 상태로 전용관 이용'],
+        ['분기', '회원가입은 <b style="display:inline;color:var(--red-d)">최초 구매(「구매하기」) 시 1회</b> — ' + {
+          on_join: '비로그인 → 로그인 페이지 → 회원가입 → CI 가입 이력 없음 → 신규 가입',
+          on_link: '비로그인 → 로그인 페이지 → 회원가입 → CI 기존 가입(①~③) → <b style="display:inline;color:var(--red-d)">기 회원 안내</b> → 기존 ID로 이용',
+          on_member: '가입 후 N차 방문 → <b style="display:inline;color:inherit">SSO 자동 로그인</b> 상태 → 바로 주문결제'
         }[state.cs]],
-        ['링크 체계', '업종 메뉴는 <code>coptSvcSubRn.jdo?mnuId=99</code> + 암호화 index → 온누리시장 링크는 공단이 메뉴에 등록']
+        ['실적 집계', '공단 회원 가입·구매 실적을 공단 채널로 구분 집계']
       ] : [
         ['진입 경로', '공단 복지몰 로그인 → GNB 「건강관리」 → (검진) <b style="display:inline;color:inherit">' + state.region + '</b> → 이제너두 헬스케어 링크(안) 클릭'],
         ['건강관리 메뉴 구조', '의료 플랫폼(3) · 병원(11) · (검진) 7개 권역 — 서울/경기/인천(24) · 세종/대전/충청(4) · 대구/경북(2) · 광주/전북(3) · 강원(2) · 부산/경남/울산(3) · 제주(2)'],
-        ['온누리시장 메뉴 (신규)', 'GNB 「지역상생관」 > 지역특산품기획관 하단에 <b style="display:inline;color:var(--red-d)">온누리시장</b> 신규 등록 — 상단 메뉴에 마우스를 올려 확인'],
+        ['온누리시장 메뉴 (신규)', 'GNB 「온라인쇼핑몰」 하위에 <b style="display:inline;color:var(--red-d)">온누리시장</b> 신규 등록 — 상단 메뉴에 마우스를 올려 확인'],
         ['링크 체계', '업종 메뉴는 <code>coptSvcSubRn.jdo?mnuId=99</code> + 암호화 index → 헬스케어 링크는 공단이 메뉴에 등록'],
         ['전달 값', '고객사(<b style="display:inline;color:inherit">' + c + '</b>) + 회원 식별값을 이제너두로 전달'],
         ['분기', {
@@ -659,73 +662,29 @@ svg.wires path.hot{stroke:var(--red);stroke-width:3;stroke-dasharray:8 6;animati
         }[state.cs]]
       ]; },
       chk: function(){ return svcOf() === 'on'
-        ? '공단 → 온누리시장 전달 값(고객사 코드·회원 ID·이름) 형식 협의<br>지역상생관 하단 온누리시장 메뉴 등록 공단 승인'
+        ? '공단 → 온누리시장 전달 값(회원 ID·이름) 형식 협의<br>복지몰 PC·모바일 「온라인쇼핑몰」 메뉴 내 「온누리시장」 링크 등록 (공단 협의)'
         : '공단 → 이제너두 전달 값(고객사 코드·회원 ID·이름) 형식 협의<br>헬스케어 링크 등록 위치: 검진 7개 권역별 각각 / 단일 링크'; }
     },
-    /* ── 2. 온누리시장 — 게이트·가입: SB_공단_헬스케어_온누리_회원가입 §4·§5 (통합 회원가입 제외) ── */
-    on_gate: {
-      label: '온누리 게이트', code: 'ON-01', tag: ['진입 판별', 'b'],
-      title: function(){ return state.cs === 'on_member' ? '온누리 게이트 — 자동 로그인' : '온누리 게이트 — 로그인/가입 유도'; },
-      url: 'onnuri-mall.co.kr/gate?cust_cd=GEPS (공단 경로 진입)',
-      html: omGate, hs: [], pill: null,
-      chip: null,
-      desc: function(c){ return [
-        ['수신 값', '공단 → 온누리: <code>cust_cd</code> + <code>user_id</code> + <code>user_nm</code> 3종 세트로 매칭 (URL 값만으로 식별 금지, 리퍼러 신뢰 안 함)'],
-        ['판별 (자동 로그인 로직)', 'user_id로 계정 조회 → ① 계정 없음 → 가입 유도 ② 계정 있음 + 이름 일치 → 세션 발급(자동 로그인) → 전용관 ③ 이름 불일치 → 로그인 화면 + 사유 안내'],
-        ['이 케이스', {
-          on_join: '계정 없음 → 「공단 회원으로 가입하기」 → 회원가입(S-2)',
-          on_link: '공단 연결 계정 없음 → 가입 진행 → 본인인증 단계에서 기존 온누리 회원(CI) 확인',
-          on_member: '계정 있음 + 이름 일치 → 자동 로그인 → 공단 회원 전용관(S-4)'
-        }[state.cs]],
-        ['경로 보존', '로그인·리다이렉션 이후에도 cust_cd 세션 유지 (주문 실적 공단 채널 귀속)']
-      ]; },
-      chk: '자동 로그인 실패(값 누락·만료·이름 불일치) 시 로그인 화면(S-5) 사유별 문구 · 세션 만료 재시도 1회'
-    },
-    on_s2: {
-      label: '회원가입(최초 1회)', code: 'ON-02', tag: ['최초 1회', 'r'],
-      title: function(){ return state.cs === 'on_link' ? '회원가입 — 본인인증에서 기존 회원(CI) 감지' : '회원가입 (최초 1회) — 경로 인식형'; },
-      url: 'onnuri-mall.co.kr/join (공단 경로)',
-      html: omJoin, hs: [], pill: null, chip: null,
-      desc: function(c){ return [
-        ['① 약관 동의', '이용약관·개인정보(필수), 마케팅(선택) — 상단 "공무원연금공단 회원으로 가입합니다" 배너'],
-        ['② 본인인증', '휴대폰 본인인증 → CI 생성·계정 연결. ' + (state.cs === 'on_link' ? '<b style="display:inline;color:var(--red-d)">CI 중복 → 즉시 기존 회원 연결(S-3)로 분기</b>' : 'CI 중복 시 기존 회원 연결(S-3)로 분기')],
-        ['③ 정보 입력', '이름·아이디 = 공단값 자동입력(읽기 전용 권고), 휴대폰 = 인증값, 소속 = 공무원연금공단 · ' + c + ' (읽기 전용)'],
-        ['가입 완료', '공단 회원 전용관(S-4)으로 이동']
-      ]; },
-      chk: '자동입력 값(이름·아이디) 수정 가능 여부 · 공단 CI 직접 전달 여부'
-    },
-    on_s3: {
-      label: '기존 회원 연결', code: 'ON-03', tag: ['값 추가', 'r'],
-      title: '기존 회원 고객사 연결 (중복 회원)',
-      url: 'onnuri-mall.co.kr/join (CI 중복)',
-      html: omLink, hs: [], pill: null, chip: null,
-      desc: function(c){ return [
-        ['원칙', '기존 온누리 회원은 신규 가입 불가 — <b style="display:inline;color:inherit">전환이 아닌 고객사 값 추가</b>'],
-        ['안내 문구', '"공무원연금공단 회원 정보를 이 계정에 추가합니다. 기존 소속·주문·포인트는 그대로 유지됩니다."'],
-        ['복수 고객사', '1계정 N고객사 허용, 로그인 시 고객사 선택 요구 없음, 주문은 진입 경로(cust_cd) 기준 귀속'],
-        ['이력', '연결 후 전용관(S-4) 이동, 연결 이력(사유·처리자·일시) 어드민 기록']
-      ]; },
-      chk: '고객사 값 추가 시 고지 문구·동의 절차 · 복수 고객사 회원 화면 노출 우선순위(공단 우선 여부) · CI 중복+이름 불일치 → 연결 차단·CS 이관'
-    },
+    /* ── 2. 온누리시장 — 서비스 화면 안내(안) 수정본 기준 (2026-12-10) ── */
     on_hall: {
-      label: '공단 회원 전용관', code: 'ON-04', tag: ['회원 전용', 'r'],
-      title: '온누리시장 · 공단 회원 전용관',
+      label: '공단 회원 전용관', code: 'ON-01', tag: ['게이트 페이지', 'r'],
+      title: '공단 회원 전용관 (게이트 페이지)',
       url: 'onnuri-mall.co.kr/geps (공단 회원 전용관)',
       imgs: ['img/on_01_회원전용관.jpg', 'img/on_02_전용관TOP50.jpg'],
       hs: [[36, 92.1, 28.3, 3.3]],
       pill: function(){ return ['전체보기 → 온누리시장 메인', 66, 92]; },
-      chip: function(c){ return ['공단 <b>' + c + '</b> 회원 · 로그인', 72, 1.2]; },
+      chip: function(c){ return state.cs === 'on_member' ? ['공단 회원 · SSO 자동 로그인', 72, 1.2] : ['공단 회원 · 비로그인 (가입 전)', 72, 1.2]; },
       desc: function(c){ return [
-        ['진입', { on_join: '회원가입 완료 직후 진입', on_link: '기존 계정에 공단 값 추가 후 진입', on_member: '자동 로그인 후 바로 진입' }[state.cs] + ' (SB S-4 고객사 전용 홈)'],
+        ['진입', '복지몰 「온누리시장」 클릭 시 바로 연결 — ' + (state.cs === 'on_member' ? '가입 회원은 SSO 자동 로그인 상태' : '가입 없이 둘러보기 (회원가입은 최초 구매 시 1회)')],
         ['전용관 첫 화면', '공단 회원 전용 메인 — 공단 회원 혜택(1% 상시 적립·전용 쿠폰·기획전), 온누리시장 공통 혜택'],
         ['전용 기획전', '공단 일정에 맞춘 시즌 기획전·회원 감사전'],
         ['최저가 TOP 50', '판매 데이터 기반 인기 최저가 상품, 매일 오전 갱신 · 카테고리별 보기'],
-        ['전체보기', '「온누리시장 전체보기」 클릭 → 온누리시장 메인']
+        ['전체보기', '「온누리시장 전체보기」 클릭 → 온누리시장 메인(ON-02)']
       ]; },
       chk: '전용관 기획전 배너·혜택 문구 검토 및 승인, 공단 로고 사용 승인'
     },
     on_main: {
-      label: '온누리시장 메인', code: 'ON-05', tag: ['공단 로고 적용', 'b'],
+      label: '온누리시장 메인', code: 'ON-02', tag: ['공단 로고 적용', 'b'],
       title: '온누리시장 메인 (공단 로고 적용)',
       url: 'www.onnuri-mall.co.kr',
       img: 'img/on_03_온누리메인.jpg',
@@ -735,25 +694,70 @@ svg.wires path.hot{stroke:var(--red);stroke-width:3;stroke-dasharray:8 6;animati
       desc: function(c){ return [
         ['전체 상품', '전국 전통시장 상품을 온누리시장과 동일하게 이용'],
         ['공단 로고 적용', '공단 회원 접속 시 상단 로고를 공무원연금공단 로고로 표시'],
-        ['회원 전용관 이동', '로고 클릭 시 언제든 회원 전용관으로 복귀'],
-        ['상품 선택', '상품 클릭 → 상품 상세']
+        ['회원 전용관 이동', '로고 클릭 시 언제든 회원 전용관(ON-01)으로 복귀'],
+        ['상품 선택', '상품 클릭 → 상품 상세(ON-03)']
       ]; },
       chk: null
     },
     on_detail: {
-      label: '상품 상세', code: 'ON-06', tag: ['온누리시장 동일', 'g'],
+      label: '상품 상세', code: 'ON-03', tag: ['온누리시장 동일', 'g'],
       title: '상품 상세에서 「구매하기」',
       url: 'www.onnuri-mall.co.kr/goods',
       img: 'img/on_04_상품상세.jpg',
       hs: [[80, 89.5, 15.9, 6.3]],
-      pill: function(){ return ['구매하기 → 주문결제 (로그인 상태)', 56, 80]; },
+      pill: function(){ return state.cs === 'on_member' ? ['구매하기 → 주문결제 (로그인 상태)', 56, 80] : ['구매하기 → 로그인 페이지 (비로그인)', 56, 80]; },
       chip: null,
       desc: function(c){ return [
         ['상품 정보', '상품 정보·가격·배송 정보를 온누리시장과 동일하게 제공'],
         ['디지털 온누리상품권', '결제 가능한 상품은 동일하게 표시'],
-        ['「구매하기」', '게이트에서 가입·연결·자동 로그인을 마쳤으므로 추가 가입 없이 바로 주문결제']
+        ['「구매하기」 — 로그인 상태 판별', {
+          on_member: '로그인 상태(가입 후 N차 · SSO 자동 로그인) → <b style="display:inline;color:inherit">바로 주문결제(ON-07)</b>',
+          on_join: '비로그인 → <b style="display:inline;color:var(--red-d)">로그인 페이지(ON-04)</b> → 회원가입(최초 1회)',
+          on_link: '비로그인 → <b style="display:inline;color:var(--red-d)">로그인 페이지(ON-04)</b> → 회원가입 시 CI로 기존 가입 확인'
+        }[state.cs]]
       ]; },
-      chk: null
+      chk: '로그인·회원가입 완료 후 원래 상품(주문서)으로 복귀 처리'
+    },
+    on_login: {
+      label: '로그인', code: 'ON-04', tag: ['구매 시 비로그인', 'b'],
+      title: '로그인 페이지 (구매 시 비로그인)',
+      url: 'www.onnuri-mall.co.kr/member',
+      img: 'img/on_05_로그인_회원가입.png',
+      hs: [[50.2, 89.8, 5.6, 5.2]],
+      pill: function(){ return ['회원가입 (최초 1회) → 본인인증', 57, 88]; },
+      chip: null,
+      desc: function(c){ return [
+        ['진입', '비로그인 상태에서 「구매하기」 클릭 시 로그인 페이지로 이동'],
+        ['회원 로그인', '이미 아이디가 있는 회원 → 아이디 · 카카오 간편 로그인 → 주문결제(ON-07)'],
+        ['「회원가입」 (최초 1회)', '처음 구매하는 공단 회원 → 회원가입(ON-05)']
+      ]; },
+      chk: '공단 회원 확인 방식 (회원가입 시 공단 회원 인증 연동) 협의'
+    },
+    on_s2: {
+      label: '회원가입(최초 1회)', code: 'ON-05', tag: ['최초 1회', 'r'],
+      title: function(){ return state.cs === 'on_link' ? '회원가입 — 기존 가입 여부 확인 (CI 일치)' : '회원가입 (최초 1회) — 본인인증 · 기존 가입 여부 확인'; },
+      url: 'www.onnuri-mall.co.kr/join (공단 경로)',
+      html: omJoin, hs: [], pill: null, chip: null,
+      desc: function(c){ return [
+        ['공단 회원 가입', '「공무원연금공단 회원으로 가입합니다」 — 가입 실적은 공단 채널로 구분 집계'],
+        ['본인인증 (CI 값 확인)', '휴대폰 본인인증으로 CI 값 확인 — 회원 구분 기준은 본인인증 CI'],
+        ['기존 가입 여부 확인 (필수)', 'CI로 온누리시장 · KT멤버십 · POBA누리 가입 여부 확인 → ' + (state.cs === 'on_link' ? '<b style="display:inline;color:var(--red-d)">기존 가입(케이스 ①~③) → 기 회원 안내(ON-06)</b>' : '가입 이력 없음 → 신규 회원 가입 진행')],
+        ['정보 입력', '이름·아이디 = 공단 제공 값 자동입력 (공단에서 ID·이름 제공 예정), 소속 = 공무원연금공단'],
+        ['가입 완료', '가입 완료 후 바로 주문결제(ON-07)']
+      ]; },
+      chk: '공단 제공 ID·이름 자동입력 값 수정 가능 여부 · 공단 ID가 온누리 기존 아이디와 겹칠 때 처리'
+    },
+    on_alert: {
+      label: '기 회원 안내', code: 'ON-06', tag: ['케이스 ①~③', 'r'],
+      title: '기 회원 안내 (케이스 ①~③ 기존 가입 회원)',
+      url: 'www.onnuri-mall.co.kr/join (기 회원 안내 알럿)',
+      html: omAlert, hs: [], pill: null, chip: null,
+      desc: function(c){ return [
+        ['안내 대상', '본인인증(CI) 결과 이미 가입 정보가 있는 회원 — ① 기존 온누리시장 회원 ② KT멤버십 회원 ③ POBA누리 회원'],
+        ['기존 ID 안내', '「이미 [가입처]의 회원으로 가입되어 있습니다. 기존 ID "XXXXX"」 — [가입처]에 실제 가입 서비스명 표시'],
+        ['「확인」', '확인 → <b style="display:inline;color:inherit">기존 ID로 이용</b> → 주문결제(ON-07) / 「취소」 시 이전 화면으로 복귀']
+      ]; },
+      chk: '안내 문구·전환 절차 공단 협의 후 확정 · 「확인」 시 기존 ID 자동 로그인 vs 로그인 화면(ID 자동입력) 이동 · 기존 계정에 공단 채널 값 연결 여부'
     },
     on_order: {
       label: '주문결제', code: 'ON-07', tag: ['온누리시장 동일', 'g'],
@@ -767,7 +771,7 @@ svg.wires path.hot{stroke:var(--red);stroke-width:3;stroke-dasharray:8 6;animati
         ['주문자 · 배송지', '회원가입 정보 자동 입력, 변경 가능'],
         ['결제수단', '디지털 온누리상품권, 토스페이, 신용카드, 삼성페이, 네이버페이, 카카오페이, 엘페이, 페이코, 온누리전자상품권'],
         ['상품권 충전 혜택', '디지털 온누리상품권 충전 시 7% 할인 안내'],
-        ['실적 집계', '결제 시점 진입 경로(cust_cd) 기준 공단 채널 실적으로 귀속']
+        ['실적 집계', '공단 회원 주문은 공단 채널 실적으로 구분 집계']
       ]; },
       chk: null
     },
@@ -875,13 +879,13 @@ svg.wires path.hot{stroke:var(--red);stroke-width:3;stroke-dasharray:8 6;animati
     join:    ['map', 'mall', 'join', 'main', 'gate', 'hmain'],
     noredir: ['map', 'mall', 'main', 'gate', 'hmain'],
     redir:   ['map', 'mall', 'hmain'],
-    on_join:   ['map', 'mall', 'on_gate', 'on_s2', 'on_hall', 'on_main', 'on_detail', 'on_order'],
-    on_link:   ['map', 'mall', 'on_gate', 'on_s2', 'on_s3', 'on_hall', 'on_main', 'on_detail', 'on_order'],
-    on_member: ['map', 'mall', 'on_gate', 'on_hall', 'on_main', 'on_detail', 'on_order']
+    on_join:   ['map', 'mall', 'on_hall', 'on_main', 'on_detail', 'on_login', 'on_s2', 'on_order'],
+    on_link:   ['map', 'mall', 'on_hall', 'on_main', 'on_detail', 'on_login', 'on_s2', 'on_alert', 'on_order'],
+    on_member: ['map', 'mall', 'on_hall', 'on_main', 'on_detail', 'on_order']
   };
   var ALLS = {
     hc: ['map', 'mall', 'join', 'main', 'gate', 'hmain', 'qa'],
-    on: ['map', 'mall', 'on_gate', 'on_s2', 'on_s3', 'on_hall', 'on_main', 'on_detail', 'on_order', 'qa']
+    on: ['map', 'mall', 'on_hall', 'on_main', 'on_detail', 'on_login', 'on_s2', 'on_alert', 'on_order', 'qa']
   };
 
   function $(s){ return document.querySelector(s); }
@@ -926,7 +930,7 @@ svg.wires path.hot{stroke:var(--red);stroke-width:3;stroke-dasharray:8 6;animati
   /* ── 화면 페이지 ── */
   function renderScreen(key){
     var s = S[key], c = custName(), f = FLOW[state.cs], idx = f.indexOf(key), title = val(s.title);
-    if (key === 'mall' && state.gnbSvc !== svcOf()) { state.gnbSvc = svcOf(); state.gnb = svcOf() === 'on' ? '지역상생관' : '건강관리'; }
+    if (key === 'mall' && state.gnbSvc !== svcOf()) { state.gnbSvc = svcOf(); state.gnb = svcOf() === 'on' ? '온라인쇼핑몰' : '건강관리'; }
     $('#sEyebrow').textContent = String(idx + 1).padStart(2, '0') + ' · ' + caseName() + ' 플로우';
     $('#sTitle').textContent = title;
     $('#sPg').textContent = (idx + 1) + ' / ' + f.length;
@@ -965,7 +969,7 @@ svg.wires path.hot{stroke:var(--red);stroke-width:3;stroke-dasharray:8 6;animati
 
   function routeTail(){
     var c = custName();
-    if (svcOf() === 'on') return '온누리 게이트 → 공단 회원 전용관 → 온누리시장';
+    if (svcOf() === 'on') return '공단 회원 전용관 → 온누리시장 → 구매 시 로그인 · 회원가입(최초 1회)';
     return state.cs === 'redir' ? '헬스케어 메인 (리다이렉션)' : '이제너두 <b>' + c + '</b> 복리후생관 → 헬스케어';
   }
 
@@ -976,7 +980,7 @@ svg.wires path.hot{stroke:var(--red);stroke-width:3;stroke-dasharray:8 6;animati
       var on = k === state.page, inF = k === 'qa' || f.indexOf(k) > -1;
       var lbl = k === 'map' ? '고객사 구조도' : k === 'qa' ? '확인 요청 사항' : S[k].label;
       var n = k === 'qa' ? '?' : inF ? f.indexOf(k) + 1 : '–';
-      h += (i ? '<span class="arr">▶</span>' : '') + '<button class="' + (on ? 'on ' : '') + (k === 'join' || k === 'on_s2' || k === 'on_s3' ? 'join ' : '') + (inF ? '' : 'skip') + '" data-k="' + k + '"><span class="n">' + n + '</span>' + lbl + '</button>';
+      h += (i ? '<span class="arr">▶</span>' : '') + '<button class="' + (on ? 'on ' : '') + (k === 'join' || k === 'on_s2' || k === 'on_alert' ? 'join ' : '') + (inF ? '' : 'skip') + '" data-k="' + k + '"><span class="n">' + n + '</span>' + lbl + '</button>';
     });
     $('#steps').innerHTML = h;
   }
@@ -991,9 +995,9 @@ svg.wires path.hot{stroke:var(--red);stroke-width:3;stroke-dasharray:8 6;animati
       $('#colY').innerHTML = on ? buildDiagram.yOn : buildDiagram.yHc;
       $('#colYh').innerHTML = on ? '온누리시장<small>공단 회원 전용관</small>' : '이제너두<small>복리후생관 고객사</small>';
       $('#mapTitle').textContent = on ? '공단 고객사 → 공무원연금복지몰 → 온누리시장 공단 회원 전용관' : '공단 고객사 → 공무원연금복지몰 → 이제너두 복리후생관';
-      $('#mallImg').src = on ? 'img/01_공단복지몰_지역상생관.png' : 'img/01_공단복지몰.png';
+      $('#mallImg').src = on ? 'img/01_공단복지몰_온라인쇼핑몰.png' : 'img/01_공단복지몰.png';
       $('#mallCap').innerHTML = on
-        ? '공무원연금복지몰 · 지역상생관 > 온누리시장(신규)<small>고객사와 관계없이 공무원연금공단 회원 전용관으로 연결</small>'
+        ? '공무원연금복지몰 · 온라인쇼핑몰 > 온누리시장(신규)<small>고객사와 관계없이 공무원연금공단 회원 전용관으로 연결</small>'
         : '공무원연금복지몰 · 건강관리<small>의료 플랫폼 · 병원 · (검진) 7개 권역 — 고객사 값을 전달해 이제너두 동일 고객사로 연결</small>';
       $('#legY').innerHTML = on ? '<i style="background:#22a55a"></i>온누리시장 공단 회원 전용관 (N:1)' : '<i style="background:var(--yellow)"></i>이제너두 복리후생관 고객사 (1:1 매핑)';
       $('#selHint').innerHTML = on
@@ -1001,9 +1005,9 @@ svg.wires path.hot{stroke:var(--red);stroke-width:3;stroke-dasharray:8 6;animati
         : '공단 복지몰 진입 시 전달된 고객사 값으로 이제너두 <b>동일 고객사 복리후생관</b>에 연결됩니다.';
     }
     $('#cases').innerHTML = Object.keys(CASES).filter(function(k){ return svcOf(k) === sv; }).map(function(k){
-      var chain = FLOW[k].slice(1).map(function(x){ return x === 'join' || x === 'on_s2' || x === 'on_s3' ? '<span class="j">' + S[x].label + '</span>' : S[x].label; }).join(' → ');
+      var chain = FLOW[k].slice(1).map(function(x){ return x === 'join' || x === 'on_s2' || x === 'on_alert' ? '<span class="j">' + S[x].label + '</span>' : S[x].label; }).join(' → ');
       var j = FLOW[k].indexOf('join') > -1 || FLOW[k].indexOf('on_s2') > -1;
-      return '<button class="case' + (k === state.cs ? ' on' : '') + '" data-case="' + k + '"><b>' + CASES[k].name + (k === 'on_link' ? ' <em>공단 값 추가</em>' : j ? ' <em>회원가입 1회</em>' : ' <em class="g">자동 로그인</em>') + '</b><div class="chain">고객사 → ' + chain + '</div></button>';
+      return '<button class="case' + (k === state.cs ? ' on' : '') + '" data-case="' + k + '"><b>' + CASES[k].name + (k === 'on_link' ? ' <em>기 회원 안내</em>' : j ? ' <em>회원가입 1회</em>' : ' <em class="g">자동 로그인</em>') + '</b><div class="chain">고객사 → ' + chain + '</div></button>';
     }).join('');
     document.querySelectorAll('#colB .cbox[data-i]').forEach(function(el){ el.classList.toggle('sel', +el.dataset.i === state.cust); });
     document.querySelectorAll('#colY .cbox[data-i]').forEach(function(el){ el.classList.toggle('sel', +el.dataset.i === state.cust); });

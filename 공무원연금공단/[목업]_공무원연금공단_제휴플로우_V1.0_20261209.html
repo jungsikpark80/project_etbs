@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[목업] 공무원연금공단 제휴플로우</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --font:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  --ink:#1a1a1a; --ink2:#555; --ink3:#8a8a8a; --line:#e3e3e3; --line2:#f0f0f0;
+  --bg:#f4f5f7; --paper:#fff; --red:#e5202e; --dark:#18181b; --info:#2563eb;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);font-size:14px;overflow:hidden;word-break:keep-all}
+button{font-family:inherit;cursor:pointer}
+/* 상단 바 */
+.sbbar{height:56px;display:flex;align-items:center;gap:12px;padding:0 28px;background:#fff;border-bottom:1px solid var(--line2);color:#3f3f46}
+.sbbar .home{font-size:15px;font-weight:800;color:#0a0a0b;text-decoration:none;letter-spacing:-.2px}
+.sbbar .sep{width:1px;height:13px;background:#e4e4e7}
+.sbbar .code{font-size:12px;font-weight:700;color:#a1a1aa;letter-spacing:1.5px}
+.sbbar .nm{font-size:13.5px;font-weight:600}
+.sbbar .ver{font-size:11px;font-weight:700;color:#a1a1aa;letter-spacing:1px}
+.sbbar .dl{margin-left:auto;border:1px solid #e4e4e7;border-radius:4px;padding:7px 14px;font-size:12px;font-weight:700;color:#71717a;text-decoration:none;letter-spacing:.5px;background:#fff}
+.sbbar .dl:hover{color:#18181b;border-color:#18181b}
+/* 탭 바 */
+.tabbar{height:52px;display:flex;align-items:stretch;padding:0 28px;background:#fff;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:26px}
+.tabs button{position:relative;background:none;border:0;padding:0;font-size:13.5px;font-weight:700;color:#a1a1aa;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.tabs button i{font-style:normal;font-size:12px;font-weight:800;color:#71717a;background:#f4f4f5;padding:0 6px;border-radius:3px;line-height:16px}
+.tabs button:hover{color:#18181b}
+.tabs button.on{color:#0a0a0b}
+.tabs button.on i{color:#fff;background:#0a0a0b}
+.tabs button.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#0a0a0b}
+.tabs button.alert i{color:#e8381a;background:#fdf0ed}
+.ctrls{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:12px;color:#52525b;white-space:nowrap}
+.ctrls label{display:flex;gap:4px;align-items:center;cursor:pointer}
+.ctrls select{border:1px solid var(--line);border-radius:4px;padding:4px 6px;font-size:12px;background:#fff;font-family:inherit}
+.fullbtn{border:0;border-radius:4px;background:#0a0a0b;color:#fff;font-size:12px;font-weight:700;padding:7px 12px}
+/* 본문 */
+.view{display:flex;height:calc(100% - 108px)}
+.rail{width:210px;flex:none;background:#fff;border-right:1px solid var(--line);overflow:auto;padding:14px 10px 30px}
+.rtab{display:flex;background:#f4f4f5;border-radius:8px;padding:3px;margin-bottom:16px}
+.rtab button{flex:1;border:0;background:none;border-radius:6px;padding:6px 0;font-size:12.5px;font-weight:700;color:#71717a}
+.rtab button.on{background:#fff;color:#18181b;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.rail h4{margin:16px 10px 6px;font-size:12px;font-weight:800;color:#18181b;padding-bottom:6px;border-bottom:1px solid var(--line2)}
+.rail h4:first-of-type{margin-top:4px}
+.rail .it{width:100%;display:flex;align-items:center;gap:6px;border:0;background:none;border-radius:6px;padding:8px 10px;text-align:left}
+.rail .it b{flex:1;font-size:13.5px;font-weight:700;color:#27272a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail .it.sub b{padding-left:14px;position:relative}
+.rail .it.sub b:before{content:"└";position:absolute;left:0;color:#a1a1aa;font-weight:400}
+.rail .it em{font-style:normal;font-size:10.5px;font-weight:700;color:#52525b;background:#f4f4f5;border-radius:3px;padding:0 5px;line-height:15px}
+.rail .it i{font-style:normal;font-size:10px;font-weight:600;color:#a1a1aa;min-width:46px;text-align:right}
+.rail .it:hover{background:#f4f4f5}
+.rail .it.off b{color:#a1a1aa}
+.rail .it.on{background:#18181b}.rail .it.on b{color:#fff}.rail .it.on em{background:#3f3f46;color:#fff}
+.mid{flex:1;display:flex;flex-direction:column;min-width:0;background:#e9eaee}
+.stbar{min-height:50px;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 16px;background:rgba(233,234,238,.96);border-bottom:1px solid #dcdde2}
+.stbar .stl{font-size:12px;font-weight:800;color:#3f3f46;margin-right:6px}
+.stbar .st{border:1px solid #e4e4e7;background:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;color:#3f3f46}
+.stbar .st.on{background:#18181b;border-color:#18181b;color:#fff}
+.stbar .st:disabled{opacity:.4;cursor:default}
+.stbar .nav{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#52525b}
+.stbar .nav button{border:1px solid #d4d4d8;background:#fff;border-radius:4px;width:28px;height:28px;font-size:12px}
+.stbar .nav button:disabled{opacity:.35;cursor:default}
+.stage{flex:1;overflow:auto;position:relative;padding:22px}
+.screen{position:relative;margin:0 auto;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.06)}
+.urlbar{display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;background:#f4f4f5;border-bottom:1px solid #e4e4e7;font-size:11.5px;color:#71717a}
+.urlbar:before{content:"";width:8px;height:8px;border-radius:50%;background:#d4d4d8;box-shadow:13px 0 #d4d4d8,26px 0 #d4d4d8;margin-right:30px}
+.cap{background:#3f3f46;color:#fff;font-weight:700;font-size:12px;padding:6px 12px}
+.shot{position:relative;line-height:0}
+.shot img{width:100%;display:block}
+.sbm{position:absolute;z-index:5;transform:translate(-50%,-50%);min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;font:800 12px/22px var(--font);text-align:center;padding:0 6px;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.3);cursor:pointer;transition:transform .15s}
+.sbm:hover,.sbm.hit{transform:translate(-50%,-50%) scale(1.25);background:#18181b}
+.nomark .sbm{display:none}
+.sbm.inl{position:relative;transform:none;display:inline-block;margin-left:6px;vertical-align:middle;box-shadow:none}
+.sbm.inl:hover,.sbm.inl.hit{transform:scale(1.15)}
+.doc{padding:22px}
+.doc table{width:100%;border-collapse:collapse;font-size:13px}
+.doc th{background:#fafafa;color:#3f3f46;border-top:2px solid #18181b;border-bottom:1px solid var(--line);padding:9px;font-size:12px;font-weight:800}
+.doc td{border-bottom:1px solid var(--line);padding:10px;text-align:center;line-height:1.55}
+.doc td.l{text-align:left}.doc td.b{font-weight:700}.doc .red,.doc tr.red td{color:var(--red)}
+.doc .cmp{background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:12.5px;line-height:1.7;color:#3f3f46}
+.fsvg{display:block;width:100%;height:auto}.fsvg .fn{cursor:pointer}.fsvg .fn:hover rect:first-child{fill:#eff6ff;stroke:#2563eb}
+.doc .src{color:var(--ink3);font-size:12px;margin-top:10px}
+/* 패널 */
+.panel{width:440px;flex:none;background:var(--paper);border-left:1px solid var(--line);display:flex;flex-direction:column}
+.panel-h{padding:16px 18px 14px;border-bottom:1px solid var(--line)}
+.panel-h h2{margin:0 0 4px;font-size:17px}
+.panel-h h2 small{font-size:13px;font-weight:600;color:#71717a}
+.panel-h p{margin:0;color:var(--ink3);font-size:12px}
+.pinfo{margin:10px 0 0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.6;color:#3f3f46}
+.pinfo dt{font-size:11px;color:var(--ink3);font-weight:700;margin-top:6px}
+.pinfo dt:first-child{margin-top:0}
+.pinfo dd{margin:0}
+.pinfo .chain span{display:inline-block;padding:0 6px;border-radius:3px;background:#f4f4f5;margin:1px 0;font-size:11.5px;font-weight:600;color:#52525b}
+.pinfo .chain span.on{background:#18181b;color:#fff}
+.panel-b{flex:1;overflow:auto;padding:12px 14px 40px}
+.card{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:#fff;transition:box-shadow .2s,border-color .2s}
+.card.hit{border-color:#18181b;box-shadow:0 0 0 2px rgba(24,24,27,.08)}
+.card-h{display:flex;align-items:center;gap:8px;padding:12px 12px 6px}
+.card-h b{font-size:14px}
+.num{min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.num.p{background:#71717a}.num.q{background:#fff;color:var(--info);box-shadow:inset 0 0 0 1.5px var(--info)}
+.card-b{padding:0 12px 12px;font-size:12.5px;line-height:1.6;color:#333}
+.fk{display:inline-block;background:#f4f4f5;color:#3f3f46;font-size:11px;font-weight:800;border-radius:4px;padding:1px 7px;margin:2px 4px 0 0}
+.fk.ck{background:#eff4ff;color:var(--info)}
+.sec{margin-top:8px}
+.sec .lb{color:#71717a;font-size:11px;font-weight:700;letter-spacing:.2px}
+.sec ul{margin:2px 0 0;padding-left:16px;color:#27272a}
+.sec li{margin:1px 0}
+.sec.red ul{color:var(--red)}
+.hot{position:absolute;z-index:4;border-radius:6px;cursor:pointer;transition:background .15s,box-shadow .15s}
+.hot:hover,.hot.hint{background:rgba(37,99,235,.12);box-shadow:0 0 0 2px var(--info)}
+.hot.hint{animation:blink 1s ease-in-out 2}
+@keyframes blink{50%{box-shadow:0 0 0 5px rgba(37,99,235,.35)}}
+.tip{position:fixed;z-index:50;pointer-events:none;background:#18181b;color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:6px 10px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.25);display:none}
+.tip small{display:block;font-weight:500;color:#a1a1aa;font-size:11px;margin-top:1px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:60;background:#18181b;color:#fff;border-radius:10px;padding:11px 18px;font-size:13px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast em{font-style:normal;color:#93b4ff;margin:0 6px}
+.stbar .hintbtn{border:1px dashed #a1a1aa;background:none;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;color:#52525b}
+/* ── MO 휴대폰 프레임 ── */
+.mo-wrap{display:flex;justify-content:center;padding:6px 0 30px}
+.device{width:390px;flex:none;border-radius:46px;background:#111;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.ph{position:relative;height:780px;border-radius:36px;overflow:hidden;background:#fff;display:flex;flex-direction:column;font-size:13px;color:#1d2430;line-height:1.45}
+.ph .sb-st{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 28px;font-size:13px;font-weight:700}
+.ph .sb-st i{font-style:normal;letter-spacing:2px;font-size:11px}
+.ph .addr{flex:none;margin:0 12px 6px;background:#f1f2f4;border-radius:10px;padding:5px 12px;font-size:11px;color:#71717a;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph .cv{flex:1;overflow-y:auto;overflow-x:hidden;position:relative}
+.ph .cv::-webkit-scrollbar{width:0}
+.ph .r{position:relative}
+.ph .sbm{transform:none;left:-6px;top:-6px}
+.ph .sbm:hover,.ph .sbm.hit{transform:scale(1.2)}
+.ph .sbm.rt{left:auto;right:-6px}
+/* 공통 컴포넌트 */
+.m-hd{display:flex;align-items:center;gap:8px;height:50px;padding:0 14px;border-bottom:1px solid #eee;background:#fff;position:sticky;top:0;z-index:3}
+.m-hd .lg{font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px}
+.m-hd .lg i{width:22px;height:22px;border-radius:6px;display:inline-block}
+.m-hd .sp{flex:1}
+.m-hd .ic{width:22px;height:22px;border-radius:5px;background:#eef0f3;display:inline-block}
+.m-hd .bk{font-size:18px;color:#444}
+.m-sch{margin:10px 14px;height:38px;border-radius:19px;border:2px solid var(--b,#1b3a8a);display:flex;align-items:center;padding:0 14px;color:#a1a1aa;font-size:12px}
+.m-chip{display:inline-block;background:#0b2a6b;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:4px 10px}
+.m-chip b{color:#ffd60a}
+.m-sec{padding:14px}
+.m-sec h3{margin:0 0 8px;font-size:15px}
+.m-sec h4{margin:0 0 6px;font-size:13px;color:#3f3f46}
+.m-ban{border-radius:14px;padding:18px 16px;color:#fff;font-weight:800;font-size:16px;line-height:1.35}
+.m-ban small{display:block;font-weight:500;font-size:11.5px;opacity:.85;margin-top:4px}
+.m-btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:14.5px;font-weight:800;color:#fff;background:var(--b,#1b3a8a);text-align:center}
+.m-btn.ln{background:#fff;color:#3f3f46;border:1px solid #d4d4d8}
+.m-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;text-align:center;font-size:11px;color:#52525b}
+.m-grid i{display:block;width:42px;height:42px;margin:0 auto 4px;border-radius:14px;background:#f1f3f7;font-style:normal;font-size:20px;line-height:42px}
+.m-prods{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.m-prod .im{aspect-ratio:1;border-radius:10px;background:linear-gradient(135deg,#f4ede4,#e7d8c3);display:flex;align-items:center;justify-content:center;font-size:40px}
+.m-prod p{margin:6px 0 0;font-size:12px;color:#3f3f46}
+.m-prod b{font-size:13px}.m-prod b em{color:#e5202e;font-style:normal;margin-right:4px}
+.m-list{border-top:1px solid #eee}
+.m-list div{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #f1f1f1;font-size:13px}
+.m-list div small{color:#a1a1aa}
+.m-chk{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f4f4f5;font-size:12.5px}
+.m-chk i{width:18px;height:18px;border-radius:5px;border:1.5px solid #c4c4c8;flex:none}
+.m-chk.on i{background:var(--b,#1b3a8a);border-color:var(--b,#1b3a8a)}
+.m-in{border:1px solid #d4d4d8;border-radius:10px;padding:11px 12px;font-size:13px;color:#a1a1aa;margin-top:6px;background:#fff}
+.m-in.ro{background:#f4f4f5;color:#3f3f46}
+.m-lb{font-size:12px;font-weight:700;color:#52525b;margin-top:12px}
+.m-box{border:1px solid #e4e4e7;border-radius:12px;padding:12px;font-size:12px;background:#fafafa}
+.m-box div{display:flex;justify-content:space-between;padding:3px 0}.m-box div span{color:#71717a}
+.m-step{display:flex;gap:6px;margin:4px 0 12px}
+.m-step span{flex:1;text-align:center;font-size:11px;font-weight:700;color:#a1a1aa;border-bottom:3px solid #e4e4e7;padding-bottom:6px}
+.m-step span.on{color:var(--b);border-color:var(--b)}
+.m-tab{position:sticky;bottom:0;display:flex;justify-content:space-around;border-top:1px solid #eee;background:#fff;padding:8px 0 14px;font-size:10px;color:#71717a;text-align:center;z-index:3}
+.m-tab i{display:block;width:20px;height:20px;margin:0 auto 2px;border-radius:6px;background:#e4e4e7}
+.m-fix{position:sticky;bottom:0;padding:10px 14px 16px;background:#fff;border-top:1px solid #eee;z-index:3}
+.m-drw{background:#fff}
+.m-drw .dh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#0b2a6b;color:#fff;font-weight:800}
+.m-drw .g{display:flex;min-height:420px}
+.m-drw .g1{width:38%;background:#f4f5f7;font-size:12.5px}
+.m-drw .g1 div{padding:12px;border-bottom:1px solid #eceef2;color:#52525b}
+.m-drw .g1 div.on{background:#fff;color:#0b2a6b;font-weight:800}
+.m-drw .g2{flex:1;font-size:12.5px}
+.m-drw .g2 div{padding:11px 12px;border-bottom:1px solid #f1f1f1}
+.m-drw .g2 div.on{color:#0b2a6b;font-weight:800;background:#f3f6ff}
+.m-drw .g2 .sub{padding-left:22px;color:#52525b;font-size:12px}
+.m-new{display:inline-block;background:#e5202e;color:#fff;font-size:9px;font-weight:800;border-radius:3px;padding:0 4px;margin-left:4px;vertical-align:1px}
+.m-ann{font-size:10.5px;color:#71717a;margin-top:6px}
+/* 클릭 가능한 화면 안 버튼 */
+.act{position:relative;cursor:pointer;outline:2px solid transparent;outline-offset:2px;transition:outline-color .15s,box-shadow .15s}
+.act:hover,.act.hint{outline-color:var(--info);box-shadow:0 0 0 6px rgba(37,99,235,.15)}
+.act.hint{animation:blink 1s ease-in-out 2}
+.m-dash{outline:2px dashed #e5202e!important;outline-offset:2px}
+.mo-note{text-align:center;font-size:11.5px;color:#71717a;margin-top:10px}
+.ph .shot-m{line-height:0}
+.ph .shot-m .sbm{transform:translate(-50%,-50%)}
+.ph .shot-m .sbm:hover,.ph .shot-m .sbm.hit{transform:translate(-50%,-50%) scale(1.25)}
+.ph .addr+.cv .shot-m{min-height:100%}
+.ph .sl{position:relative;overflow:hidden;line-height:0}
+.ph .sl img{position:absolute;left:0;width:100%}
+.ph .sl .sbm{transform:translate(-50%,-50%)}
+.ph .gsub{position:relative;background:#e9ecef;border-bottom:1px solid #dee2e6;padding:13px 14px 13px 38px;font-size:13px;color:#333;line-height:1.35;margin-left:4%}
+.ph .gsub.on{background:#dfe6f3;color:#0b2a6b;font-weight:700}
+.ph .gsub.l2{padding-left:52px;background:#f3f4f6;font-size:12.5px}
+.ph .gsub.new{color:#e5202e;font-weight:800;background:#fff3f3}
+.ph .gsub small{display:block;font-weight:500;color:#71717a;font-size:11px}
+.ph .gsub .sbm{left:4px;top:50%;transform:translateY(-50%)}
+.ph .gsub .sbm.rt{left:auto;right:8px}
+
+.screen.mo{background:none;box-shadow:none}
+.full .sbbar,.full .tabbar{display:none}.full .view{height:100%}
+</style>
+</head>
+<body>
+<div class="sbbar">
+  <a class="home" href="#">exanadu</a><span class="sep"></span>
+  <span class="code">공단</span><span class="nm">공무원연금공단 제휴플로우 — 헬스케어 · 온누리시장</span><span class="ver">V1.1 · PC · MO · 2026-12-09</span>
+  <a class="dl" id="dl" href="#">⬇ HTML 다운로드</a>
+</div>
+<div class="tabbar">
+  <nav class="tabs" id="tabs"></nav>
+  <div class="ctrls">
+    <label><input type="checkbox" id="mk" checked> 마커</label>
+    <select id="zoom"><option value="fit">맞춤</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option></select>
+    <button class="fullbtn" id="full">⛶ 전체화면</button>
+  </div>
+</div>
+<section class="view">
+  <nav class="rail" id="rail"></nav>
+  <div class="mid">
+    <div class="stbar" id="stbar"></div>
+    <div class="stage" id="stage"><div class="screen" id="screen"></div></div>
+  </div>
+  <aside class="panel"><div class="panel-h" id="ph"></div><div class="panel-b" id="pb"></div></aside>
+</section>
+<div class="tip" id="tip"></div><div class="toast" id="toast"></div>
+<script>
+var D = {"SCREENS":[{"type":"cases","path":"-","name":"케이스 정의 및 화면 흐름","id":"OV-01","common":"공단 → 각 서비스 진입은 SSO(자동 로그인) 기준 — 외부 버튼 클릭 시 로그인 없이 진입","items":[["헬스케어 (이제너두 복리후생관)","공단 고객사 값을 전달해 이제너두 동일 고객사 복리후생관으로 1:1 연결 → 헬스케어(제휴사) 이동"],["온누리시장 (공단 회원 전용관)","고객사와 관계없이 공무원연금공단 회원 전용관 1곳으로 N:1 연결"],["회원가입 (최초 1회 필수)","복리후생관(헬스케어): 공단에서 최초 방문 시 회원가입 / 온누리시장: 최초 구매(「구매하기」) 시 1회 회원가입 — 서비스별로 각각 진행(통합 회원가입 제외). 가입 후 재방문은 SSO 자동 로그인"],["기존 회원 검증 (온누리시장만)","온누리시장은 회원가입 시 본인인증(CI)으로 온누리시장·KT멤버십·POBA누리 기존 가입 여부 확인 필수 → 기존 회원이면 기 회원 안내 알럿 후 기존 ID로 이용 / 복리후생관(헬스케어)은 검증 없이 회원가입"]],"url":""},{"type":"img","file":"map_hc.png","src":"고객사 구조도 (헬스케어)","path":"공무원연금복지몰 > 건강관리 > 이제너두 복리후생관","name":"고객사 구조도 — 헬스케어","id":"OV-02","common":"대상 케이스: 1-1 비회원 / 1-2 회원·리다이렉션 X / 1-3 회원·리다이렉션 O","items":[["공단 고객사","공단 소속 고객사(예: 충남교육청 · 0000 초등학교 · 서울남부교육청 …)"],["공무원연금복지몰","공단 복지몰 로그인 → 건강관리 메뉴에서 헬스케어 링크 클릭"],["이제너두 복리후생관 고객사","공단에서 전달한 고객사 값으로 이제너두 동일 고객사 복리후생관에 1:1 매핑 연결"]],"pts":[[0.03,0.08],[0.25,0.06],[0.82,0.08]],"chk":"고객사 단위 진행 시 SSO 개발 기간 추가 — 고객사 단위 / 계열사 구분 중 진행 방식 확인","url":""},{"type":"img","file":"map_on.png","src":"고객사 구조도 (온누리시장)","path":"공무원연금복지몰 > 온라인쇼핑몰 > 온누리시장","name":"고객사 구조도 — 온누리시장","id":"OV-03","common":"대상 케이스: 2-1 신규 회원 / 2-2 기존 가입 회원(①~③) / 2-3 로그인 회원(가입 후 N차)","items":[["공단 고객사","공단 소속 고객사 회원이 공단 복지몰에 로그인"],["공무원연금복지몰","온라인쇼핑몰 > 온누리시장(신규) 클릭"],["온누리시장 공단 회원 전용관","고객사와 관계없이 공무원연금공단 회원 전용관 1곳으로 연결 (N:1)"]],"pts":[[0.03,0.08],[0.25,0.06],[0.82,0.08]],"chk":"온누리시장에서도 공단 고객사(교육청·학교 등) 단위 구분 필요 여부 (실적 집계·전용관 분리)","url":""},{"type":"flow","chart":"HC","path":"공무원연금복지몰 > 건강관리 > 이제너두 복리후생관 > 헬스케어","name":"회원 이동 순서도 — 헬스케어","id":"OV-04","common":"대상 케이스: 1-1 비회원 / 1-2 회원·리다이렉션 X / 1-3 회원·리다이렉션 O · 공단 → 복리후생관 → 헬스케어(제휴사) 회원 이동 흐름","items":[["진입 (공통)","공무원연금복지몰 로그인 → 건강관리 > (검진) 지역 클릭 → SSO로 공단 고객사 값 전달, 이제너두 동일 고객사 복리후생관에 1:1 연결"],["분기 ① 복리후생관 회원 여부","1-1 비회원: 회원가입(임직원등록, 최초 1회) → 복리후생관 메인 / 회원: 자동 로그인 후 분기 ②로"],["분기 ② 리다이렉션 설정 여부","1-2 리다이렉션 X: 복리후생관 메인 → 헬스케어 게이트(개인결제 선택) → 헬스케어 메인 / 1-3 리다이렉션 O: 자동 로그인 후 헬스케어 메인 직행"],["순서도 사용법","순서도의 화면 박스를 클릭하면 SB 탭의 해당 화면·케이스로 이동"]],"chk":"리다이렉션 도착 화면(헬스케어 개인 건강검진 여부) · 헬스케어 게이트 페이지 필요 여부 (확인 요청 2)","url":"","svg":"<svg class=\"fsvg\" viewBox=\"0 0 980 880\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Pretendard,Malgun Gothic,sans-serif\"><defs><marker id=\"ah-g\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#52525b\"/></marker><marker id=\"ah-b\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#2563eb\"/></marker><marker id=\"ah-o\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#ea580c\"/></marker><marker id=\"ah-n\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#16a34a\"/></marker></defs><g transform=\"translate(20,18)\"><line x1=\"0\" y1=\"0\" x2=\"26\" y2=\"0\" stroke=\"#2563eb\" stroke-width=\"2.4\"/><text x=\"34\" y=\"4\" font-size=\"12\" font-weight=\"700\" fill=\"#2563eb\">1-1 비회원</text></g><g transform=\"translate(255,18)\"><line x1=\"0\" y1=\"0\" x2=\"26\" y2=\"0\" stroke=\"#ea580c\" stroke-width=\"2.4\"/><text x=\"34\" y=\"4\" font-size=\"12\" font-weight=\"700\" fill=\"#ea580c\">1-2 회원 · 리다이렉션 X</text></g><g transform=\"translate(490,18)\"><line x1=\"0\" y1=\"0\" x2=\"26\" y2=\"0\" stroke=\"#16a34a\" stroke-width=\"2.4\"/><text x=\"34\" y=\"4\" font-size=\"12\" font-weight=\"700\" fill=\"#16a34a\">1-3 회원 · 리다이렉션 O</text></g><g transform=\"translate(725,18)\"><line x1=\"0\" y1=\"0\" x2=\"26\" y2=\"0\" stroke=\"#52525b\" stroke-width=\"2.4\"/><text x=\"34\" y=\"4\" font-size=\"12\" font-weight=\"700\" fill=\"#52525b\">공통 경로</text></g><polyline points=\"490,92 490,132\" fill=\"none\" stroke=\"#52525b\" stroke-width=\"1.6\" marker-end=\"url(#ah-g)\"/><polyline points=\"490,188 490,227\" fill=\"none\" stroke=\"#52525b\" stroke-width=\"1.6\" marker-end=\"url(#ah-g)\"/><polyline points=\"365,275 265,275\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.2\" marker-end=\"url(#ah-b)\"/><rect x=\"265.85\" y=\"244\" width=\"98.29999999999998\" height=\"22\" rx=\"11\" fill=\"#fff\" stroke=\"#2563eb\"/><text x=\"315\" y=\"259\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#2563eb\">아니오 · 1-1</text><polyline points=\"490,323 490,362\" fill=\"none\" stroke=\"#52525b\" stroke-width=\"1.6\" marker-end=\"url(#ah-g)\"/><rect x=\"502.95\" y=\"331\" width=\"114.09999999999998\" height=\"22\" rx=\"11\" fill=\"#fff\" stroke=\"#52525b\"/><text x=\"560\" y=\"346\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#52525b\">예 · 1-2 / 1-3</text><polyline points=\"150,303 150,540 375,540\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.2\" marker-end=\"url(#ah-b)\"/><rect x=\"111.6\" y=\"399\" width=\"76.8\" height=\"22\" rx=\"11\" fill=\"#fff\" stroke=\"#2563eb\"/><text x=\"150\" y=\"414\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#2563eb\">가입 완료</text><polyline points=\"490,458 490,512\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2.2\" marker-end=\"url(#ah-o)\"/><rect x=\"502.85\" y=\"474\" width=\"98.29999999999998\" height=\"22\" rx=\"11\" fill=\"#fff\" stroke=\"#ea580c\"/><text x=\"552\" y=\"489\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#ea580c\">아니오 · 1-2</text><polyline points=\"615,410 790,410 790,740 605,740\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2.2\" marker-end=\"url(#ah-n)\"/><rect x=\"692.6\" y=\"564\" width=\"194.8\" height=\"22\" rx=\"11\" fill=\"#fff\" stroke=\"#16a34a\"/><text x=\"790\" y=\"579\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#16a34a\">예 · 1-3 (자동 로그인 직행)</text><polyline points=\"490,568 490,612\" fill=\"none\" stroke=\"#52525b\" stroke-width=\"1.6\" marker-end=\"url(#ah-g)\"/><polyline points=\"490,668 490,712\" fill=\"none\" stroke=\"#52525b\" stroke-width=\"1.6\" marker-end=\"url(#ah-g)\"/><polyline points=\"490,768 490,813\" fill=\"none\" stroke=\"#52525b\" stroke-width=\"1.6\" marker-end=\"url(#ah-g)\"/><g><rect x=\"375\" y=\"48\" width=\"230\" height=\"44\" rx=\"22\" fill=\"#18181b\"/><text x=\"490\" y=\"66\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#fff\">공무원연금복지몰 로그인</text><text x=\"490\" y=\"84\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"500\" fill=\"#d4d4d8\">공단 고객사 회원</text></g><g class=\"fn\" data-fgo=\"PC-01-HC|join\"><rect x=\"375\" y=\"132\" width=\"230\" height=\"56\" rx=\"8\" fill=\"#fff\" stroke=\"#a1a1aa\" stroke-width=\"1.4\"/><text x=\"490\" y=\"156\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#18181b\">건강관리 > (검진) 지역 클릭</text><text x=\"490\" y=\"174\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"500\" fill=\"#52525b\">SSO · 고객사 값 전달 (1:1)</text><g><rect x=\"541\" y=\"123\" width=\"60\" height=\"18\" rx=\"9\" fill=\"#18181b\"/><text x=\"571\" y=\"136\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#fff\">PC-01</text></g></g><g><path d=\"M490 227L615 275L490 323L365 275Z\" fill=\"#fffbeb\" stroke=\"#d97706\" stroke-width=\"1.6\"/><text x=\"490\" y=\"271\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#18181b\">복리후생관 회원?</text><text x=\"490\" y=\"289\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"500\" fill=\"#52525b\">(가입 이력 여부)</text></g><g class=\"fn\" data-fgo=\"PC-02|join\"><rect x=\"35\" y=\"247\" width=\"230\" height=\"56\" rx=\"8\" fill=\"#fff\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"150\" y=\"271\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#18181b\">회원가입 (최초 1회)</text><text x=\"150\" y=\"289\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"500\" fill=\"#52525b\">임직원등록</text><g><rect x=\"201\" y=\"238\" width=\"60\" height=\"18\" rx=\"9\" fill=\"#18181b\"/><text x=\"231\" y=\"251\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#fff\">PC-02</text></g></g><g><path d=\"M490 362L615 410L490 458L365 410Z\" fill=\"#fffbeb\" stroke=\"#d97706\" stroke-width=\"1.6\"/><text x=\"490\" y=\"406\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#18181b\">리다이렉션 설정?</text><text x=\"490\" y=\"424\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"500\" fill=\"#52525b\">(헬스케어 직행 여부)</text></g><g class=\"fn\" data-fgo=\"PC-03|noredir\"><rect x=\"375\" y=\"512\" width=\"230\" height=\"56\" rx=\"8\" fill=\"#fff\" stroke=\"#a1a1aa\" stroke-width=\"1.4\"/><text x=\"490\" y=\"536\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#18181b\">복리후생관 메인</text><text x=\"490\" y=\"554\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"500\" fill=\"#52525b\">자동 로그인</text><g><rect x=\"541\" y=\"503\" width=\"60\" height=\"18\" rx=\"9\" fill=\"#18181b\"/><text x=\"571\" y=\"516\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#fff\">PC-03</text></g></g><g class=\"fn\" data-fgo=\"PC-05|join\"><rect x=\"375\" y=\"612\" width=\"230\" height=\"56\" rx=\"8\" fill=\"#fff\" stroke=\"#a1a1aa\" stroke-width=\"1.4\"/><text x=\"490\" y=\"636\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#18181b\">헬스케어 게이트</text><text x=\"490\" y=\"654\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"500\" fill=\"#52525b\">개인결제 선택</text><g><rect x=\"541\" y=\"603\" width=\"60\" height=\"18\" rx=\"9\" fill=\"#18181b\"/><text x=\"571\" y=\"616\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#fff\">PC-05</text></g></g><g class=\"fn\" data-fgo=\"PC-06|join\"><rect x=\"375\" y=\"712\" width=\"230\" height=\"56\" rx=\"8\" fill=\"#fff\" stroke=\"#a1a1aa\" stroke-width=\"1.4\"/><text x=\"490\" y=\"736\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#18181b\">헬스케어 메인</text><text x=\"490\" y=\"754\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"500\" fill=\"#52525b\">종합건강검진 서비스</text><g><rect x=\"541\" y=\"703\" width=\"60\" height=\"18\" rx=\"9\" fill=\"#18181b\"/><text x=\"571\" y=\"716\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#fff\">PC-06</text></g></g><g><rect x=\"375\" y=\"813\" width=\"230\" height=\"44\" rx=\"22\" fill=\"#18181b\"/><text x=\"490\" y=\"840\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#fff\">검진 상품 조회 · 예약</text></g></svg>"},{"type":"flow","chart":"ON","path":"공무원연금복지몰 > 온라인쇼핑몰 > 온누리시장","name":"회원 이동 순서도 — 온누리시장","id":"OV-05","common":"대상 케이스: 2-1 신규 회원 / 2-2 기존 가입 회원(①~③) / 2-3 로그인 회원(가입 후 N차) · 공단 → 온누리시장 회원 이동 흐름","items":[["진입 (공통)","공무원연금복지몰 로그인 → 온라인쇼핑몰 > 온누리시장 클릭 → 공단 회원 전용관(N:1) → 온누리시장 메인 → 상품 상세 「구매하기」"],["분기 ① 로그인 상태","2-3 로그인 회원(가입 후 재방문, SSO 자동 로그인): 바로 주문결제 / 비로그인: 로그인 페이지 → 「회원가입」"],["분기 ② 기존 가입 여부 (CI)","회원가입 시 본인인증(CI)으로 온누리시장·KT멤버십·POBA누리 기존 가입 확인 / 2-1 미가입: 가입 완료(이름·ID 공단 값 자동입력) → 주문결제 / 2-2 기존 가입: 기 회원 안내 알럿(기존 ID) → 「확인」 → 기존 ID로 주문결제"],["순서도 사용법","순서도의 화면 박스를 클릭하면 SB 탭의 해당 화면·케이스로 이동"]],"chk":"기 회원 「확인」 시 기존 ID 자동 로그인 vs 로그인 화면 이동 · 공단 제공 ID·이름 전달 형식 (확인 요청 5)","url":"","svg":"<svg class=\"fsvg\" viewBox=\"0 0 980 1130\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Pretendard,Malgun Gothic,sans-serif\"><defs><marker id=\"ah-g\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#52525b\"/></marker><marker id=\"ah-b\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#2563eb\"/></marker><marker id=\"ah-o\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#ea580c\"/></marker><marker id=\"ah-n\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#16a34a\"/></marker></defs><g transform=\"translate(20,18)\"><line x1=\"0\" y1=\"0\" x2=\"26\" y2=\"0\" stroke=\"#2563eb\" stroke-width=\"2.4\"/><text x=\"34\" y=\"4\" font-size=\"12\" font-weight=\"700\" fill=\"#2563eb\">2-1 신규 회원</text></g><g transform=\"translate(255,18)\"><line x1=\"0\" y1=\"0\" x2=\"26\" y2=\"0\" stroke=\"#ea580c\" stroke-width=\"2.4\"/><text x=\"34\" y=\"4\" font-size=\"12\" font-weight=\"700\" fill=\"#ea580c\">2-2 기존 가입 회원</text></g><g transform=\"translate(490,18)\"><line x1=\"0\" y1=\"0\" x2=\"26\" y2=\"0\" stroke=\"#16a34a\" stroke-width=\"2.4\"/><text x=\"34\" y=\"4\" font-size=\"12\" font-weight=\"700\" fill=\"#16a34a\">2-3 로그인 회원</text></g><g transform=\"translate(725,18)\"><line x1=\"0\" y1=\"0\" x2=\"26\" y2=\"0\" stroke=\"#52525b\" stroke-width=\"2.4\"/><text x=\"34\" y=\"4\" font-size=\"12\" font-weight=\"700\" fill=\"#52525b\">공통 경로</text></g><polyline points=\"490,92 490,127\" fill=\"none\" stroke=\"#52525b\" stroke-width=\"1.6\" marker-end=\"url(#ah-g)\"/><polyline points=\"490,183 490,212\" fill=\"none\" stroke=\"#52525b\" stroke-width=\"1.6\" marker-end=\"url(#ah-g)\"/><polyline points=\"490,268 490,297\" fill=\"none\" stroke=\"#52525b\" stroke-width=\"1.6\" marker-end=\"url(#ah-g)\"/><polyline points=\"490,353 490,382\" fill=\"none\" stroke=\"#52525b\" stroke-width=\"1.6\" marker-end=\"url(#ah-g)\"/><polyline points=\"490,438 490,477\" fill=\"none\" stroke=\"#52525b\" stroke-width=\"1.6\" marker-end=\"url(#ah-g)\"/><polyline points=\"615,525 790,525 790,995 605,995\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2.2\" marker-end=\"url(#ah-n)\"/><rect x=\"715.3\" y=\"749\" width=\"149.39999999999998\" height=\"22\" rx=\"11\" fill=\"#fff\" stroke=\"#16a34a\"/><text x=\"790\" y=\"764\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#16a34a\">예 · 2-3 로그인 회원</text><polyline points=\"490,573 490,617\" fill=\"none\" stroke=\"#52525b\" stroke-width=\"1.6\" marker-end=\"url(#ah-g)\"/><rect x=\"502.45000000000005\" y=\"585\" width=\"139.09999999999997\" height=\"22\" rx=\"11\" fill=\"#fff\" stroke=\"#52525b\"/><text x=\"572\" y=\"600\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#52525b\">아니오 · 2-1 / 2-2</text><polyline points=\"490,673 490,712\" fill=\"none\" stroke=\"#52525b\" stroke-width=\"1.6\" marker-end=\"url(#ah-g)\"/><polyline points=\"490,768 490,812\" fill=\"none\" stroke=\"#52525b\" stroke-width=\"1.6\" marker-end=\"url(#ah-g)\"/><polyline points=\"365,860 265,860\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2.2\" marker-end=\"url(#ah-o)\"/><rect x=\"278.35\" y=\"829\" width=\"73.29999999999998\" height=\"22\" rx=\"11\" fill=\"#fff\" stroke=\"#ea580c\"/><text x=\"315\" y=\"844\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#ea580c\">예 · 2-2</text><polyline points=\"150,888 150,995 375,995\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2.2\" marker-end=\"url(#ah-o)\"/><rect x=\"95.15\" y=\"929\" width=\"109.7\" height=\"22\" rx=\"11\" fill=\"#fff\" stroke=\"#ea580c\"/><text x=\"150\" y=\"944\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#ea580c\">기존 ID로 이용</text><polyline points=\"490,908 490,967\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.2\" marker-end=\"url(#ah-b)\"/><rect x=\"497.05\" y=\"919\" width=\"161.89999999999998\" height=\"22\" rx=\"11\" fill=\"#fff\" stroke=\"#2563eb\"/><text x=\"578\" y=\"934\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#2563eb\">아니오 · 2-1 가입 완료</text><polyline points=\"490,1023 490,1068\" fill=\"none\" stroke=\"#52525b\" stroke-width=\"1.6\" marker-end=\"url(#ah-g)\"/><g><rect x=\"375\" y=\"48\" width=\"230\" height=\"44\" rx=\"22\" fill=\"#18181b\"/><text x=\"490\" y=\"66\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#fff\">공무원연금복지몰 로그인</text><text x=\"490\" y=\"84\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"500\" fill=\"#d4d4d8\">공단 고객사 회원</text></g><g class=\"fn\" data-fgo=\"PC-01-ON|on_join\"><rect x=\"375\" y=\"127\" width=\"230\" height=\"56\" rx=\"8\" fill=\"#fff\" stroke=\"#a1a1aa\" stroke-width=\"1.4\"/><text x=\"490\" y=\"151\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#18181b\">온라인쇼핑몰 > 온누리시장</text><text x=\"490\" y=\"169\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"500\" fill=\"#52525b\">SSO · 공단 회원 값 전달 (N:1)</text><g><rect x=\"541\" y=\"118\" width=\"60\" height=\"18\" rx=\"9\" fill=\"#18181b\"/><text x=\"571\" y=\"131\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#fff\">PC-01</text></g></g><g class=\"fn\" data-fgo=\"ON-01|on_join\"><rect x=\"375\" y=\"212\" width=\"230\" height=\"56\" rx=\"8\" fill=\"#fff\" stroke=\"#a1a1aa\" stroke-width=\"1.4\"/><text x=\"490\" y=\"236\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#18181b\">공단 회원 전용관</text><text x=\"490\" y=\"254\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"500\" fill=\"#52525b\">게이트 페이지</text><g><rect x=\"541\" y=\"203\" width=\"60\" height=\"18\" rx=\"9\" fill=\"#18181b\"/><text x=\"571\" y=\"216\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#fff\">ON-01</text></g></g><g class=\"fn\" data-fgo=\"ON-02|on_join\"><rect x=\"375\" y=\"297\" width=\"230\" height=\"56\" rx=\"8\" fill=\"#fff\" stroke=\"#a1a1aa\" stroke-width=\"1.4\"/><text x=\"490\" y=\"321\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#18181b\">온누리시장 메인</text><text x=\"490\" y=\"339\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"500\" fill=\"#52525b\">공단 로고 적용</text><g><rect x=\"541\" y=\"288\" width=\"60\" height=\"18\" rx=\"9\" fill=\"#18181b\"/><text x=\"571\" y=\"301\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#fff\">ON-02</text></g></g><g class=\"fn\" data-fgo=\"ON-03|on_join\"><rect x=\"375\" y=\"382\" width=\"230\" height=\"56\" rx=\"8\" fill=\"#fff\" stroke=\"#a1a1aa\" stroke-width=\"1.4\"/><text x=\"490\" y=\"406\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#18181b\">상품 상세</text><text x=\"490\" y=\"424\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"500\" fill=\"#52525b\">「구매하기」 클릭</text><g><rect x=\"541\" y=\"373\" width=\"60\" height=\"18\" rx=\"9\" fill=\"#18181b\"/><text x=\"571\" y=\"386\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#fff\">ON-03</text></g></g><g><path d=\"M490 477L615 525L490 573L365 525Z\" fill=\"#fffbeb\" stroke=\"#d97706\" stroke-width=\"1.6\"/><text x=\"490\" y=\"521\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#18181b\">로그인 상태?</text><text x=\"490\" y=\"539\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"500\" fill=\"#52525b\">(가입 후 재방문 = SSO)</text></g><g class=\"fn\" data-fgo=\"ON-04|on_join\"><rect x=\"375\" y=\"617\" width=\"230\" height=\"56\" rx=\"8\" fill=\"#fff\" stroke=\"#a1a1aa\" stroke-width=\"1.4\"/><text x=\"490\" y=\"641\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#18181b\">로그인 페이지</text><text x=\"490\" y=\"659\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"500\" fill=\"#52525b\">「회원가입」 클릭</text><g><rect x=\"541\" y=\"608\" width=\"60\" height=\"18\" rx=\"9\" fill=\"#18181b\"/><text x=\"571\" y=\"621\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#fff\">ON-04</text></g></g><g class=\"fn\" data-fgo=\"ON-05|on_join\"><rect x=\"375\" y=\"712\" width=\"230\" height=\"56\" rx=\"8\" fill=\"#fff\" stroke=\"#a1a1aa\" stroke-width=\"1.4\"/><text x=\"490\" y=\"736\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#18181b\">회원가입 (최초 1회)</text><text x=\"490\" y=\"754\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"500\" fill=\"#52525b\">본인인증(CI) · 공단 값 자동입력</text><g><rect x=\"541\" y=\"703\" width=\"60\" height=\"18\" rx=\"9\" fill=\"#18181b\"/><text x=\"571\" y=\"716\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#fff\">ON-05</text></g></g><g><path d=\"M490 812L615 860L490 908L365 860Z\" fill=\"#fffbeb\" stroke=\"#d97706\" stroke-width=\"1.6\"/><text x=\"490\" y=\"856\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#18181b\">기존 가입 회원?</text><text x=\"490\" y=\"874\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"500\" fill=\"#52525b\">온누리·KT멤버십·POBA누리</text></g><g class=\"fn\" data-fgo=\"ON-06|on_link\"><rect x=\"35\" y=\"832\" width=\"230\" height=\"56\" rx=\"8\" fill=\"#fff\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"150\" y=\"856\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#18181b\">기 회원 안내 알럿</text><text x=\"150\" y=\"874\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"500\" fill=\"#52525b\">기존 ID 안내 → 「확인」</text><g><rect x=\"201\" y=\"823\" width=\"60\" height=\"18\" rx=\"9\" fill=\"#18181b\"/><text x=\"231\" y=\"836\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#fff\">ON-06</text></g></g><g class=\"fn\" data-fgo=\"ON-07|on_join\"><rect x=\"375\" y=\"967\" width=\"230\" height=\"56\" rx=\"8\" fill=\"#fff\" stroke=\"#a1a1aa\" stroke-width=\"1.4\"/><text x=\"490\" y=\"991\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#18181b\">주문결제</text><text x=\"490\" y=\"1009\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"500\" fill=\"#52525b\">공단 회원 구매</text><g><rect x=\"541\" y=\"958\" width=\"60\" height=\"18\" rx=\"9\" fill=\"#18181b\"/><text x=\"571\" y=\"971\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#fff\">ON-07</text></g></g><g><rect x=\"375\" y=\"1068\" width=\"230\" height=\"44\" rx=\"22\" fill=\"#18181b\"/><text x=\"490\" y=\"1095\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#fff\">구매 완료</text></g></svg>"},{"type":"img","file":"hc_mall.png","src":"01_공단복지몰.png","path":"공무원연금복지몰 > 건강관리 > (검진) 지역","name":"공단 복지몰 — 건강관리 > (검진) 지역 클릭","id":"PC-01-HC","common":"대상 케이스: 1-1 비회원 / 1-2 회원·리다이렉션 X / 1-3 회원·리다이렉션 O","items":[["진입 경로","공단 복지몰 로그인 → GNB 「건강관리」 → (검진) 권역 → 이제너두 헬스케어 링크(안) 클릭"],["건강관리 메뉴 구조","의료 플랫폼(3) · 병원(11) · (검진) 7개 권역 — 서울/경기/인천(24) · 세종/대전/충청(4) · 대구/경북(2) · 광주/전북(3) · 강원(2) · 부산/경남/울산(3) · 제주(2)"],["온누리시장 메뉴 (신규)","GNB 「온라인쇼핑몰」 하위에 온누리시장 신규 등록 (서비스 화면 안내(안) 수정본 기준)"],["링크 체계","업종 메뉴는 coptSvcSubRn.jdo?mnuId=99 + 암호화 index → 헬스케어 링크는 공단이 메뉴에 등록"],["전달 값 · 분기","고객사 + 회원 식별값을 이제너두로 전달. 비회원 → 복리후생관 회원가입(최초 1회) / 회원·리다이렉션 X → 자동 로그인 → 복리후생관 메인 / 회원·리다이렉션 O → 헬스케어 메인 직행"]],"pts":[[0.5,0.16],[0.37,0.26],[0.69,0.16],[0.59,0.26],[0.8,0.04]],"chk":"공단 → 이제너두 전달 값(고객사 코드·회원 ID·이름) 형식 협의 · 헬스케어 링크 등록 위치: 검진 7개 권역별 각각 / 단일 링크","url":"gwp.or.kr · 건강관리"},{"type":"img","file":"hc_join.png","src":"02_회원가입.png","path":"이제너두 복리후생관 > 임직원등록(회원가입)","name":"회원가입 (최초 1회) — 임직원등록","id":"PC-02","common":"대상 케이스: 1-1 비회원","items":[["최초 1회 필수 가입","공단에서 처음 들어오는 회원은 반드시 회원가입. 이후에는 SSO 자동 로그인으로 가입 화면 없이 복리후생관 메인 접속"],["가입 절차","가입약관 동의 → 사원번호 입력 → 만 14세 이상 동의 → 본인인증(휴대폰·카드·i-PIN)"],["소속 고객사","공단에서 전달된 값으로 해당 고객사 복리후생관 회원으로 자동 지정·등록"],["기존 회원 검증 없음","복리후생관(헬스케어)은 기존 이제너두 가입 여부와 관계없이 최초 1회 회원가입 진행 — 기존 회원 검증·고객사 값 추가 화면 없음 (검증은 온누리시장만)"],["가입 완료","가입 완료 → 복리후생관 메인(PC-03)"]],"pts":[[0.2,0.2],[0.2,0.55],[0.6,0.04],[0.2,0.68],[0.5,0.47]],"chk":"사원번호 자동 입력 여부 · 이미 다른 고객사로 가입된 이제너두 회원의 중복 가입 허용 범위","url":"이제너두 복리후생관 · 임직원등록"},{"type":"img","file":"hc_main.png","src":"03_복리후생관메인.png","path":"이제너두 복리후생관 > 메인","name":"복리후생관 메인","id":"PC-03","common":"대상 케이스: 1-1 비회원 / 1-2 회원·리다이렉션 X","items":[["접속 기준","1-1: 회원가입 완료 직후 진입 / 1-2: 회원가입 없이 자동 로그인으로 바로 진입 (리다이렉션 X)"],["고객사 화면","해당 고객사 복리후생관 메인 노출 (상단 회원명 표시 = 로그인 상태)"],["헬스케어 이동","「건강관리」 메뉴 클릭 → 「해당 제휴 사이트로 이동 중」 안내 후 헬스케어(제휴사) 게이트로 자동 이동 · 자동 로그인 (재로그인 없음)"]],"pts":[[0.12,0.3],[0.03,0.04],[0.44,0.2]],"chk":"헬스케어 이동 진입점(건강관리 메뉴/배너) 위치 확정 필요 — 점선 표시는 (안)","url":"이제너두 복리후생관 · 메인"},{"type":"img","file":"hc_gate.png","src":"05_헬스케어게이트.png","path":"헬스케어(제휴사) > 게이트","name":"헬스케어 게이트 (개인결제 선택)","id":"PC-05","common":"대상 케이스: 1-1 비회원 / 1-2 회원·리다이렉션 X","items":[["개인결제 (건강검진)","부모·가족·지인 모두 기업검진과 동일한 우대 혜택"],["개인결제 (예방접종)","부모·가족·지인 모두 필수 예방접종 우대 혜택"],["선택","건강검진 「바로가기」 클릭 → 헬스케어 메인(PC-06)"],["로그인 유지","복리후생관 회원 로그인 상태 유지"]],"pts":[[0.35,0.3],[0.6,0.3],[0.33,0.77],[0.78,0.17]],"chk":"헬스케어 게이트 페이지 필요 여부","url":"헬스케어(제휴사) · 게이트"},{"type":"img","file":"hc_hmain.png","src":"06_헬스케어메인.png","path":"헬스케어(제휴사) > 종합건강검진 서비스","name":"헬스케어 메인 (종합건강검진 서비스)","id":"PC-06","common":"대상 케이스: 1-1 비회원 / 1-2 회원·리다이렉션 X / 1-3 회원·리다이렉션 O","items":[["진입 경로","1-1·1-2: 헬스케어 게이트 「바로가기」로 진입 / 1-3 리다이렉션 O: 공단 복지몰 클릭 시 헬스케어 메인 직행 (복리후생관 메인·게이트 생략)"],["임직원 가격","기업 임직원에게 제공되는 특별한 가격"],["가족도, 지인도","임직원 본인은 물론 가족·지인도 동일 가격"],["내 집 앞 병원","전국 300여 병원 중 편한 병원 선택"],["나의 예약 현황","우측 「나의 예약 현황」에서 예약 내역 확인"]],"pts":[[0.12,0.25],[0.18,0.66],[0.43,0.66],[0.68,0.66],[0.95,0.4]],"chk":"리다이렉션 도착 화면이 헬스케어 개인 건강검진이 맞는지 확인","url":"헬스케어(제휴사) · 종합건강검진"},{"type":"img","file":"on_mall_shop.png","src":"공무원연금공단_회원전용관_서비스화면안내(안)_수정본.pdf p5","path":"공무원연금복지몰 > 온라인쇼핑몰 > 온누리시장","name":"공단 복지몰 — 온라인쇼핑몰 > 온누리시장 클릭","id":"PC-01-ON","common":"대상 케이스: 2-1 신규 회원 / 2-2 기존 가입 회원(①~③) / 2-3 로그인 회원(가입 후 N차)","items":[["진입 경로","공단 복지몰 → GNB 「온라인쇼핑몰」 → 「온누리시장」(신규) 클릭 → 공단 회원 전용관(ON-01)으로 바로 연결"],["온라인쇼핑몰 메뉴 구조","SSG.COM · LF몰 · 퍼스트복지몰 · 11번가 · 포인트샵 · 까사미아 · 특가몰 · 우체국쇼핑몰 · 온누리팔도시장 · e제주몰 · 동반성장몰 … + 온누리시장(신규)"],["전달 값 (SSO)","공단 → 온누리시장 회원 ID·이름 제공(예정) — 가입 후 재방문은 자동 로그인, 미가입 회원은 비로그인 상태로 전용관 이용"],["실적 집계","공단 회원 가입·구매 실적을 공단 채널로 구분 집계"]],"pts":[[0.46,0.8],[0.33,0.28],[0.72,0.05],[0.75,0.5]],"chk":"복지몰 PC·모바일 「온라인쇼핑몰」 메뉴 내 「온누리시장」 링크 등록 (공단 협의) · 공단 → 온누리 ID·이름 전달 형식","url":"gwp.or.kr · 온라인쇼핑몰"},{"type":"img","file":"on_on_hall.png","fileM":"on_on_hall_m.png","src":"온누리시장 게이트페이지 디자인 시안 (onnuri_geps_gate_PC.html · 2026-12-10)","path":"온누리시장 > 공단 회원 전용관 · 게이트 페이지 (onnuri-mall.co.kr/geps)","name":"공단 회원 전용관 (게이트 페이지)","id":"ON-01","common":"대상 케이스: 2-1 신규 회원 / 2-2 기존 가입 회원(①~③) / 2-3 로그인 회원(가입 후 N차) · 복지몰 「온누리시장」 클릭 시 SSO로 바로 연결, 가입 없이 둘러보기 가능 (회원가입은 최초 구매 시 1회)","items":[["헤더 · 로그인 상태 표시","공무원연금공단 × 온누리시장 공동 로고 — 클릭 시 전용관 첫 화면 / 비로그인(2-1·2-2): 「가입 없이 둘러보세요 · 첫 구매 때 1회만 가입」 안내 문구 / 로그인(2-3): 「공단 회원」 뱃지 + 회원명 마스킹(예: 홍*동님) 노출"],["히어로 영역","「공무원연금공단 회원 전용관」 라벨 + 메인 카피(전국 전통시장 먹거리, 공단 회원가로 만나보세요) + 서브 카피 / 배경 이미지·카피는 관리자 등록 / 레이아웃: 전체 배경형(기본) · 좌우 분할형 중 선택"],["공단 회원 혜택 (회원 전용)","1% 상시 적립(모든 구매 금액) · 전용 쿠폰·기획전(회원만 받는 할인) · 산지 직송(시장에서 바로 배송) / 적립·쿠폰은 공단 경로로 가입·연결된 회원에게만 적용"],["온누리시장 혜택 (누구나)","디지털 온누리상품권 충전 7% 할인 · 상인 직판(중간 유통 없이) · 오늘출발(주문 당일 발송) · 우수가맹점(검증된 시장 상점) / 정보 표시 영역 — 클릭 이동 없음"],["회원 전용 기획전","공단 일정에 맞춘 기획전 배너 2개(예: 시즌 기획전 · 공단 회원 감사전) — 클릭 시 해당 기획전 페이지로 이동 / 관리자에서 배너 이미지·태그·문구·링크·노출 기간 등록 / MO는 가로 스와이프"],["최저가 TOP 50 · 카테고리 탭","판매 데이터 기반 최저가 인기 상품 50개, 매일 오전 갱신 · 기준 일시 표시(예: 12.10 오전 기준) / 탭: 전체 · 농산물 · 축산물 · 수산물 · 반찬/가공 · 건강 — 탭 전환 시 해당 카테고리 목록으로 초기화, 상품 없으면 빈 상태 안내"],["상품 카드","순위 뱃지(1~3위 초록 강조) · 상품 이미지 · 시장/상점명 · 상품명(2줄 말줄임) · 정가(취소선) · 할인율·판매가 · 배송 태그(무료배송 · 냉장배송 · 당일출고) / 클릭 시 상품 상세(ON-03)로 이동"],["더보기","PC 10개 · MO 6개씩 추가 노출, 버튼에 (노출 수/전체 수) 표시 — 전체 노출 시 버튼 숨김"],["온누리시장 전체보기","「온누리시장 전체보기 →」 클릭 시 온누리시장 메인(ON-02)으로 이동 (전용관 외 전국 시장 상품) / MO는 화면 하단 고정 버튼"]],"pts":[[0.76,0.012],[0.012,0.06],[0.03,0.17],[0.455,0.17],[0.012,0.27],[0.012,0.455],[0.012,0.507],[0.39,0.835],[0.335,0.945]],"chk":"기획전 배너·혜택 문구 검토 및 승인, 공단 로고 사용 승인 · TOP 50 선정 기준(집계 기간 · 공단 회원가 적용 상품 여부) · 1% 적립·전용 쿠폰 적용 대상(공단 경로 가입 회원 한정 여부)","url":"onnuri-mall.co.kr/geps"},{"type":"img","file":"on_on_main.png","src":"공무원연금공단_회원전용관_서비스화면안내(안)_수정본.pdf p8","path":"온누리시장 > 메인 (www.onnuri-mall.co.kr)","name":"온누리시장 메인 (공단 로고 적용)","id":"ON-02","common":"대상 케이스: 2-1 신규 회원 / 2-2 기존 가입 회원(①~③) / 2-3 로그인 회원(가입 후 N차)","items":[["전체 상품","전국 전통시장 상품을 온누리시장과 동일하게 이용"],["공단 로고 적용","공단 회원 접속 시 상단 로고를 공무원연금공단 로고로 표시"],["회원 전용관 이동","로고 클릭 시 언제든 회원 전용관(ON-01)으로 복귀"],["상품 선택","상품 클릭 → 상품 상세(ON-03)"]],"pts":[[0.6,0.3],[0.03,0.08],[0.27,0.06],[0.03,0.73]],"url":"www.onnuri-mall.co.kr"},{"type":"img","file":"on_detail_pc.jpg","src":"공무원연금공단_회원전용관_서비스화면안내(안)_수정본.pdf p9","path":"온누리시장 > 상품 상세","name":"상품 상세에서 「구매하기」","id":"ON-03","common":"대상 케이스: 2-1 신규 회원 / 2-2 기존 가입 회원(①~③) / 2-3 로그인 회원(가입 후 N차)","items":[["상품 정보","상품 정보·가격·배송 정보를 온누리시장과 동일하게 제공"],["디지털 온누리상품권","결제 가능한 상품은 동일하게 표시"],["「구매하기」 — 로그인 상태 판별","2-3: 로그인 상태(가입 후 N차 · SSO 자동 로그인) → 바로 주문결제(ON-07) / 2-1 · 2-2: 비로그인 → 로그인 페이지(ON-04)"]],"pts":[[0.55,0.07],[0.45,0.95],[0.78,0.84]],"chk":"로그인·회원가입 완료 후 원래 상품(주문서)으로 복귀 처리","url":"onnuri-mall.co.kr/goods"},{"type":"img","file":"on_login.png","src":"공무원연금공단_회원전용관_서비스화면안내(안)_수정본.pdf p10","path":"온누리시장 > 로그인 (onnuri-mall.co.kr/member)","name":"로그인 페이지 (구매 시 비로그인)","id":"ON-04","common":"대상 케이스: 2-1 신규 회원 / 2-2 기존 가입 회원(①~③)","items":[["진입","비로그인 상태에서 「구매하기」 클릭 시 로그인 페이지로 이동"],["회원 로그인","이미 아이디가 있는 회원 → 아이디 · 카카오 간편 로그인 → 주문결제(ON-07)"],["「회원가입」 (최초 1회)","처음 구매하는 공단 회원 → 회원가입(ON-05)"]],"pts":[[0.42,0.36],[0.25,0.74],[0.53,0.88]],"chk":"공단 회원 확인 방식 (회원가입 시 공단 회원 인증 연동) 협의","url":"onnuri-mall.co.kr/member"},{"type":"img","file":"on_join_pc.png","src":"HTML 목업 (서비스 화면 안내(안) 수정본 p18·20 기준)","path":"온누리시장 > 회원가입 (공단 경로)","name":"회원가입 (최초 1회) — 본인인증 · 기존 가입 여부 확인","id":"ON-05","common":"대상 케이스: 2-1 신규 회원 / 2-2 기존 가입 회원(①~③)","items":[["공단 회원 가입","「공무원연금공단 회원으로 가입합니다」 — 가입 실적은 공단 채널로 구분 집계"],["본인인증 (CI 값 확인)","휴대폰 본인인증으로 CI 값 확인 — 회원 구분 기준은 본인인증 CI"],["기존 가입 여부 확인 (필수)","CI로 온누리시장 · KT멤버십 · POBA누리 가입 여부 확인 → 2-1: 가입 이력 없음 → 신규 회원 가입 진행 / 2-2: 기존 가입(케이스 ①~③) → 기 회원 안내(ON-06)"],["정보 입력","이름·아이디 = 공단 제공 값 자동입력 (공단에서 ID·이름 제공 예정), 소속 = 공무원연금공단"],["가입 완료","가입 완료 후 바로 주문결제(ON-07)"]],"pts":[[0.29,0.26],[0.29,0.4],[0.29,0.47],[0.29,0.58],[0.29,0.92]],"chk":"공단 제공 ID·이름 자동입력 값 수정 가능 여부 · 공단 ID가 온누리 기존 아이디와 겹칠 때 처리","url":"onnuri-mall.co.kr/join"},{"type":"img","file":"on_alert_pc.png","src":"HTML 목업 (서비스 화면 안내(안) 수정본 p19 기 회원 안내)","path":"온누리시장 > 회원가입 > 기 회원 안내 알럿","name":"기 회원 안내 (케이스 ①~③)","id":"ON-06","common":"대상 케이스: 2-2 기존 가입 회원 — ① 기존 온누리시장 회원 ② KT멤버십 회원 ③ POBA누리 회원","items":[["안내 대상","본인인증(CI) 결과 이미 가입 정보가 있는 회원 — 신규 가입 차단, 알럿으로 안내"],["기존 ID 안내","「이미 [가입처]의 회원으로 가입되어 있습니다. 기존 ID \"XXXXX\"」 — [가입처]에는 실제 가입 서비스명(온누리시장 / KT멤버십 / POBA누리) 표시"],["「확인」","확인 → 기존 ID로 이용 → 주문결제(ON-07) / 「취소」 시 이전 화면으로 복귀"]],"pts":[[0.34,0.38],[0.34,0.48],[0.44,0.58]],"chk":"안내 문구·전환 절차 공단 협의 후 확정 · 「확인」 시 기존 ID 자동 로그인 vs 로그인 화면(ID 자동입력) 이동 · 기존 계정에 공단 채널 값 연결 여부","url":"onnuri-mall.co.kr/join (기 회원 안내)"},{"type":"img","file":"on_on_order.png","src":"공무원연금공단_회원전용관_서비스화면안내(안)_수정본.pdf p11","path":"온누리시장 > 주문결제","name":"주문결제","id":"ON-07","common":"대상 케이스: 2-1 신규 회원 / 2-2 기존 가입 회원(①~③) / 2-3 로그인 회원(가입 후 N차)","items":[["주문자 · 배송지","회원가입 정보 자동 입력, 변경 가능"],["결제수단","디지털 온누리상품권, 토스페이, 신용카드, 삼성페이, 네이버페이, 카카오페이, 엘페이, 페이코, 온누리전자상품권"],["상품권 충전 혜택","디지털 온누리상품권 충전 시 7% 할인 안내"],["실적 집계","공단 회원 주문은 공단 채널 실적으로 구분 집계"]],"pts":[[0.02,0.28],[0.02,0.58],[0.02,0.72],[0.68,0.46]],"url":"onnuri-mall.co.kr/order"},{"type":"qa","path":"-","name":"확인 요청 사항","id":"QA-01","common":"정확한 공수 산정을 위해 아래 내용 확인 요청","items":[["요청 대상","공무원연금공단 · 제휴사(헬스케어) · 온누리시장 운영사"],["우선순위","1(SSO 단위)·4(링크 위치)·5(기 회원 처리)는 개발 범위·공수에 직접 영향 — 우선 확정 필요"],["반영 방법","회신 결과에 따라 해당 화면 설명 갱신"]],"url":""},{"type":"region","path":"공무원연금복지몰 > 건강관리 > (검진) 지역 → 헬스케어 지역검색","name":"확인 요청 사항 3 — 지역 구분 값 매핑(안)","id":"QA-02","common":"대상 케이스: 헬스케어 1-1 / 1-2 / 1-3","items":[["지역 기본값","공단 복지몰에서 클릭한 (검진) 권역 → 헬스케어 지역검색 기본 선택 (안)"],["권역 → 시·도","공단 권역 1개가 헬스케어 시·도 N개에 대응 — 기본값을 첫 시·도 / 복수 선택 / 미선택 중 결정 필요"]],"chk":"지역 값 매핑 기준(권역 1개 → 시·도 N개) · 권역 클릭 시 지역검색 기본값 · 전라남도 처리 방법","url":""}],"CASE_ROWS":[["헬스케어","1-1 비회원","공단 복지몰 → 회원가입(최초 1회) → 복리후생관 메인 → 헬스케어 게이트 → 헬스케어 메인","PC-01 → 02 → 03 → 05 → 06"],["","1-2 회원 · 리다이렉션 X","공단 복지몰 → (자동 로그인) 복리후생관 메인 → 헬스케어 게이트 → 헬스케어 메인","PC-01 → 03 → 05 → 06"],["","1-3 회원 · 리다이렉션 O","공단 복지몰 → (자동 로그인) 헬스케어 메인 직행","PC-01 → 06"],["온누리시장","2-1 신규 회원","공단 복지몰 → 회원 전용관 → 온누리시장 메인 → 상품 상세 → 로그인 → 회원가입(최초 1회 · CI 미가입) → 주문결제","PC-01 → ON-01 → 02 → 03 → 04 → 05 → 07"],["","2-2 기존 가입 회원 (①~③)","공단 복지몰 → 회원 전용관 → 메인 → 상세 → 로그인 → 회원가입(CI 기존 가입) → 기 회원 안내 → 기존 ID로 주문결제","PC-01 → ON-01 → 02 → 03 → 04 → 05 → 06 → 07"],["","2-3 로그인 회원 (가입 후 N차)","공단 복지몰 → 회원 전용관(SSO 자동 로그인) → 메인 → 상세 → 주문결제","PC-01 → ON-01 → 02 → 03 → 07"]],"QA":[["1","고객사 단위 vs 계열사 구분","현재 구조와 같이 고객사 단위로 진행할 경우 SSO 개발 기간이 추가됨 — 고객사 단위로 진행할지, 계열사 구분으로 진행할지 확인 필요","OV-02"],["2","리다이렉션 도착 화면 · 게이트 페이지 필요 여부","리다이렉션의 경우 헬스케어 개인 건강검진이 맞는지? / 헬스케어 게이트 페이지가 필요한지?","PC-05, PC-06"],["3","지역 구분 값 불일치","공단의 (검진) 권역 구분과 헬스케어의 시·도 지역 구분 값이 상이 — 권역 1개 → 시·도 N개 매핑 기준, 지역검색 기본값, 전라남도 처리 방법 확인 필요","QA-02"],["4","공단 복지몰 내 헬스케어 링크 등록 위치","검진 7개 권역마다 각각 등록(권역값 전달) / 단일 링크 1개 등록 여부, 등록 위치를 (검진) 권역 하위 / 의료 플랫폼 / 신규제휴업체 중 어디로 할지?","PC-01-HC"],["5","온누리시장 — 고객사 구분 · 기 회원 처리","온누리시장에서도 공단 고객사(교육청·학교 등) 단위 구분이 필요한지? / 기 회원(①~③) 안내 「확인」 시 기존 ID 자동 로그인 vs 로그인 화면 이동, 기존 계정의 공단 채널 실적 귀속 방법 / 공단 제공 ID·이름 전달 형식","OV-03, ON-04~06"]],"REGION":[["서울/경기/인천","24","서울특별시 · 경기도 · 인천광역시"],["세종/대전/충청","4","세종특별자치시 · 대전광역시 · 충청북도 · 충청남도"],["대구/경북","2","대구광역시 · 경상북도"],["광주/전북","3","광주광역시 · 전북특별자치도"],["강원","2","강원특별자치도"],["부산/경남/울산","3","부산광역시 · 경상남도 · 울산광역시"],["제주","2","제주특별자치도"],["— (권역 없음)","-","전라남도 — 공단 메뉴에 대응 권역 없음"]],"HOT":{"hc_mall":[{"k":"gw:hc","t":"이제너두 헬스케어","r":[59,24.9,13.2,7.1]}],"hc_join":[{"k":"hs","t":"가입 완료","r":[23.9,53.1,52.8,5.8]},{"k":"pill","t":"가입 완료 → 복리후생관 메인","r":[52,46.5,19.7,7.5]}],"hc_main":[{"k":"hs","t":"건강관리 메뉴","r":[41,11.8,3.8,3.2]},{"k":"pill","t":"클릭 → 헬스케어 게이트","r":[46,11.2,16.9,7.5]}],"hc_gate":[{"k":"hs","t":"건강검진 바로가기","r":[34.3,73.3,10.8,6.4]},{"k":"pill","t":"바로가기 → 헬스케어 메인","r":[13,82,18.1,7.5]}],"hc_hmain":[],"on_mall":[{"k":"gw:on","t":"온누리시장","r":[66.2,38.3,12.8,5.3]}],"on_on_gate":[{"k":"btn","t":"공단 회원으로 가입하기","r":[33,74.4,34,8]},{"k":"pill","t":"가입하기 → 회원가입 (1/3)","r":[68.2,74.9,16.5,7.1]}],"on_on_s2":[{"k":"btn","t":"가입 완료","r":[67.7,82.9,27,6.6]},{"k":"pill","t":"가입 완료 → 공단 회원 전용관","r":[49.1,82.7,17.5,7]}],"on_on_hall":[{"k":"btn","t":"온누리시장 전체보기","r":[34.4,94.5,31.3,2.4]},{"k":"go:ON-03","t":"상품 카드 → 상품 상세","r":[1.6,51,18.4,14.9]}],"on_on_main":[{"k":"hs","t":"로고 (회원 전용관)","r":[6.3,5.6,17.9,6]},{"k":"hs","t":"상품 선택","r":[3.7,73.7,23,25.6]},{"k":"pill","t":"상품 클릭 → 상품 상세","r":[28,82,15.9,3.5]}],"on_on_detail":[{"k":"hs","t":"구매하기","r":[80,89.5,15.9,6.3]},{"k":"pill","t":"구매하기 → 주문결제 (로그인 상태)","r":[56,80,23.4,4.9]}],"on_on_order":[{"k":"hs","t":"결제하기","r":[70.1,46.2,25,6]}],"on_s2_link":[{"k":"btn","t":"인증하기","r":[36.5,62.7,27,6.6]},{"k":"pill","t":"CI 일치 → 기존 회원 연결","r":[42.3,72.5,15.5,7]}],"on_on_s3":[{"k":"btn","t":"계정 연결하고 계속","r":[34.2,76.4,31.6,7.7]},{"k":"pill","t":"연결 → 공단 회원 전용관","r":[67,76.8,15,6.8]}],"on_gate_member":[{"k":"pill","t":"자동 로그인 → 공단 회원 전용관","r":[68.2,87.3,18.5,6.3]}],"on_mall_shop":[{"k":"gw:on","t":"온누리시장","r":[39.7,83.8,12.3,10.7]}],"on_detail_pc.jpg":[{"k":"btn","t":"구매하기","r":[80.1,90,15.3,6]}],"on_login":[{"k":"btn","t":"회원가입","r":[50.2,89.8,5.6,5.2]}],"on_join_pc":[{"k":"btn","t":"가입 완료","r":[30.8,90.9,38.4,5]}],"on_alert_pc":[{"k":"btn","t":"확인","r":[45.4,55.4,9,7.7]}],"on_on_hall_m":[{"k":"btn","t":"온누리시장 전체보기","r":[34.4,94.5,31.3,2.4]},{"k":"go:ON-03","t":"상품 카드 → 상품 상세","r":[1.6,51,18.4,14.9]}]}};
+/* ── MO 화면 (PC 화면·정책 기준 재구성) ── */
+var MO_CUST = '충남교육청';
+function B(n, c) { return '<b class="sbm' + (c ? ' ' + c : '') + '" data-n="' + n + '">' + n + '</b>'; }
+function A(lb, hk) { return ' data-hk="' + (hk || 'btn') + '" data-lb="' + lb + '"'; }
+function moFrame(addr, brand, inner) {
+  return '<div class="mo-wrap"><div class="device"><div class="ph" style="--b:' + brand + '"><div class="sb-st">9:41<i>▮▮▮ ▰</i></div>' +
+    '<div class="addr">' + addr + '</div><div class="cv">' + inner + '</div></div></div></div><p class="mo-note">MO 화면은 PC 화면·정책 기준으로 재구성한 목업입니다 (실화면 캡처 아님)</p>';
+}
+var GWP = '#0b2a6b', XA = '#2b59c3', HC = '#0f9aa3', ON = '#22a55a';
+function gwpHead() { return '<div class="m-hd"><span class="lg"><i style="background:linear-gradient(135deg,#e5202e,#1b3a8a)"></i>공무원연금복지몰</span><span class="sp"></span><span class="ic"></span><span class="bk">☰</span></div>'; }
+function onHead(logo) {
+  return '<div class="m-hd"><span class="lg r" style="color:#0b2a6b">' + (logo || '') + '<i style="background:linear-gradient(135deg,#e5202e,#1b3a8a)"></i>공무원연금공단</span><span class="sp"></span><span class="ic"></span><span class="ic"></span></div>' +
+    '<div class="m-sch" style="--b:' + ON + '">신선함을 그대로, 오늘출발 상품은?</div>';
+}
+function onTab() { return '<div class="m-tab"><span><i></i>홈</span><span><i></i>카테고리</span><span><i></i>전용관</span><span><i></i>마이</span><span><i></i>장바구니</span></div>'; }
+
+var MO = {
+  'PC-01-HC': function () {
+    return moFrame('gwp.or.kr · 전체메뉴', GWP, gwpHead() +
+      '<div class="m-sec" style="padding-bottom:6px"><span class="m-chip r">공단 로그인 · <b>' + MO_CUST + '</b> 소속' + B(5, 'rt') + '</span></div>' +
+      '<div class="m-drw"><div class="dh">전체메뉴 <span>✕</span></div><div class="g"><div class="g1">' +
+      '<div>제휴카드</div><div>온라인쇼핑몰</div><div class="on r">건강관리' + B(1) + '</div><div class="r">지역상생관' + B(3) + '</div><div>생활서비스</div><div>공단직영시설</div></div>' +
+      '<div class="g2"><div>의료 플랫폼 (3)</div><div>병원 (11)</div><div class="on r">(검진) 서울/경기/인천 · 24' + B(2) + '</div>' +
+      '<div class="sub act r" style="color:#e5202e;font-weight:800"' + A('이제너두 헬스케어', 'gw:hc') + '>이제너두 헬스케어 <span class="m-new">안</span>' + B(4) + '<div class="m-ann" style="padding:0;border:0">종합건강검진 · 임직원가</div></div>' +
+      '<div class="sub">옴니케어 (KMI한국의학연구소)</div><div class="sub">한국건강관리협회</div><div class="sub">… 외 22곳</div>' +
+      '<div>(검진) 세종/대전/충청 · 4</div><div>(검진) 대구/경북 · 2</div><div>(검진) 광주/전북 · 3</div><div>(검진) 강원 · 2</div><div>(검진) 부산/경남/울산 · 3</div><div>(검진) 제주 · 2</div></div></div></div>');
+  },
+  'PC-01-ON': function () {
+    return moFrame('gwp.or.kr · 전체메뉴', GWP, gwpHead() +
+      '<div class="m-sec" style="padding-bottom:6px"><span class="m-chip r">공단 로그인 · <b>' + MO_CUST + '</b> 소속' + B(3, 'rt') + '</span></div>' +
+      '<div class="m-drw"><div class="dh">전체메뉴 <span>✕</span></div><div class="g"><div class="g1">' +
+      '<div>제휴카드</div><div>온라인쇼핑몰</div><div>건강관리</div><div class="on r">지역상생관' + B(1) + '</div><div>생활서비스</div><div>공단직영시설</div></div>' +
+      '<div class="g2 r">' + B(2) + '<div>지역경제활력관</div><div>소상공인지원관</div><div>지역특산품기획관</div>' +
+      '<div class="act r" style="color:' + ON + ';font-weight:800"' + A('온누리시장', 'gw:on') + '>온누리시장 <span class="m-new">NEW</span>' + B(4) + '<div class="m-ann" style="padding:0;border:0">공무원연금공단 회원 전용관으로 연결</div></div></div></div></div>' +
+      '<div class="m-sec r"><div class="m-box">업종 메뉴 링크: <b>coptSvcSubRn.jdo?mnuId=99</b> + 암호화 index</div>' + B(5) + '</div>');
+  },
+  'PC-02': function () {
+    return moFrame('이제너두 복리후생관 · 임직원등록', XA,
+      '<div class="m-hd"><span class="bk">‹</span><span class="lg">임직원등록(회원가입)</span></div>' +
+      '<div class="m-sec"><div class="m-box r" style="background:#eef3ff;border-color:#cfdcff">' + B(1) + '공단에서 처음 들어오면 <b>최초 1회 반드시</b> 가입합니다.</div>' +
+      '<div style="margin-top:10px" class="r"><span class="m-chip">소속 고객사: <b>' + MO_CUST + '</b> (자동 지정)</span>' + B(3, 'rt') + '</div>' +
+      '<div class="m-step r" style="margin-top:14px">' + B(2) + '<span class="on">약관 동의</span><span class="on">사원번호</span><span>본인인증</span></div>' +
+      '<div class="m-chk on"><i></i><b>모두 동의</b></div><div class="m-chk on"><i></i>이용약관 (필수)</div><div class="m-chk on"><i></i>개인정보 수집·이용 (필수)</div><div class="m-chk"><i></i>혜택 정보 수신 (선택)</div>' +
+      '<div class="m-lb">사원번호 *</div><div class="m-in">사원번호 입력</div><div class="m-chk on" style="border:0"><i></i>만 14세 이상입니다 *</div>' +
+      '<div class="m-lb r">본인인증 *' + B(4, 'rt') + '</div><div style="display:flex;gap:6px;margin-top:6px"><span class="m-btn ln" style="padding:10px">휴대폰</span><span class="m-btn ln" style="padding:10px">카드</span><span class="m-btn ln" style="padding:10px">i-PIN</span></div>' +
+      '<div class="m-ann">기존 회원 검증 없이 가입 진행 (검증은 온누리시장만)</div></div>' +
+      '<div class="m-fix"><div class="m-btn act r"' + A('가입 완료') + '>가입 완료' + B(5) + '</div></div>');
+  },
+  'PC-03': function () {
+    return moFrame('이제너두 복리후생관 · ' + MO_CUST, XA,
+      '<div class="m-hd"><span class="lg r" style="color:' + XA + '">' + MO_CUST + ' 복리후생관' + B(2) + '</span><span class="sp"></span><span style="font-size:11px;color:#52525b">홍*동님</span></div>' +
+      '<div class="m-sch" style="--b:' + XA + '">검색어를 입력하세요</div>' +
+      '<div class="m-sec r">' + B(1) + '<div class="m-ban" style="background:linear-gradient(135deg,#2b59c3,#6d8ff0)">' + MO_CUST + ' 임직원 전용 혜택<small>회원가입 완료 / 자동 로그인 후 바로 진입</small></div></div>' +
+      '<div class="m-sec"><div class="m-grid"><span><i>🛍</i>쇼핑</span><span><i>✈️</i>여행</span><span><i>🎫</i>문화</span>' +
+      '<span class="act r m-dash" style="border-radius:10px"' + A('건강관리 메뉴') + '><i>🩺</i><b style="color:#e5202e">건강관리</b>' + B(3, 'rt') + '</span>' +
+      '<span><i>🎁</i>선물</span><span><i>🏨</i>숙박</span><span><i>📚</i>교육</span><span><i>➕</i>더보기</span></div>' +
+      '<div class="m-ann" style="text-align:center">건강관리 → 「해당 제휴 사이트로 이동 중」 안내 후 헬스케어로 자동 이동 · 자동 로그인</div></div>' +
+      '<div class="m-sec"><h3>오늘의 추천</h3><div class="m-prods"><div class="m-prod"><div class="im">🍎</div><p>사과 5kg</p><b><em>20%</em>29,900원</b></div><div class="m-prod"><div class="im">🥩</div><p>한우 선물세트</p><b><em>15%</em>89,000원</b></div></div></div>' + onTab().replace(/장바구니/, '장바구니'));
+  },
+  'PC-05': function () {
+    return moFrame('헬스케어(제휴사) · 게이트', HC,
+      '<div class="m-hd"><span class="lg" style="color:' + HC + '">Total Health Care</span><span class="sp"></span><span class="m-chip r" style="background:' + HC + '"><b style="color:#fff">' + MO_CUST + '</b> 로그인' + B(4, 'rt') + '</span></div>' +
+      '<div class="m-sec"><h3 style="text-align:center;margin:10px 0 14px">Total Health Care Service</h3>' +
+      '<div class="m-box r" style="background:#eaf6f7;border-color:#bfe5e8;padding:16px">' + B(1) + '<b style="font-size:15px">개인결제 (건강검진)</b><p style="margin:6px 0 12px;color:#52525b">부모·가족·지인 모두 기업검진과 동일한 우대 혜택</p>' +
+      '<div class="m-btn act r" style="background:' + HC + '"' + A('건강검진 바로가기') + '>바로가기 →' + B(3) + '</div></div>' +
+      '<div class="m-box r" style="margin-top:12px;background:#fff8ec;border-color:#f3dfb8;padding:16px">' + B(2) + '<b style="font-size:15px">개인결제 (예방접종)</b><p style="margin:6px 0 12px;color:#52525b">부모·가족·지인 모두 필수 예방접종 우대 혜택</p><div class="m-btn ln">바로가기 →</div></div></div>');
+  },
+  'PC-06': function () {
+    return moFrame('헬스케어(제휴사) · 종합건강검진', HC,
+      '<div class="m-hd"><span class="lg" style="color:' + HC + '">종합건강검진 서비스</span><span class="sp"></span><span class="m-chip r" style="background:' + HC + '">나의 예약 현황' + B(5, 'rt') + '</span></div>' +
+      '<div class="m-sec r">' + B(1) + '<div class="m-ban" style="background:linear-gradient(135deg,#0f9aa3,#53c6c9)">좋은 종합건강검진,<br>좋은 가격에, 좋은 사람과<small>게이트 「바로가기」 또는 공단 복지몰에서 직행(리다이렉션 O)</small></div></div>' +
+      '<div class="m-sec"><div class="m-box r" style="margin-bottom:10px">' + B(2) + '<b>"임직원 가격"</b><p style="margin:4px 0 0;color:#52525b">기업 임직원에게 제공되는 특별한 가격</p></div>' +
+      '<div class="m-box r" style="margin-bottom:10px">' + B(3) + '<b>"가족도, 지인도"</b><p style="margin:4px 0 0;color:#52525b">임직원 본인은 물론 가족·지인도 동일 가격</p></div>' +
+      '<div class="m-box r">' + B(4) + '<b>"내 집 앞 병원"</b><p style="margin:4px 0 0;color:#52525b">전국 300여 병원 중 편한 병원 선택</p></div></div>' +
+      '<div class="m-fix"><div class="m-btn" style="background:' + HC + '">검진 예약하기</div></div>');
+  }
+};
+
+/* ── MO 실화면 이미지 (사용자 제공 캡처, 2026-12-10) ── */
+function moImg(file, addr, brand, pts, hots) {
+  var h = '<div class="shot-m r"><img src="sb_img/' + file + '" alt="" style="width:100%;display:block">' +
+    (hots || []).map(function (x) { return '<div class="hot" data-hk="' + (x[1] || 'btn') + '" data-lb="' + x[0] + '" style="left:' + x[2][0] + '%;top:' + x[2][1] + '%;width:' + x[2][2] + '%;height:' + x[2][3] + '%"></div>'; }).join('') +
+    pts.map(function (p, i) { return p ? '<b class="sbm" data-n="' + (i + 1) + '" style="left:' + (p[0] * 100) + '%;top:' + (p[1] * 100) + '%">' + (i + 1) + '</b>' : ''; }).join('') + '</div>';
+  return moFrame(addr, brand, h).replace('MO 화면은 PC 화면·정책 기준으로 재구성한 목업입니다 (실화면 캡처 아님)', 'MO 실화면 캡처 · ' + file);
+}
+MO['PC-03'] = function () {
+  return moImg('mo_03_복리후생관메인.png', '이제너두 복리후생관 · ' + MO_CUST, XA,
+    [[0.12, 0.11], [0.06, 0.03], [0.79, 0.6]],
+    [['건강검진 할인예약', 'btn', [77.5, 59.3, 15, 8.5]]]);
+};
+MO['PC-03'].src = 'mo_03_복리후생관메인.png';
+MO['PC-05'] = function () {
+  return moImg('mo_05_헬스케어게이트.png', '헬스케어(제휴사) · 게이트', HC,
+    [[0.05, 0.185], [0.05, 0.365], [0.84, 0.235], [0.93, 0.03]],
+    [['개인결제(건강검진) 바로가기', 'btn', [3.8, 17.4, 92.4, 16.9]]]);
+};
+MO['PC-05'].src = 'mo_05_헬스케어게이트.png';
+MO['PC-06'] = function () {
+  return moImg('mo_06_종합건강검진.png', '헬스케어(제휴사) · 종합건강검진 서비스', HC,
+    [[0.24, 0.075], [0.55, 0.385], [0.06, 0.6], [0.55, 0.79], [0.33, 0.285]], []);
+};
+MO['PC-06'].src = 'mo_06_종합건강검진.png';
+
+/* ── 공단 복지몰 MO 실화면 (메인 → ☰ 전체메뉴), 2026-12-10 ── */
+var GW_MAIN = 'mo_01_공단복지몰메인.png', GW_MENU = 'mo_01_공단복지몰메뉴.png';
+// 이미지 y1~y2 구간(400×944 기준)만 잘라 보여주기, marks: [[번호, x%, y(px)]]
+function slice(file, y1, y2, marks, extra) {
+  var h = y2 - y1;
+  return '<div class="sl" style="aspect-ratio:400/' + h + '"><img src="sb_img/' + file + '" alt="" style="top:' + (-y1 / h * 100) + '%;height:' + (944 / h * 100) + '%">' +
+    (marks || []).map(function (m) { return '<b class="sbm" data-n="' + m[0] + '" style="left:' + m[1] + '%;top:' + ((m[2] - y1) / h * 100) + '%">' + m[0] + '</b>'; }).join('') + (extra || '') + '</div>';
+}
+function hotPct(lb, hk, r) { return '<div class="hot" data-hk="' + hk + '" data-lb="' + lb + '" style="left:' + r[0] + '%;top:' + r[1] + '%;width:' + r[2] + '%;height:' + r[3] + '%"></div>'; }
+function gwMain(n) {
+  return moFrame('gwp.or.kr · 메인 (mobileYn=Y)', GWP, '<div class="shot-m r"><img src="sb_img/' + GW_MAIN + '" alt="" style="width:100%;display:block">' +
+    hotPct('전체메뉴 ☰', 'menu', [85, 7, 11, 4]) + '<b class="sbm" data-n="' + n + '" style="left:85%;top:8%">' + n + '</b></div>')
+    .replace('MO 화면은 PC 화면·정책 기준으로 재구성한 목업입니다 (실화면 캡처 아님)', 'MO 실화면 캡처 · ' + GW_MAIN + ' — ☰ 눌러 전체메뉴 열기');
+}
+function subRow(t, o) { o = o || {}; return '<div class="gsub' + (o.cls ? ' ' + o.cls : '') + '"' + (o.attr || '') + '>' + t + (o.b || '') + '</div>'; }
+function gwMenu(inner) {
+  return moFrame('gwp.or.kr · 전체메뉴', GWP, '<div class="shot-m r">' + inner + '</div>')
+    .replace('MO 화면은 PC 화면·정책 기준으로 재구성한 목업입니다 (실화면 캡처 아님)', 'MO 실화면 캡처 · ' + GW_MENU + ' — 회색 하위 메뉴 중 빨간 항목은 신규 등록(안)');
+}
+var closeHot = hotPct('전체메뉴 닫기 ✕', 'menu', [85, 0, 11, 100]);
+MO['PC-01-HC'] = function (st) {
+  if (!st.moMenu) return gwMain(1);
+  return gwMenu(
+    slice(GW_MENU, 0, 478, [[1, 40, 447]], '<div class="hot" data-hk="menu" data-lb="전체메뉴 닫기 ✕" style="left:85%;top:12%;width:11%;height:8%"></div>') +
+    '<div class="r">' + subRow('의료 플랫폼 (3)') + subRow('병원 (11)') + subRow('(검진) 서울/경기/인천 (24) ▾', { cls: 'on', b: B(2, 'rt') }) +
+    subRow('이제너두 헬스케어 <span class="m-new">안</span><small>종합건강검진 · 임직원가</small>', { cls: 'l2 new act r', attr: A('이제너두 헬스케어', 'gw:hc'), b: B(4) + B(5, 'rt') }) +
+    subRow('옴니케어 (KMI한국의학연구소)', { cls: 'l2' }) + subRow('한국건강관리협회', { cls: 'l2' }) + subRow('… 외 22곳', { cls: 'l2' }) +
+    subRow('(검진) 세종/대전/충청 (4) ▸') + subRow('(검진) 대구/경북 · 광주/전북 · 강원 · 부산/경남/울산 · 제주 ▸') + '</div>' +
+    slice(GW_MENU, 478, 597, [[3, 40, 567]]) + slice(GW_MENU, 752, 944));
+};
+MO['PC-01-HC'].src = GW_MAIN + ' / ' + GW_MENU;
+
+
+/* ── 온누리시장 MO (서비스 화면 안내(안) 수정본 이미지, 2026-12-10) ── */
+var ONPDF = '서비스 화면 안내(안) 수정본';
+MO['PC-01-ON'] = function (st) {
+  if (!st.moMenu) return gwMain(1);
+  return gwMenu(
+    slice(GW_MENU, 0, 236, [], '<div class="hot" data-hk="menu" data-lb="전체메뉴 닫기 ✕" style="left:85%;top:28%;width:11%;height:20%"></div>') +
+    slice(GW_MENU, 236, 297, [[2, 62, 266]]) +
+    '<div class="r">' + subRow('SSG.COM · LF몰 · 퍼스트복지몰 · 11번가', { cls: 'l2' }) + subRow('포인트샵 · 까사미아 · 특가몰 · 우체국쇼핑몰', { cls: 'l2' }) + subRow('온누리팔도시장 · e제주몰 · 동반성장몰 …', { cls: 'l2' }) +
+    subRow('온누리시장 <span class="m-new">NEW</span><small>공무원연금공단 회원 전용관으로 연결 (신규 등록 안)</small>', { cls: 'l2 new act r', attr: A('온누리시장', 'gw:on'), b: B(1, 'rt') }) +
+    subRow('공단 → 온누리: 회원 ID·이름 전달 (SSO)', { cls: 'l2 r', b: B(3, 'rt') }) + subRow('가입·구매 실적 공단 채널 구분 집계', { cls: 'l2 r', b: B(4, 'rt') }) + '</div>' +
+    slice(GW_MENU, 297, 944));
+};
+MO['PC-01-ON'].src = GW_MAIN + ' / ' + GW_MENU + ' (온라인쇼핑몰 하위 온누리시장은 신규 등록 안)';
+MO['ON-01'] = function (st) { return moImg(st && st.cs === 'on_member' ? 'mo_on_01_전용관_m.png' : 'mo_on_01_전용관.png', 'onnuri-mall.co.kr/geps', ON, [[0.35, 0.028], [0.04, 0.09], [0.04, 0.165], [0.04, 0.236], [0.04, 0.337], [0.04, 0.462], [0.04, 0.512], [0.04, 0.918], [0.04, 0.965]], [['온누리시장 전체보기', 'btn', [4, 96.7, 92, 2.2]], ['상품 카드 → 상품 상세', 'go:ON-03', [4, 51.3, 45, 12.4]]]); };
+MO['ON-02'] = function () { return moImg('mo_on_02_메인.png', 'www.onnuri-mall.co.kr', ON, [[0.5, 0.3], [0.02, 0.07], [0.24, 0.07], [0.05, 0.76]], [['로고 (회원 전용관)', 'hs', [1.5, 7.9, 20, 3]], ['상품 선택', 'btn', [5.6, 75.4, 45, 17.3]]]); };
+MO['ON-03'] = function () { return moImg('mo_on_03_상세.png', 'onnuri-mall.co.kr/goods', ON, [[0.05, 0.62], [0.05, 0.82], [0.66, 0.91]], [['구매하기', 'btn', [66.5, 92.1, 28.8, 5.5]]]); };
+MO['ON-04'] = function () { return moImg('mo_on_04_로그인.png', 'onnuri-mall.co.kr/member', ON, [[0.05, 0.15], [0.05, 0.43], [0.7, 0.71]], [['회원가입', 'btn', [70, 73.6, 15.6, 4]]]); };
+MO['ON-07'] = function () { return moImg('mo_on_07_주문결제.png', 'onnuri-mall.co.kr/order', ON, [[0.03, 0.06], [0.03, 0.62], [0.03, 0.52], [0.85, 0.06]], [['결제수단 선택 · 결제하기', 'btn', [2, 57, 96, 30]]]); };
+MO['ON-01'].src = 'mo_on_01_전용관.png (온누리시장 게이트페이지 디자인 시안 MO · 2026-12-10)'; MO['ON-02'].src = 'mo_on_02_메인.png (' + ONPDF + ' p14)';
+MO['ON-03'].src = 'mo_on_03_상세.png (' + ONPDF + ' p15)'; MO['ON-04'].src = 'mo_on_04_로그인.png (' + ONPDF + ' p15)'; MO['ON-07'].src = 'mo_on_07_주문결제.png (' + ONPDF + ' p16)';
+MO['ON-05'] = function (st) {
+  var link = st.cs === 'on_link';
+  return moFrame('onnuri-mall.co.kr/join', ON,
+    '<div class="m-hd"><span class="bk">‹</span><span class="lg">회원가입</span></div>' +
+    '<div class="m-sec"><div class="m-box r" style="background:#e9f7ef;border-color:#bfe6cd;color:#17633a;font-weight:700">' + B(1) + '공무원연금공단 회원으로 가입합니다 (최초 1회)</div>' +
+    '<div class="m-step" style="margin-top:14px"><span class="on">① 약관 동의</span><span class="on">② 본인인증</span><span' + (link ? '' : ' class="on"') + '>③ 정보 입력</span></div>' +
+    '<div class="m-lb r">② 휴대폰 본인인증 (CI 값 확인)' + B(2, 'rt') + '</div><div class="m-in ro">010-****-5678 · 인증 완료</div>' +
+    (link
+      ? '<div class="m-box r" style="margin-top:6px;background:#fdecee;border-color:#f6c2c9;color:#b4232f;font-size:11.5px">' + B(3, 'rt') + '! 기존 가입 여부 확인 (CI) — 이미 가입된 회원 (케이스 ①~③ 온누리시장 · KT멤버십 · POBA누리) → 기 회원 안내</div>' +
+        '<div class="m-btn act" style="margin-top:12px;background:' + ON + '"' + A('다음 (기 회원 안내)') + '>다음</div>' +
+        '<div class="m-lb r" style="opacity:.4">③ 정보 입력' + B(4, 'rt') + '</div><div class="m-in" style="opacity:.4">기존 회원은 입력 없음</div>'
+      : '<div class="m-box r" style="margin-top:6px;background:#f3f8ff;border-color:#cfe0fb;color:#1d4fa3;font-size:11.5px">' + B(3, 'rt') + '✓ 기존 가입 여부 확인 (CI) — 온누리시장 · KT멤버십 · POBA누리 가입 이력 없음 → 신규 회원 가입</div>' +
+        '<div class="m-lb r">③ 이름 · 아이디 (공단 제공 값 자동입력)' + B(4, 'rt') + '</div><div class="m-in ro">홍*동</div><div class="m-in ro">gp1234***</div>' +
+        '<div class="m-lb">비밀번호</div><div class="m-in">••••••••</div><div class="m-lb">소속</div><div class="m-in ro">공무원연금공단</div>') + '</div>' +
+    (link ? '<div class="m-fix"><div class="m-btn r" style="background:#a1a1aa">가입 완료 (기존 회원 해당 없음)' + B(5) + '</div></div>' : '<div class="m-fix"><div class="m-btn act r" style="background:' + ON + '"' + A('가입 완료') + '>가입 완료' + B(5) + '</div></div>'));
+};
+MO['ON-06'] = function () {
+  return moFrame('onnuri-mall.co.kr/join (기 회원 안내)', ON,
+    '<div class="m-hd"><span class="bk">‹</span><span class="lg">회원가입</span></div>' +
+    '<div class="m-sec" style="background:rgba(40,48,64,.62);min-height:640px;display:flex;align-items:center"><div style="background:#fff;border-radius:14px;padding:20px 16px;width:100%;text-align:center">' +
+    '<div style="font-weight:700;color:#666">알림</div><div class="r" style="font-size:15px;font-weight:600;line-height:1.6;margin:18px 0 10px">' + B(1) + '이미 <span style="color:#1d4fa3">온누리시장의</span> 회원으로<br>가입되어 있습니다.</div>' +
+    '<div class="r" style="font-size:16px;font-weight:700;color:#1d4fa3">' + B(2) + '기존 ID “onnuri_h***”</div>' +
+    '<div class="m-btn act r" style="margin:22px auto 0;width:110px;background:#fff;color:#333;border:1px solid #cfd3db"' + A('확인 (기존 ID로 이용)') + '>확인' + B(3) + '</div>' +
+    '<p style="margin:14px 0 0;font-size:11px;color:#71717a">[가입처] 온누리시장 / KT멤버십 / POBA누리 — 실제 가입 서비스명 표시</p></div></div>');
+};
+
+var BY = {}; D.SCREENS.forEach(function (s) { BY[s.id] = s; });
+var CASES = {
+  join:      { svc: 'hc', name: '1-1 비회원', flow: ['PC-01-HC', 'PC-02', 'PC-03', 'PC-05', 'PC-06'] },
+  noredir:   { svc: 'hc', name: '1-2 회원 · 리다이렉션 X', flow: ['PC-01-HC', 'PC-03', 'PC-05', 'PC-06'] },
+  redir:     { svc: 'hc', name: '1-3 회원 · 리다이렉션 O', flow: ['PC-01-HC', 'PC-06'] },
+  on_join:   { svc: 'on', name: '2-1 신규 회원', flow: ['PC-01-ON', 'ON-01', 'ON-02', 'ON-03', 'ON-04', 'ON-05', 'ON-07'] },
+  on_link:   { svc: 'on', name: '2-2 기존 가입 회원', flow: ['PC-01-ON', 'ON-01', 'ON-02', 'ON-03', 'ON-04', 'ON-05', 'ON-06', 'ON-07'] },
+  on_member: { svc: 'on', name: '2-3 로그인 회원', flow: ['PC-01-ON', 'ON-01', 'ON-02', 'ON-03', 'ON-07'] }
+};
+// 탭 → 레일 구성 [그룹명, [화면ID, sub?]]
+var TABS = {
+  ov: { name: '개요', rail: function () { return [['플로우 개요', [['OV-01'], ['OV-02'], ['OV-03']]], ['회원 이동 순서도', [['OV-04'], ['OV-05']]]]; } },
+  sb: { name: 'SB', rail: function () { return st.svc === 'hc'
+      ? [['공단 진입', [['PC-01-HC']]], ['이제너두 복리후생관', [['PC-02'], ['PC-03']]], ['헬스케어 (제휴사)', [['PC-05'], ['PC-06']]]]
+      : [['공단 진입', [['PC-01-ON']]], ['회원 전용관 · 쇼핑', [['ON-01'], ['ON-02'], ['ON-03']]], ['구매 · 회원가입', [['ON-04', 1], ['ON-05', 1], ['ON-06', 1], ['ON-07']]]]; } },
+  qa: { name: '확인 요청', alert: 1, rail: function () { return [['확인 요청 사항', [['QA-01'], ['QA-02']]]]; } }
+};
+var COUNT = { ov: 5, sb: 13, qa: 5 };
+var st = { tab: 'sb', svc: 'hc', cs: 'join', page: 'PC-01-HC', mark: true, zoom: 'fit', dev: 'pc' };
+function $(s) { return document.querySelector(s); }
+function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function short(id) { return BY[id].name.split(' — ')[0].split(' (')[0].replace('「', '').replace('」', ''); }
+function inFlow(id, k) { return CASES[k || st.cs].flow.indexOf(id) > -1; }
+function casesOf(id) { return Object.keys(CASES).filter(function (k) { return inFlow(id, k); }); }
+
+function renderTabs() {
+  $('#tabs').innerHTML = Object.keys(TABS).map(function (k) {
+    return '<button data-tab="' + k + '" class="' + (st.tab === k ? 'on ' : '') + (TABS[k].alert ? 'alert' : '') + '">' + TABS[k].name + ' <i>' + COUNT[k] + '</i></button>';
+  }).join('');
+}
+function renderRail() {
+  var h = '<div class="rtab"><button data-dev="pc" class="' + (st.dev === 'pc' ? 'on' : '') + '">PC</button><button data-dev="mo" class="' + (st.dev === 'mo' ? 'on' : '') + '">MO</button></div>';
+  h += st.tab === 'sb' ? '<div class="rtab"><button data-svc="hc" class="' + (st.svc === 'hc' ? 'on' : '') + '">헬스케어</button><button data-svc="on" class="' + (st.svc === 'on' ? 'on' : '') + '">온누리시장</button></div>' : '';
+  TABS[st.tab].rail().forEach(function (g) {
+    h += '<h4>' + g[0] + '</h4>' + g[1].map(function (x) {
+      var id = x[0], d = BY[id], cls = 'it' + (x[1] ? ' sub' : '') + (id === st.page ? ' on' : '') + (st.tab === 'sb' && !inFlow(id) ? ' off' : '');
+      return '<button class="' + cls + '" data-go="' + id + '"><b>' + esc(short(id)) + '</b><em>' + d.items.length + '</em><i>' + id + '</i></button>';
+    }).join('');
+  });
+  $('#rail').innerHTML = h;
+}
+function renderStbar() {
+  var d = BY[st.page], h = '<span class="stl">' + d.id + ' ' + esc(short(d.id)) + ' · 케이스</span>';
+  if (st.tab === 'sb') {
+    var cs = casesOf(d.id);
+    h += Object.keys(CASES).filter(function (k) { return CASES[k].svc === st.svc; }).map(function (k) {
+      return '<button class="st' + (k === st.cs ? ' on' : '') + '" data-cs="' + k + '"' + (cs.indexOf(k) < 0 ? ' disabled title="이 케이스에서는 거치지 않는 화면"' : '') + '>' + CASES[k].name + '</button>';
+    }).join('');
+    var f = CASES[st.cs].flow, i = f.indexOf(st.page);
+    h += '<button class="hintbtn" id="hintbtn">👆 클릭 가능한 버튼 보기</button>';
+    h += '<div class="nav"><button id="prev"' + (i <= 0 ? ' disabled' : '') + '>◀</button>' + (i > -1 ? (i + 1) + ' / ' + f.length : '–') + '<button id="next"' + (i < 0 || i === f.length - 1 ? ' disabled' : '') + '>▶</button></div>';
+  } else {
+    h = '<span class="stl">' + d.id + ' ' + esc(short(d.id)) + '</span>';
+  }
+  $('#stbar').innerHTML = h;
+}
+function nextOf(id) { var f = CASES[st.cs].flow, i = f.indexOf(id); return i > -1 && i < f.length - 1 ? f[i + 1] : null; }
+function hots(file) {
+  return (D.HOT[file.replace('.png', '')] || []).map(function (h) {
+    var r = h.r, lb = h.t || (h.k === 'hs' ? '강조 영역' : '버튼');
+    return '<div class="hot" data-hk="' + h.k + '" data-lb="' + esc(lb) + '" style="left:' + r[0] + '%;top:' + r[1] + '%;width:' + r[2] + '%;height:' + r[3] + '%"></div>';
+  }).join('');
+}
+function target(k) { // 클릭 시 이동할 화면
+  if (k === 'menu') return { menu: 1 };
+  if (k.indexOf('go:') === 0) return { id: k.slice(3) };
+  if (k === 'gw:hc' || k === 'gw:on') { var sv = k.slice(3); if (sv !== st.svc) return { svc: sv, id: sv === 'hc' ? 'PC-01-HC' : 'PC-01-ON', note: '서비스 전환' }; }
+  var n = nextOf(st.page); return n ? { id: n } : null;
+}
+function mk(p, n) { return '<b class="sbm" data-n="' + n + '" style="left:' + (p[0] * 100).toFixed(1) + '%;top:' + (p[1] * 100).toFixed(1) + '%">' + n + '</b>'; }
+function table(head, rows) { return '<table><tr>' + head.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>' + rows.join('') + '</table>'; }
+function renderScreen() {
+  var d = BY[st.page], h = '', sc = $('#screen'), natural = 890;
+  var mo = st.dev === 'mo' && MO[d.id];
+  sc.classList.toggle('mo', !!mo);
+  if (mo) {
+    sc.innerHTML = MO[d.id](st); sc.style.width = '100%'; sc.style.maxWidth = 'none';
+    sc.querySelector('.device').style.zoom = st.zoom === 'fit' ? '' : st.zoom;
+    $('#stage').classList.toggle('nomark', !st.mark); $('#stage').scrollTop = 0; return;
+  }
+  if (d.url) h += '<div class="urlbar">' + esc(d.url) + '</div>';
+  if (d.type === 'img') {
+    var fl = d.fileM && st.cs === 'on_member' ? d.fileM : d.file;
+    h += '<div class="shot"><img src="sb_img/' + fl + '" alt="">' + hots(fl) + (d.pts || []).map(function (p, i) { return p ? mk(p, i + 1) : ''; }).join('') + '</div>';
+  } else if (d.type === 'pair') {
+    var pick = d.id === 'ON-01' ? (st.cs === 'on_member' ? 1 : 0) : (st.cs === 'on_link' ? 1 : 0);
+    h += d.files.map(function (f, i) {
+      if (i !== pick) return '';
+      return '<div class="cap">' + esc(d.caps[i]) + '</div><div class="shot"><img src="sb_img/' + f + '" alt="">' + hots(f) + d.pts.map(function (p, k) { return p[0] === i ? mk([p[1], p[2]], k + 1) : ''; }).join('') + '</div>';
+    }).join('');
+  } else if (d.type === 'cases') {
+    natural = 980;
+    h += '<div class="doc">' + table(['서비스', '케이스', '화면 흐름', '화면ID'], D.CASE_ROWS.map(function (r, i) {
+      return '<tr>' + (r[0] ? '<td rowspan="3" class="b">' + r[0] + '<b class="sbm inl" data-n="' + (i ? 2 : 1) + '">' + (i ? 2 : 1) + '</b></td>' : '') + '<td class="b">' + r[1] + '</td><td class="l">' + r[2] + '</td><td>' + r[3] + '</td></tr>';
+    })) + '</div>';
+  } else if (d.type === 'flow') {
+    natural = 980;
+    h += '<div class="doc fdoc">' + d.svg + '<p class="src">화면 박스 클릭 → SB 탭 해당 화면·케이스로 이동</p></div>';
+  } else if (d.type === 'qa') {
+    natural = 980;
+    h += '<div class="doc">' + table(['No', '항목', '확인 요청 내용', '관련 화면'], D.QA.map(function (r) { return '<tr><td class="b red">' + r[0] + '</td><td class="b">' + r[1] + '</td><td class="l">' + r[2] + '</td><td>' + r[3] + '</td></tr>'; })) + '</div>';
+  } else if (d.type === 'region') {
+    natural = 980;
+    h += '<div class="doc"><p class="cmp"><b>공무원연금복지몰 · 건강관리</b> (검진) 지역: 서울/경기/인천, 세종/대전/충청 … 권역 묶음<br><b>헬스케어 · 검진상품</b> 지역/가격대: 시·도 단위 선택 (예: 서울특별시)</p>' +
+      table(['공단 (검진) 권역', '공단 검진 업체 수', '헬스케어 시·도 매핑(안)'], D.REGION.map(function (r, k) { return '<tr class="' + (k === 7 ? 'red' : '') + '"><td>' + r[0] + '</td><td>' + r[1] + '</td><td class="l">' + r[2] + '</td></tr>'; })) +
+      '<p class="src">출처: 프로젝트MD/공무원연금공단/공무원연금복지몰 메뉴구조.md (2026-12-08 분석)</p></div>';
+  }
+  sc.innerHTML = h;
+  var tall = d.id === 'ON-01' ? 0.55 : d.id === 'OV-05' ? 0.72 : d.id === 'OV-04' ? 0.85 : 1;
+  sc.style.width = st.zoom === 'fit' ? Math.round(tall * 100) + '%' : Math.round(natural * tall * st.zoom) + 'px';
+  sc.style.maxWidth = st.zoom === 'fit' ? '1280px' : 'none';
+  $('#stage').classList.toggle('nomark', !st.mark);
+  $('#stage').scrollTop = 0;
+}
+function renderPanel() {
+  var d = BY[st.page], n = d.items.length;
+  var h = '<h2>' + d.id + ' · ' + esc(short(d.id)) + (st.tab === 'sb' ? ' <small>› ' + CASES[st.cs].name + '</small>' : '') + '</h2>' +
+    '<p>화면의 빨간 번호 ↔ 아래 설명 연결 · 영역 ' + n + '개</p><dl class="pinfo">';
+  if (st.tab === 'sb') {
+    var f = CASES[st.cs].flow, i = f.indexOf(d.id);
+    h += '<dt>진입 조건</dt><dd>' + (i > 0 ? f[i - 1] + ' ' + esc(short(f[i - 1])) + ' 에서 이동' : i === 0 ? '공단 복지몰 로그인 상태 (출발 화면)' : '이 케이스에서는 거치지 않는 화면') + '</dd>';
+    h += '<dt>' + CASES[st.cs].name + ' 흐름</dt><dd class="chain">' + f.map(function (x) { return '<span class="' + (x === d.id ? 'on' : '') + '">' + x + '</span>'; }).join(' › ') + '</dd>';
+  } else {
+    h += '<dt>화면명</dt><dd>' + esc(d.name) + '</dd>';
+  }
+  $('#ph').innerHTML = h + '</dl>';
+  var b = '<div class="card"><div class="card-h"><span class="num p">P</span><b>페이지 공통</b></div><div class="card-b">' +
+    '<div class="sec"><div class="lb">대상</div><ul><li>' + esc(d.common || '-') + '</li></ul></div>' +
+    (d.path && d.path !== '-' ? '<div class="sec"><div class="lb">메뉴 경로</div><ul><li>' + esc(d.path) + '</li></ul></div>' : '') +
+    (st.dev === 'mo' && MO[d.id] && MO[d.id].src ? '<div class="sec"><div class="lb">Note</div><ul><li>MO 화면 이미지: ' + MO[d.id].src + ' (실화면 캡처)</li></ul></div>' : st.dev === 'mo' && MO[d.id] ? '<div class="sec"><div class="lb">Note</div><ul><li>MO 화면: PC 화면·정책 기준으로 재구성한 목업 (실화면 캡처 아님)</li><li>MO 실화면·앱 여부는 공단·제휴사 확인 후 교체</li></ul></div>' : d.src ? '<div class="sec"><div class="lb">Note</div><ul><li>화면 이미지: ' + esc(d.src) + '</li></ul></div>' : '') + '</div></div>';
+  d.items.forEach(function (it, i) {
+    var parts = it[1].split(/ \/ (?=\d-\d|[①②③])/);
+    b += '<div class="card" data-ref="' + (i + 1) + '"><div class="card-h"><span class="num">' + (i + 1) + '</span><b>' + esc(it[0]) + '</b></div><div class="card-b">' +
+      '<div class="sec"><div class="lb">Description</div><ul>' + parts.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div></div></div>';
+  });
+  if (d.chk) b += '<div class="card"><div class="card-h"><span class="num q">?</span><b>확인 필요</b><span class="fk ck">확인필요</span></div><div class="card-b"><div class="sec red"><ul>' +
+    d.chk.split(' · ').map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div></div></div>';
+  $('#pb').innerHTML = b; $('#pb').scrollTop = 0;
+}
+function render() { renderTabs(); renderRail(); renderStbar(); renderScreen(); renderPanel(); location.hash = st.tab + '/' + st.page + '/' + (st.tab === 'sb' ? st.cs : '-') + '/' + st.dev; }
+function go(id) {
+  st.page = id; st.moMenu = false;
+  if (st.tab === 'sb' && !inFlow(id)) { var c = casesOf(id); if (c.length) st.cs = c[0]; }
+  render();
+}
+document.addEventListener('click', function (e) {
+  var t;
+  if ((t = e.target.closest('[data-tab]'))) { st.tab = t.dataset.tab; st.page = TABS[st.tab].rail()[0][1][0][0]; if (st.tab === 'sb') st.page = CASES[st.cs].flow[0]; return render(); }
+  if ((t = e.target.closest('[data-svc]'))) { st.svc = t.dataset.svc; st.cs = st.svc === 'hc' ? 'join' : 'on_join'; st.page = CASES[st.cs].flow[0]; return render(); }
+  if ((t = e.target.closest('[data-fgo]'))) { var fg = t.dataset.fgo.split('|'); st.tab = 'sb'; st.cs = fg[1]; st.svc = CASES[fg[1]].svc; return go(fg[0]); }
+  if ((t = e.target.closest('[data-go]'))) return go(t.dataset.go);
+  if ((t = e.target.closest('[data-cs]'))) { st.cs = t.dataset.cs; return render(); }
+  if ((t = e.target.closest('[data-dev]'))) { st.dev = t.dataset.dev; st.moMenu = false; return render(); }
+  if ((t = e.target.closest('.hot, .act'))) {
+    var g = target(t.dataset.hk);
+    tipHide();
+    if (g && g.menu) { st.moMenu = !st.moMenu; renderScreen(); return toast(st.moMenu ? '전체메뉴 열림 — 메뉴를 선택하세요' : '전체메뉴 닫힘'); }
+    if (!g) return toast('<b>' + t.dataset.lb + '</b><em>→</em>' + CASES[st.cs].name + ' 플로우 완료 ✔');
+    toast('<b>' + t.dataset.lb + '</b><em>→</em>' + g.id + ' ' + esc(short(g.id)) + (g.note ? ' (' + g.note + ')' : ''));
+    if (g.svc) { st.svc = g.svc; st.cs = g.svc === 'hc' ? 'join' : 'on_join'; }
+    return setTimeout(function () { go(g.id); }, 350);
+  }
+  if (e.target.closest('#hintbtn')) { document.querySelectorAll('.hot, .act').forEach(function (x) { x.classList.remove('hint'); void x.offsetWidth; x.classList.add('hint'); }); return; }
+  if ((t = e.target.closest('.sbm'))) { var c = document.querySelector('.card[data-ref="' + t.dataset.n + '"]'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  var f = CASES[st.cs].flow, i = f.indexOf(st.page);
+  if (e.target.closest('#prev') && i > 0) go(f[i - 1]);
+  if (e.target.closest('#next') && i > -1 && i < f.length - 1) go(f[i + 1]);
+  if (e.target.closest('#full')) { document.body.classList.toggle('full'); }
+  if (e.target.closest('#dl')) { e.preventDefault(); var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html' })); a.download = document.title + '.html'; a.click(); }
+});
+$('#mk').addEventListener('change', function () { st.mark = this.checked; renderScreen(); });
+$('#zoom').addEventListener('change', function () { st.zoom = this.value === 'fit' ? 'fit' : +this.value; renderScreen(); });
+var tt;
+function toast(h) { var el = $('#toast'); el.innerHTML = h; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { el.classList.remove('on'); }, 1800); }
+function tipHide() { $('#tip').style.display = 'none'; }
+document.addEventListener('mousemove', function (e) {
+  var t = e.target.closest('.hot, .act'), tip = $('#tip');
+  if (!t) return tipHide();
+  var g = target(t.dataset.hk);
+  tip.innerHTML = '클릭 → ' + (g && g.menu ? (st.moMenu ? '전체메뉴 닫기' : '전체메뉴 열기') : g ? g.id + ' ' + esc(short(g.id)) : '플로우 완료') + '<small>' + t.dataset.lb + (g && g.note ? ' · ' + g.note : '') + '</small>';
+  tip.style.display = 'block'; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 16) + 'px';
+});
+function hit(n, on) { document.querySelectorAll('.sbm[data-n="' + n + '"], .card[data-ref="' + n + '"]').forEach(function (el) { el.classList.toggle('hit', on); }); }
+document.addEventListener('mouseover', function (e) { var t = e.target.closest('.sbm, .card[data-ref]'); if (t) hit(t.dataset.n || t.dataset.ref, true); });
+document.addEventListener('mouseout', function (e) { var t = e.target.closest('.sbm, .card[data-ref]'); if (t) hit(t.dataset.n || t.dataset.ref, false); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') document.body.classList.remove('full');
+  if (st.tab !== 'sb') return;
+  var f = CASES[st.cs].flow, i = f.indexOf(st.page);
+  if (e.key === 'ArrowRight' && i > -1 && i < f.length - 1) go(f[i + 1]);
+  if (e.key === 'ArrowLeft' && i > 0) go(f[i - 1]);
+});
+(function () { // #tab/page/case 복원
+  var p = location.hash.slice(1).split('/');
+  if (TABS[p[0]]) st.tab = p[0];
+  if (BY[p[1]]) st.page = p[1];
+  if (p[3] === 'mo' || p[3] === 'pc') st.dev = p[3];
+  if (CASES[p[2]]) { st.cs = p[2]; st.svc = CASES[p[2]].svc; }
+  else if (st.tab === 'sb') { var c = casesOf(st.page); if (c.length) { st.cs = c[0]; st.svc = CASES[c[0]].svc; } }
+})();
+render();
+</script>
+</body>
+</html>
