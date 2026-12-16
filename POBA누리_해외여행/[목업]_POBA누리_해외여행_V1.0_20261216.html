@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[목업] POBA누리 해외여행 이벤트 상품 기능개선</title>
+<meta name="claude:search" content="해외여행 이벤트 숙박 상품의 기획전, 상품 상세, 주문서, 주문 완료 화면을 담은 스토리보드(SB) 목업이다. 왼쪽 화면 목록과 PC/MO 전환으로 화면을 고르고, 빨간 번호 마커와 오른쪽 설명 카드로 기능을 확인한다. 버튼과 셀렉트박스를 눌러 상태 변화를 시연할 수 있는 화면설계서 뷰어 형식이다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --font:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  --ink:#1a1a1a; --ink2:#555; --ink3:#8a8a8a; --line:#e3e3e3; --line2:#f0f0f0;
+  --bg:#f4f5f7; --paper:#fff; --red:#e5202e; --dark:#18181b; --info:#2563eb;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);font-size:14px;overflow:hidden;word-break:keep-all}
+button{font-family:inherit;cursor:pointer}
+/* 상단 바 */
+.sbbar{height:56px;display:flex;align-items:center;gap:12px;padding:0 28px;background:#fff;border-bottom:1px solid var(--line2);color:#3f3f46}
+.sbbar .home{font-size:15px;font-weight:800;color:#0a0a0b;text-decoration:none;letter-spacing:-.2px}
+.sbbar .sep{width:1px;height:13px;background:#e4e4e7}
+.sbbar .code{font-size:12px;font-weight:700;color:#a1a1aa;letter-spacing:1.5px}
+.sbbar .nm{font-size:13.5px;font-weight:600}
+.sbbar .ver{font-size:11px;font-weight:700;color:#a1a1aa;letter-spacing:1px}
+.sbbar .dl{margin-left:auto;border:1px solid #e4e4e7;border-radius:4px;padding:7px 14px;font-size:12px;font-weight:700;color:#71717a;text-decoration:none;letter-spacing:.5px;background:#fff}
+.sbbar .dl:hover{color:#18181b;border-color:#18181b}
+/* 탭 바 */
+.tabbar{height:52px;display:flex;align-items:stretch;padding:0 28px;background:#fff;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:26px}
+.tabs button{position:relative;background:none;border:0;padding:0;font-size:13.5px;font-weight:700;color:#a1a1aa;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.tabs button i{font-style:normal;font-size:12px;font-weight:800;color:#71717a;background:#f4f4f5;padding:0 6px;border-radius:3px;line-height:16px}
+.tabs button:hover{color:#18181b}
+.tabs button.on{color:#0a0a0b}
+.tabs button.on i{color:#fff;background:#0a0a0b}
+.tabs button.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#0a0a0b}
+.tabs button.alert i{color:#e8381a;background:#fdf0ed}
+.ctrls{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:12px;color:#52525b;white-space:nowrap}
+.ctrls label{display:flex;gap:4px;align-items:center;cursor:pointer}
+.ctrls select{border:1px solid var(--line);border-radius:4px;padding:4px 6px;font-size:12px;background:#fff;font-family:inherit}
+.fullbtn{border:0;border-radius:4px;background:#0a0a0b;color:#fff;font-size:12px;font-weight:700;padding:7px 12px}
+/* 본문 */
+.view{display:flex;height:calc(100% - 108px)}
+.rail{width:210px;flex:none;background:#fff;border-right:1px solid var(--line);overflow:auto;padding:14px 10px 30px}
+.rtab{display:flex;background:#f4f4f5;border-radius:8px;padding:3px;margin-bottom:16px}
+.rtab button{flex:1;border:0;background:none;border-radius:6px;padding:6px 0;font-size:12.5px;font-weight:700;color:#71717a}
+.rtab button.on{background:#fff;color:#18181b;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.rail h4{margin:16px 10px 6px;font-size:12px;font-weight:800;color:#18181b;padding-bottom:6px;border-bottom:1px solid var(--line2)}
+.rail h4:first-of-type{margin-top:4px}
+.rail .it{width:100%;display:flex;align-items:center;gap:6px;border:0;background:none;border-radius:6px;padding:8px 10px;text-align:left}
+.rail .it b{flex:1;font-size:13.5px;font-weight:700;color:#27272a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail .it.sub b{padding-left:14px;position:relative}
+.rail .it.sub b:before{content:"└";position:absolute;left:0;color:#a1a1aa;font-weight:400}
+.rail .it em{font-style:normal;font-size:10.5px;font-weight:700;color:#52525b;background:#f4f4f5;border-radius:3px;padding:0 5px;line-height:15px}
+.rail .it i{font-style:normal;font-size:10px;font-weight:600;color:#a1a1aa;min-width:46px;text-align:right}
+.rail .it:hover{background:#f4f4f5}
+.rail .it.off b{color:#a1a1aa}
+.rail .it.on{background:#18181b}.rail .it.on b{color:#fff}.rail .it.on em{background:#3f3f46;color:#fff}
+.mid{flex:1;display:flex;flex-direction:column;min-width:0;background:#e9eaee}
+.stbar{min-height:50px;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 16px;background:rgba(233,234,238,.96);border-bottom:1px solid #dcdde2}
+.stbar .stl{font-size:12px;font-weight:800;color:#3f3f46;margin-right:6px}
+.stbar .st{border:1px solid #e4e4e7;background:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;color:#3f3f46}
+.stbar .st.on{background:#18181b;border-color:#18181b;color:#fff}
+.stbar .st:disabled{opacity:.4;cursor:default}
+.stbar .nav{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#52525b}
+.stbar .nav button{border:1px solid #d4d4d8;background:#fff;border-radius:4px;width:28px;height:28px;font-size:12px}
+.stbar .nav button:disabled{opacity:.35;cursor:default}
+.stage{flex:1;overflow:auto;position:relative;padding:22px}
+.screen{position:relative;margin:0 auto;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.06)}
+.urlbar{display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;background:#f4f4f5;border-bottom:1px solid #e4e4e7;font-size:11.5px;color:#71717a}
+.urlbar:before{content:"";width:8px;height:8px;border-radius:50%;background:#d4d4d8;box-shadow:13px 0 #d4d4d8,26px 0 #d4d4d8;margin-right:30px}
+.cap{background:#3f3f46;color:#fff;font-weight:700;font-size:12px;padding:6px 12px}
+.shot{position:relative;line-height:0}
+.shot img{width:100%;display:block}
+.sbm{position:absolute;z-index:5;transform:translate(-50%,-50%);min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;font:800 12px/22px var(--font);text-align:center;padding:0 6px;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.3);cursor:pointer;transition:transform .15s}
+.sbm:hover,.sbm.hit{transform:translate(-50%,-50%) scale(1.25);background:#18181b}
+.nomark .sbm{display:none}
+.nomark .hot,.nomark .act{outline:2px dashed var(--info);outline-offset:1px;background:rgba(37,99,235,.08)}
+.nomark .hot::after,.nomark .act::after{content:attr(data-to);position:absolute;left:0;top:calc(100% + 4px);z-index:7;background:var(--info);color:#fff;font-size:11px;font-weight:700;line-height:1.3;padding:3px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.nomark .hot.rt::after,.nomark .act.rt::after{left:auto;right:0}
+.movebar{position:sticky;top:-22px;z-index:8;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-22px -22px 14px;padding:10px 22px;background:rgba(239,246,255,.96);border-bottom:1px solid #bfdbfe;font-size:12.5px;color:#1e3a8a;backdrop-filter:blur(4px)}
+.movebar b{font-weight:800;margin-right:4px}
+.movebar button{border:1px solid #93c5fd;background:#fff;color:#1d4ed8;border-radius:999px;padding:4px 11px;font:inherit;font-weight:700;cursor:pointer}
+.movebar button:hover{background:#2563eb;color:#fff;border-color:#2563eb}
+.movebar .end{color:#15803d;border-color:#86efac}
+.sbm.inl{position:relative;transform:none;display:inline-block;margin-left:6px;vertical-align:middle;box-shadow:none}
+.sbm.inl:hover,.sbm.inl.hit{transform:scale(1.15)}
+.doc{padding:22px}
+.doc table{width:100%;border-collapse:collapse;font-size:13px}
+.doc th{background:#fafafa;color:#3f3f46;border-top:2px solid #18181b;border-bottom:1px solid var(--line);padding:9px;font-size:12px;font-weight:800}
+.doc td{border-bottom:1px solid var(--line);padding:10px;text-align:center;line-height:1.55}
+.doc td.l{text-align:left}.doc td.b{font-weight:700}.doc .red,.doc tr.red td{color:var(--red)}
+.doc .cmp{background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:12.5px;line-height:1.7;color:#3f3f46}
+.fsvg{display:block;width:100%;height:auto}.fsvg .fn{cursor:pointer}.fsvg .fn:hover rect:first-child{fill:#eff6ff;stroke:#2563eb}
+.doc tr.done td{background:#f6fdf8;color:#3f3f46}.doc td.ok{color:#15803d}.doc .okt.set{background:#dbeafe;color:#1d4ed8}.doc .okt{display:inline-block;margin-left:4px;background:#dcfce7;color:#15803d;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800}
+.doc .src{color:var(--ink3);font-size:12px;margin-top:10px}
+/* 패널 */
+.panel{width:440px;flex:none;background:var(--paper);border-left:1px solid var(--line);display:flex;flex-direction:column}
+.nomk .panel{display:none}
+.panel-h{padding:16px 18px 14px;border-bottom:1px solid var(--line)}
+.panel-h h2{margin:0 0 4px;font-size:17px}
+.panel-h h2 small{font-size:13px;font-weight:600;color:#71717a}
+.panel-h p{margin:0;color:var(--ink3);font-size:12px}
+.pinfo{margin:10px 0 0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.6;color:#3f3f46}
+.pinfo dt{font-size:11px;color:var(--ink3);font-weight:700;margin-top:6px}
+.pinfo dt:first-child{margin-top:0}
+.pinfo dd{margin:0}
+.pinfo .chain span{display:inline-block;padding:0 6px;border-radius:3px;background:#f4f4f5;margin:1px 0;font-size:11.5px;font-weight:600;color:#52525b}
+.pinfo .chain span.on{background:#18181b;color:#fff}
+.panel-b{flex:1;overflow:auto;padding:12px 14px 40px}
+.card{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:#fff;transition:box-shadow .2s,border-color .2s}
+.card.hit{border-color:#18181b;box-shadow:0 0 0 2px rgba(24,24,27,.08)}
+.card-h{display:flex;align-items:center;gap:8px;padding:12px 12px 6px}
+.card-h b{font-size:14px}
+.num{min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.num.p{background:#71717a}.num.q{background:#fff;color:var(--info);box-shadow:inset 0 0 0 1.5px var(--info)}
+.card-b{padding:0 12px 12px;font-size:12.5px;line-height:1.6;color:#333}
+.fk{display:inline-block;background:#f4f4f5;color:#3f3f46;font-size:11px;font-weight:800;border-radius:4px;padding:1px 7px;margin:2px 4px 0 0}
+.fk.ck{background:#eff4ff;color:var(--info)}
+.sec{margin-top:8px}
+.sec .lb{color:#71717a;font-size:11px;font-weight:700;letter-spacing:.2px}
+.sec ul{margin:2px 0 0;padding-left:16px;color:#27272a}
+.sec li{margin:1px 0}
+.sec.red ul{color:var(--red)}
+.hot{position:absolute;z-index:4;border-radius:6px;cursor:pointer;transition:background .15s,box-shadow .15s}
+.hot:hover,.hot.hint{background:rgba(37,99,235,.12);box-shadow:0 0 0 2px var(--info)}
+.hot.hint{animation:blink 1s ease-in-out 2}
+@keyframes blink{50%{box-shadow:0 0 0 5px rgba(37,99,235,.35)}}
+.tip{position:fixed;z-index:50;pointer-events:none;background:#18181b;color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:6px 10px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.25);display:none}
+.tip small{display:block;font-weight:500;color:#a1a1aa;font-size:11px;margin-top:1px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:60;background:#18181b;color:#fff;border-radius:10px;padding:11px 18px;font-size:13px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast em{font-style:normal;color:#93b4ff;margin:0 6px}
+.stbar .hintbtn{border:1px dashed #a1a1aa;background:none;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;color:#52525b}
+/* ── MO 휴대폰 프레임 ── */
+.mo-wrap{display:flex;justify-content:center;padding:6px 0 30px}
+.device{width:390px;flex:none;border-radius:46px;background:#111;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.ph{position:relative;height:780px;border-radius:36px;overflow:hidden;background:#fff;display:flex;flex-direction:column;font-size:13px;color:#1d2430;line-height:1.45}
+.ph .sb-st{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 28px;font-size:13px;font-weight:700}
+.ph .sb-st i{font-style:normal;letter-spacing:2px;font-size:11px}
+.ph .addr{flex:none;margin:0 12px 6px;background:#f1f2f4;border-radius:10px;padding:5px 12px;font-size:11px;color:#71717a;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph .cv{flex:1;overflow-y:auto;overflow-x:hidden;position:relative}
+.ph .cv::-webkit-scrollbar{width:0}
+.ph .r{position:relative}
+.ph .sbm{transform:none;left:-6px;top:-6px}
+.ph .sbm:hover,.ph .sbm.hit{transform:scale(1.2)}
+.ph .sbm.rt{left:auto;right:-6px}
+/* 공통 컴포넌트 */
+.m-hd{display:flex;align-items:center;gap:8px;height:50px;padding:0 14px;border-bottom:1px solid #eee;background:#fff;position:sticky;top:0;z-index:3}
+.m-hd .lg{font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px}
+.m-hd .lg i{width:22px;height:22px;border-radius:6px;display:inline-block}
+.m-hd .sp{flex:1}
+.m-hd .ic{width:22px;height:22px;border-radius:5px;background:#eef0f3;display:inline-block}
+.m-hd .bk{font-size:18px;color:#444}
+.m-sch{margin:10px 14px;height:38px;border-radius:19px;border:2px solid var(--b,#1b3a8a);display:flex;align-items:center;padding:0 14px;color:#a1a1aa;font-size:12px}
+.m-chip{display:inline-block;background:#0b2a6b;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:4px 10px}
+.m-chip b{color:#ffd60a}
+.m-sec{padding:14px}
+.m-sec h3{margin:0 0 8px;font-size:15px}
+.m-sec h4{margin:0 0 6px;font-size:13px;color:#3f3f46}
+.m-ban{border-radius:14px;padding:18px 16px;color:#fff;font-weight:800;font-size:16px;line-height:1.35}
+.m-ban small{display:block;font-weight:500;font-size:11.5px;opacity:.85;margin-top:4px}
+.m-btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:14.5px;font-weight:800;color:#fff;background:var(--b,#1b3a8a);text-align:center}
+.m-btn.ln{background:#fff;color:#3f3f46;border:1px solid #d4d4d8}
+.m-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;text-align:center;font-size:11px;color:#52525b}
+.m-grid i{display:block;width:42px;height:42px;margin:0 auto 4px;border-radius:14px;background:#f1f3f7;font-style:normal;font-size:20px;line-height:42px}
+.m-prods{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.m-prod .im{aspect-ratio:1;border-radius:10px;background:linear-gradient(135deg,#f4ede4,#e7d8c3);display:flex;align-items:center;justify-content:center;font-size:40px}
+.m-prod p{margin:6px 0 0;font-size:12px;color:#3f3f46}
+.m-prod b{font-size:13px}.m-prod b em{color:#e5202e;font-style:normal;margin-right:4px}
+.m-list{border-top:1px solid #eee}
+.m-list div{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #f1f1f1;font-size:13px}
+.m-list div small{color:#a1a1aa}
+.m-chk{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f4f4f5;font-size:12.5px}
+.m-chk i{width:18px;height:18px;border-radius:5px;border:1.5px solid #c4c4c8;flex:none}
+.m-chk.on i{background:var(--b,#1b3a8a);border-color:var(--b,#1b3a8a)}
+.m-in{border:1px solid #d4d4d8;border-radius:10px;padding:11px 12px;font-size:13px;color:#a1a1aa;margin-top:6px;background:#fff}
+.m-in.ro{background:#f4f4f5;color:#3f3f46}
+.m-lb{font-size:12px;font-weight:700;color:#52525b;margin-top:12px}
+.m-box{border:1px solid #e4e4e7;border-radius:12px;padding:12px;font-size:12px;background:#fafafa}
+.m-box div{display:flex;justify-content:space-between;padding:3px 0}.m-box div span{color:#71717a}
+.m-step{display:flex;gap:6px;margin:4px 0 12px}
+.m-step span{flex:1;text-align:center;font-size:11px;font-weight:700;color:#a1a1aa;border-bottom:3px solid #e4e4e7;padding-bottom:6px}
+.m-step span.on{color:var(--b);border-color:var(--b)}
+.m-tab{position:sticky;bottom:0;display:flex;justify-content:space-around;border-top:1px solid #eee;background:#fff;padding:8px 0 14px;font-size:10px;color:#71717a;text-align:center;z-index:3}
+.m-tab i{display:block;width:20px;height:20px;margin:0 auto 2px;border-radius:6px;background:#e4e4e7}
+.m-fix{position:sticky;bottom:0;padding:10px 14px 16px;background:#fff;border-top:1px solid #eee;z-index:3}
+.m-drw{background:#fff}
+.m-drw .dh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#0b2a6b;color:#fff;font-weight:800}
+.m-drw .g{display:flex;min-height:420px}
+.m-drw .g1{width:38%;background:#f4f5f7;font-size:12.5px}
+.m-drw .g1 div{padding:12px;border-bottom:1px solid #eceef2;color:#52525b}
+.m-drw .g1 div.on{background:#fff;color:#0b2a6b;font-weight:800}
+.m-drw .g2{flex:1;font-size:12.5px}
+.m-drw .g2 div{padding:11px 12px;border-bottom:1px solid #f1f1f1}
+.m-drw .g2 div.on{color:#0b2a6b;font-weight:800;background:#f3f6ff}
+.m-drw .g2 .sub{padding-left:22px;color:#52525b;font-size:12px}
+.m-new{display:inline-block;background:#e5202e;color:#fff;font-size:9px;font-weight:800;border-radius:3px;padding:0 4px;margin-left:4px;vertical-align:1px}
+.m-ann{font-size:10.5px;color:#71717a;margin-top:6px}
+/* 클릭 가능한 화면 안 버튼 */
+.act{position:relative;cursor:pointer;outline:2px solid transparent;outline-offset:2px;transition:outline-color .15s,box-shadow .15s}
+.act:hover,.act.hint{outline-color:var(--info);box-shadow:0 0 0 6px rgba(37,99,235,.15)}
+.act.hint{animation:blink 1s ease-in-out 2}
+.m-dash{outline:2px dashed #e5202e!important;outline-offset:2px}
+.mo-note{text-align:center;font-size:11.5px;color:#71717a;margin-top:10px}
+.ph .shot-m{line-height:0}
+.ph .shot-m .sbm{transform:translate(-50%,-50%)}
+.ph .shot-m .sbm:hover,.ph .shot-m .sbm.hit{transform:translate(-50%,-50%) scale(1.25)}
+.ph .addr+.cv .shot-m{min-height:100%}
+.ph .sl{position:relative;overflow:hidden;line-height:0}
+.ph .sl img{position:absolute;left:0;width:100%}
+.ph .sl .sbm{transform:translate(-50%,-50%)}
+.ph .gsub{position:relative;background:#e9ecef;border-bottom:1px solid #dee2e6;padding:13px 14px 13px 38px;font-size:13px;color:#333;line-height:1.35;margin-left:4%}
+.ph .gsub.on{background:#dfe6f3;color:#0b2a6b;font-weight:700}
+.ph .gsub.l2{padding-left:52px;background:#f3f4f6;font-size:12.5px}
+.ph .gsub.new{color:#e5202e;font-weight:800;background:#fff3f3}
+.ph .gsub small{display:block;font-weight:500;color:#71717a;font-size:11px}
+.ph .gsub .sbm{left:4px;top:50%;transform:translateY(-50%)}
+.ph .gsub .sbm.rt{left:auto;right:8px}
+
+.screen.mo{background:none;box-shadow:none}
+.full .sbbar,.full .tabbar{display:none}.full .view{height:100%}
+/* ── PC 웹 공통 ── */
+.pc{font-size:13px;color:#1d2430;line-height:1.5;--b:#2b59c3}
+.pc .r{position:relative}
+.pc .sbm{transform:none;left:-9px;top:-9px}
+.pc .sbm.rt{left:auto;right:-9px}
+.pc .sbm:hover,.pc .sbm.hit{transform:scale(1.2)}
+.pc .m-fix{position:static;border:0;padding:18px 0 0;background:none}
+.w-top{display:flex;align-items:center;gap:8px;background:#f4f5f7;font-size:12px;color:#71717a;padding:7px 40px}
+.w-top .back{margin-left:auto;font-weight:800;color:#18181b;border:1px solid #d4d4d8;border-radius:999px;padding:3px 12px;background:#fff}
+.w-hd{display:flex;align-items:center;gap:24px;padding:18px 40px;border-bottom:1px solid #eee}
+.w-logo{font-weight:900;font-size:19px;color:#2b59c3;white-space:nowrap}
+.w-logo b{color:#18181b;font-weight:800;margin-left:8px;font-size:15px;padding-left:10px;border-left:1px solid #d4d4d8}
+.w-sch{flex:1;max-width:420px;height:40px;border:2px solid #2b59c3;border-radius:20px;display:flex;align-items:center;padding:0 16px;color:#a1a1aa}
+.w-me{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12.5px;color:#3f3f46;white-space:nowrap}
+.w-gnb{display:flex;gap:28px;padding:12px 40px;border-bottom:1px solid #eee;font-weight:700;font-size:13.5px;color:#27272a}
+.w-body{padding:28px 40px 44px}
+.w-narrow{max-width:620px;margin:0 auto;padding:28px 0 44px}
+.w-cols{display:grid;grid-template-columns:1fr 360px;gap:28px;align-items:start}
+.w-box{border:1px solid #e4e4e7;border-radius:12px;padding:18px 20px;margin-bottom:16px;background:#fff}
+.w-box h3{margin:0 0 12px;font-size:15px}
+.ph .w-box{padding:14px;margin-bottom:12px}
+.ip-card .sbm{top:-16px}
+.w-ttl{font-size:24px;font-weight:800;margin:0 0 18px}
+.tp{display:inline-flex;align-items:center;gap:6px;background:#18181b;color:#fff;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;white-space:nowrap}
+.tp b{font-size:14px}
+.pi{font-style:normal;width:18px;height:18px;border-radius:50%;background:#18181b;color:#fff;font-weight:900;font-size:11px;display:inline-flex;align-items:center;justify-content:center;vertical-align:-3px}
+.tp .pi{background:#fff;color:#18181b}
+.w-ban{border-radius:16px;padding:34px 36px;color:#fff;background:linear-gradient(120deg,#1f3f8f,#2b59c3 55%,#5b8def);font-size:26px;font-weight:900;line-height:1.3}
+.w-ban small{display:block;font-size:13px;font-weight:500;opacity:.85;margin-top:8px}
+.w-cat{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;text-align:center;font-size:12px;color:#52525b;margin:22px 0}
+.w-cat i{display:block;width:52px;height:52px;margin:0 auto 6px;border-radius:16px;background:#f1f3f7;font-style:normal;font-size:24px;line-height:52px}
+.w-prods{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.w-prods.m2{grid-template-columns:1fr 1fr;gap:12px}
+.w-prod .im{aspect-ratio:1;border-radius:12px;background:linear-gradient(135deg,#f4ede4,#e7d8c3);display:flex;align-items:center;justify-content:center;font-size:46px}
+.w-prod p{margin:7px 0 2px;font-size:12.5px;color:#3f3f46}
+.w-prod b{font-size:14px}.w-prod b em{color:#e5202e;font-style:normal;margin-right:4px}
+.tpok{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:800;color:#18181b;background:#f4f4f5;border-radius:4px;padding:1px 6px}
+.pd-im{aspect-ratio:1;border-radius:14px;background:linear-gradient(135deg,#f4ede4,#e7d8c3);display:flex;align-items:center;justify-content:center;font-size:110px}
+.pd-nm{font-size:20px;font-weight:800;margin:4px 0 6px}
+.pd-pr{font-size:24px;font-weight:900}.pd-pr em{font-style:normal;color:#e5202e;margin-right:6px;font-size:20px}.pd-pr s{font-size:13px;color:#a1a1aa;font-weight:500;margin-left:6px}
+.tpbox{border:2px solid #18181b;border-radius:12px;padding:14px 16px;background:#fafafa;font-size:12.5px;line-height:1.6}
+.tpbox .h{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;margin-bottom:6px}
+.tpbox .bal{margin-left:auto;font-size:16px;font-weight:900}
+.tpbox .sm{font-size:11px;color:#71717a;font-weight:500}
+.tpin{display:flex;gap:8px;margin-top:8px}
+.tpin .in{flex:1;border:1px solid #18181b;border-radius:8px;background:#fff;padding:10px 12px;text-align:right;font-weight:800;font-size:15px}
+.tpin .bt{border:0;border-radius:8px;background:#18181b;color:#fff;font-weight:800;padding:0 14px;font-size:12.5px}
+.paym{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.paym span{border:1px solid #d4d4d8;border-radius:8px;padding:10px 4px;text-align:center;font-size:12px;font-weight:700;color:#3f3f46;background:#fff}
+.paym span.on{border:2px solid #18181b}
+.paym.dis span{opacity:.35}
+.sum div{display:flex;justify-content:space-between;padding:4px 0;font-size:13px}
+.sum div span{color:#71717a}
+.sum .tot{border-top:2px solid #18181b;margin-top:8px;padding-top:10px;font-size:15px;font-weight:900}
+.sum .tot b{color:#e5202e;font-size:19px}
+.sum .mi{color:#18181b;font-weight:800}
+.note{font-size:11.5px;color:#71717a;margin-top:6px;line-height:1.5}
+.note.bl{color:#2563eb}
+.done-ic{width:64px;height:64px;border-radius:50%;background:#2b59c3;color:#fff;font-size:32px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:6px auto 14px}
+.hist div{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid #f1f1f1;font-size:12.5px}
+.hist div small{display:block;color:#a1a1aa;font-size:11px}
+.hist .tg{flex:none;font-size:10.5px;font-weight:800;border-radius:4px;padding:1px 6px;background:#eef3ff;color:#2b59c3}
+.hist .tg.ip{background:#fdecef;color:#c8102e}.hist .tg.gv{background:#ecfdf3;color:#15803d}
+.hist .am{margin-left:auto;font-weight:800;text-align:right}
+.hist .am.mn{color:#e5202e}
+.fil{display:flex;gap:6px;margin:12px 0 4px}
+.fil span{border:1px solid #d4d4d8;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;color:#52525b;background:#fff}
+.fil span.on{background:#18181b;color:#fff;border-color:#18181b}
+/* 개요 표 */
+.chainrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.chainrow button{border:1px solid #d4d4d8;background:#fff;border-radius:6px;padding:5px 9px;font:inherit;font-size:12px;font-weight:700;color:#27272a}
+.chainrow button:hover{border-color:#2563eb;color:#1d4ed8;background:#eff6ff}
+.chainrow button.k{border-color:#18181b}
+.chainrow em{font-style:normal;color:#a1a1aa}
+/* ── POBA누리 해외여행 — PC · MO 화면 ── */
+.pc,.ph{--b:#1b3a8a}
+.pb-logo{font-weight:900;font-size:17px;color:#1b3a8a;letter-spacing:-.5px;white-space:nowrap;position:relative;display:inline-block}
+.pb-logo em{font-style:normal;font-weight:800;margin-left:2px}
+.pb-logo:after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:#facc15;right:-9px;top:2px}
+.pb-logo.big{font-size:26px}
+.pb-logo small{display:block;font-size:10px;color:#71717a;font-weight:700;letter-spacing:0;margin-bottom:-3px}
+.pb-util{display:flex;gap:18px;padding:8px 40px;font-size:12px;color:#3f3f46;border-bottom:1px solid #f1f1f1}
+.pb-util .sp{flex:1}
+.pb-ic{font-size:11.5px;color:#3f3f46;text-align:center;white-space:nowrap}
+.pb-ic:before{content:"";display:block;width:24px;height:24px;margin:0 auto 3px;border-radius:50%;border:2px solid #3f3f46}
+.pb-steps{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 26px}
+.pb-steps span{background:#f1f1f1;color:#71717a;padding:14px 22px;font-weight:800;font-size:16px}
+.pb-steps span small{display:block;font-size:11px;font-weight:700}
+.pb-steps span.on{background:#f04e23;color:#fff}
+.pb-wide{max-width:860px;margin:0 auto;padding:26px 0 44px}
+.ttl-c{text-align:center;font-size:26px;font-weight:500;margin:0 0 28px}
+.ttl-c b{color:#f04e23;font-weight:800;border-bottom:2px solid #f04e23}
+.pb-sec{margin-bottom:28px}
+.pb-sec h3{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.ph .pb-sec{margin-bottom:20px}.ph .pb-sec h3{font-size:15px}
+.ev-ban{border-radius:16px;padding:28px 34px;color:#fff;background:linear-gradient(120deg,#0f2a6b,#1b3a8a 50%,#2f6fd6);font-size:26px;font-weight:900;line-height:1.3}
+.ev-ban small{display:block;font-size:13px;font-weight:500;opacity:.85;margin-top:8px}
+.ev-ban .tag{display:inline-block;background:#facc15;color:#1b3a8a;font-size:12px;font-weight:900;border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.ph .ev-ban{font-size:18px;padding:18px 16px;border-radius:14px}
+.ph .ev-ban small{font-size:11.5px}
+.ev-me{display:flex;align-items:center;gap:12px;border:2px solid #1b3a8a;border-radius:12px;padding:14px 18px;margin:18px 0;background:#f5f8ff;font-size:13px;line-height:1.55}
+.ev-me .pt{margin-left:auto;font-weight:900;font-size:17px;color:#1b3a8a;white-space:nowrap}
+.ev-me.no{border-color:#e5202e;background:#fff5f5}
+.ph .ev-me{flex-direction:column;align-items:flex-start;padding:12px 14px;margin:12px 0;font-size:12.5px}
+.ph .ev-me .pt{margin-left:0}
+.ev-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.ph .ev-grid{grid-template-columns:1fr 1fr;gap:10px}
+.ev-it .im{aspect-ratio:4/3;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:40px;background:linear-gradient(135deg,#bae6fd,#38bdf8)}
+.ev-it p{margin:6px 0 2px;font-size:12.5px;color:#27272a;font-weight:700}
+.ev-it b{font-size:13px}
+.ev-it .url{display:inline-block;font-size:10.5px;font-weight:800;color:#15803d;background:#ecfdf3;border-radius:4px;padding:1px 6px;margin-top:4px}
+.ev-it.on2 .im{background:linear-gradient(135deg,#fde68a,#f59e0b)}
+.dlg-dim{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:6}
+.dlg{color:#222;background:#fff;border-radius:14px;padding:22px 22px 16px;width:300px;text-align:center;font-size:13px;line-height:1.6;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.dlg>b{display:block;font-size:15px;margin-bottom:6px}
+.dlg button{margin-top:14px;width:100%;border:0;border-radius:8px;background:#1b3a8a;color:#fff;font-weight:800;padding:11px}
+.cal{border:1px solid #e4e4e7;border-radius:12px;padding:12px}
+.cal .mh{display:flex;justify-content:space-between;font-weight:800;margin-bottom:8px;font-size:13.5px}
+.cal .mh span{color:#a1a1aa;font-weight:500}
+.cal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:12px}
+.cal .g i{font-style:normal;color:#a1a1aa;font-size:11px;padding:2px 0}
+.cal .g span{padding:6px 0;border-radius:6px;color:#d4d4d8}
+.cal .g span.ok{color:#1b3a8a;font-weight:800;background:#eef3ff}
+.cal .g span.rg{background:#dbe5ff;color:#1b3a8a;font-weight:700}
+.cal .g span.sel{background:#1b3a8a;color:#fff;font-weight:800}
+.cal .lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:#71717a;margin-top:8px}
+.cal .lg em{font-style:normal;display:inline-block;width:10px;height:10px;border-radius:3px;background:#eef3ff;border:1px solid #c7d6ff;vertical-align:-1px;margin-right:3px}
+.nts{border:1px solid #e4e4e7;border-radius:12px;overflow:hidden}
+.nts div{display:flex;justify-content:space-between;padding:9px 12px;border-bottom:1px solid #f1f1f1;font-size:12.5px}
+.nts div:last-child{border:0}
+.nts div.on{background:#1b3a8a;color:#fff;font-weight:800}
+.nts div.x{color:#c4c4c8;text-decoration:line-through;background:#fafafa}
+.nts div.dot{justify-content:center;color:#a1a1aa;padding:3px}
+.lb2{font-size:12.5px;font-weight:800;margin:16px 0 6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lb2 small{font-weight:500;color:#71717a}
+.new{display:inline-block;background:#e5202e;color:#fff;font-size:9.5px;font-weight:800;border-radius:3px;padding:0 5px;vertical-align:2px;margin-left:4px;line-height:15px}
+.ftb{width:100%;border-collapse:collapse;border-top:2px solid #333;font-size:13px}
+.ftb th{width:170px;background:#f7f7f7;text-align:left;padding:12px 16px;font-weight:700;border-bottom:1px solid #e4e4e7;vertical-align:top}
+.ftb th em{color:#e5202e;font-style:normal;margin-left:3px}
+.ftb td{padding:10px 14px;border-bottom:1px solid #e4e4e7}
+.ftb.pd th{width:auto;text-align:center;font-size:12px;padding:9px}
+.ftb.pd td{text-align:center}
+.fin{display:inline-block;border:1px solid #d4d4d8;border-radius:4px;padding:7px 10px;min-width:180px;color:#3f3f46;background:#fff;font-size:12.5px}
+.fin.ph2{color:#a1a1aa}
+.ph .fin{display:block;min-width:0;margin-top:4px;border-radius:8px;padding:10px}
+.cnt{display:inline-flex;align-items:center;border:1px solid #d4d4d8;border-radius:6px;overflow:hidden;vertical-align:middle;background:#fff}
+.cnt b{width:30px;text-align:center;font-size:15px;color:#52525b;background:#fafafa;line-height:30px}
+.cnt span{width:34px;text-align:center;font-weight:800}
+.prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0}
+.prow .k{min-width:30px;font-weight:700}
+.age{display:inline-block;border:1px solid #1b3a8a;border-radius:4px;padding:5px 10px;font-size:12px;color:#1b3a8a;font-weight:700;background:#f5f8ff}
+.tv{width:100%;border-collapse:collapse;font-size:12.5px;border-top:2px solid #333}
+.tv th{background:#f7f7f7;padding:9px;border-bottom:1px solid #e4e4e7;font-size:12px}
+.tv td{padding:7px 8px;border-bottom:1px solid #f1f1f1;text-align:center}
+.tv td .fin{min-width:0;width:100%}
+.gd{display:inline-flex}
+.gd span{border:1px solid #d4d4d8;padding:5px 10px;font-size:11.5px;background:#fff}
+.gd span+span{border-left:0}
+.gd span.on{border-color:#1b3a8a;color:#1b3a8a;font-weight:800;background:#f5f8ff}
+.tvm{border:1px solid #e4e4e7;border-radius:10px;padding:10px 12px;margin-top:8px}
+.tvm h5{margin:0 0 2px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center}
+.tvm .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.agr div{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:12.5px;border-bottom:1px solid #f4f4f5}
+.agr div.all{font-weight:800;border-bottom:2px solid #18181b}
+.agr i{width:16px;height:16px;border-radius:4px;background:#1b3a8a;flex:none}
+.agr small{margin-left:auto;color:#a1a1aa;white-space:nowrap}
+.rsv{border:1px solid #fde68a;background:#fffbeb;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.75;color:#713f12;margin-top:4px}
+.pb-sec.r>h3,.lb2.r,.pd-info{padding-left:20px}
+.ptfix{display:flex;justify-content:space-between;align-items:center;border:1px solid #1b3a8a;border-radius:8px;padding:10px 12px;background:#fff;font-weight:900;font-size:15px;margin-top:8px}
+.ptfix small{font-size:11px;font-weight:700;color:#1b3a8a;background:#eef3ff;border-radius:4px;padding:2px 6px}
+
+/* ── 현행 POBA누리 화면 반영 (2026-12-16) ── */
+.pb-badge{display:inline-flex;align-items:center;gap:6px;background:#1e2f6e;color:#fff;border-radius:999px;padding:5px 14px 5px 6px;font-size:10.5px;font-weight:700;line-height:1.25;white-space:nowrap}
+.pb-badge i{width:26px;height:26px;border-radius:50%;background:radial-gradient(#fcd34d,#b45309);font-style:normal;color:#fff;font-weight:900;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.ev2{max-width:760px;margin:0 auto;position:relative}
+.ev2-ban{height:250px;display:flex;align-items:flex-end;justify-content:center;text-align:center;padding:0 0 26px;color:#1e293b;background:linear-gradient(180deg,#dbeafe 0%,#bfdbfe 45%,#e0f2fe 100%);position:relative;overflow:hidden}
+.ev2-ban:before{content:"🏝️ 🛫 🏨";position:absolute;top:34px;left:0;right:0;font-size:64px;letter-spacing:18px}
+.ev2-ban h2{margin:6px 0 2px;font-size:26px;font-weight:900}
+.ev2-ban p{margin:0;font-size:14px;font-weight:600;color:#334155}
+.ev2-ban .tag{display:inline-block;background:#1b3a8a;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:3px 10px}
+.ev2-tab{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #ddd;border-left:1px solid #ddd;margin:26px 0 34px}
+.ev2-tab span{border-right:1px solid #ddd;border-bottom:1px solid #ddd;background:#f8f8fa;text-align:center;padding:9px 4px;font-size:12px;color:#333}
+.ev2-tab span.on{background:#1b3a8a;color:#fff;font-weight:700}
+.ev2-h{display:flex;align-items:center;gap:14px;margin:0 0 18px;font-size:18px;font-weight:700;color:#222}
+.ev2-h:before,.ev2-h:after{content:"";flex:1;height:1px;background:#333}
+.ev2-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #ddd;border-left:1px solid #ddd}
+.ev2-it{border-right:1px solid #ddd;border-bottom:1px solid #ddd;padding:12px 10px 14px;background:#fff}
+.ev2-it .bd{text-align:right;font-size:10px;font-weight:900;color:#f97316;font-style:italic}
+.ev2-it .im{aspect-ratio:4/3;margin:6px 0 10px;display:flex;align-items:center;justify-content:center;font-size:54px;background:linear-gradient(135deg,#e0f2fe,#7dd3fc);border-radius:4px}
+.ev2-it p{margin:0;font-size:11.5px;color:#333;line-height:1.45}
+.ev2-it .dc{color:#e5202e;font-size:12.5px;margin:5px 0 2px;font-weight:600}
+.ev2-it .pr{font-size:11px;color:#999}.ev2-it .pr b{font-size:14px;color:#111;margin-left:4px}
+.ev2-it .url{display:inline-block;font-size:10.5px;font-weight:800;color:#15803d;background:#ecfdf3;border-radius:4px;padding:1px 6px;margin-top:4px}
+.ev2-it.on2 .im{background:linear-gradient(135deg,#fef3c7,#fbbf24)}
+.ev2-qm{position:absolute;right:-96px;top:0;width:68px;border:1px solid #ccc;background:#fff;font-size:10px;text-align:center;color:#333}
+.ev2-qm div{padding:9px 2px;border-bottom:1px solid #ddd}
+.ev2-qm div:first-child{background:#1e2f6e;color:#fff;font-weight:800;padding:12px 2px}
+.ph .ev2-ban{height:190px;padding-bottom:16px}
+.ph .ev2-ban:before{font-size:42px;top:22px;letter-spacing:10px}
+.ph .ev2-ban h2{font-size:19px}.ph .ev2-ban p{font-size:11.5px}
+.ph .ev2-tab{grid-template-columns:repeat(3,1fr);margin:14px 0 18px}
+.ph .ev2-grid{grid-template-columns:1fr 1fr}
+.pd-bg{display:grid;grid-template-columns:1fr 300px;gap:28px;opacity:.55}
+.pd-bg .im{aspect-ratio:1;background:linear-gradient(135deg,#1e3a5f,#0f172a);border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:90px}
+.pd-bg .rt{border-top:1px solid #333;padding-top:12px;font-size:12px}
+.pd-bg .sel{border:1px solid #bbb;padding:8px 10px;margin-top:10px;display:flex;justify-content:space-between}
+.ly-dim{position:absolute;inset:0;background:rgba(0,0,0,.42);z-index:4}
+.ly{position:absolute;z-index:5;left:50%;top:30px;transform:translateX(-50%);width:700px;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.ly-h{background:#333;color:#fff;font-weight:700;font-size:15px;padding:13px 16px;display:flex;justify-content:space-between}
+.ly-b{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px 16px}
+.stp{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px;margin-bottom:12px}
+.stp em{font-style:normal;background:#f04e23;color:#fff;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800}
+.cal2 .mn{text-align:center;font-size:17px;font-weight:800;margin-bottom:8px}
+.cal2 .mn span{color:#555;margin:0 18px;font-weight:400}
+.cal2 .lgd{display:flex;gap:14px;font-size:11px;margin-bottom:8px}
+.cal2 .lgd i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
+.cal2 table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}
+.cal2 th{border:1px solid #ccc;padding:5px 0;background:#fff;font-weight:600}
+.cal2 td{border:1px solid #ccc;height:38px;vertical-align:top;padding:3px 5px;color:#333}
+.cal2 td.ok{background:#eef6fb}
+.cal2 td.no{background:#fdecef;color:#b4b4b4}
+.cal2 td.sel{outline:2px solid #e5202e;outline-offset:-2px;background:#fff}
+.cal2 td.rg{background:#dbe9f7}
+.cal2 td.su{color:#e5202e}.cal2 td.sa{color:#2563eb}
+.cal2 td.no.su,.cal2 td.no.sa{color:#b4b4b4}
+.st2{width:100%;border-collapse:collapse;border-top:1px solid #333;font-size:12px;margin-bottom:20px;position:relative}
+.st2 th{background:#f5f5f5;width:70px;text-align:left;padding:8px 10px;border-bottom:1px solid #e4e4e4}
+.st2 td{padding:6px 8px;border-bottom:1px solid #e4e4e4}
+.st2 .ip{display:inline-block;border:1px solid #bbb;padding:4px 8px;min-width:86px}
+.ddl{position:absolute;right:0;top:34px;width:120px;max-height:210px;overflow:auto;border:1px solid #999;background:#fff;z-index:2;font-size:11.5px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.ddl div{padding:5px 8px;border-bottom:1px solid #eee}
+.ddl div.on{background:#1b6ed6;color:#fff}
+.ddl div.x{color:#c4c4c4;text-decoration:line-through;font-size:10.5px}
+.rm{border-top:1px solid #333;font-size:12px}
+.rm div{display:flex;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid #e4e4e4}
+.rm i{width:14px;height:14px;border-radius:50%;border:1px solid #999;flex:none}
+.rm div.on i{border:4px solid #1b3a8a}
+.rm b{margin-left:auto;font-weight:500}
+.ly .r>.stp,.ly-wrap .r>.stp{padding-left:16px}
+.ly-f{display:flex;justify-content:center;gap:6px;padding:0 16px 18px}
+.ly-f button{width:92px;border:0;padding:10px;font-weight:700;color:#fff;background:#999;font-size:13px}
+.ly-f button.ok{background:#333}
+.ly-sum{border:1px solid #c7d6ff;background:#f5f8ff;border-radius:6px;padding:8px 10px;font-size:11.5px;line-height:1.6;margin-top:10px}
+.ph .ly-wrap{background:#fff}
+.ph .ly-h{position:sticky;top:0;z-index:3}
+.ph .ly-b{grid-template-columns:1fr;padding:14px}
+.ph .cal2 td{height:32px}
+.ph .ly-f{position:sticky;bottom:0;z-index:4;background:#fff;border-top:1px solid #eee;padding:10px 14px 14px}
+.ph .ly-f button{flex:1;width:auto}
+.lbc{display:inline-block;background:#7f8aa8;color:#fff;font-weight:700;font-size:12px;border-radius:3px;padding:6px 12px;margin-right:4px}
+.cnt2{display:inline-flex;align-items:center;border:1px solid #ddd;border-radius:4px;background:#fff;vertical-align:middle}
+.cnt2 b{width:30px;text-align:center;font-weight:400;color:#333;font-size:15px}
+.cnt2 span{width:28px;text-align:center;font-weight:800;font-size:14px}
+.sel2{display:inline-block;border:1px solid #ccc;border-radius:4px;padding:7px 10px;font-size:12px;color:#333;background:#fff}
+.sel2:after{content:" ⌄";color:#555}
+.ibox{background:#eef6ff;border:1px solid #d6e6fb;border-radius:4px;padding:8px 10px;font-size:11.5px;color:#1e3a8a;margin-top:6px}
+.pn{font-size:11.5px;color:#444;margin-top:6px;line-height:1.6}.pn em{font-style:normal;color:#e5202e}
+.pill{display:inline-block;border:1px solid #1f8fd6;color:#1f8fd6;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:800;background:#fff;white-space:nowrap}
+.tv2{width:100%;border-collapse:collapse;border-top:2px solid #888;font-size:12.5px}
+.tv2 th{background:#f6f7f9;width:200px;text-align:left;padding:12px 16px;border-bottom:1px solid #e4e4e7;vertical-align:middle}
+.tv2 td{padding:8px 12px;border-bottom:1px solid #e4e4e7}
+.tv2 td .fin{min-width:150px;margin-right:6px}
+.fw{display:inline-flex;vertical-align:middle;border:1px solid #ccc;border-radius:4px;overflow:hidden}
+.fw span{width:64px;text-align:center;padding:7px 0;font-weight:700;font-size:12.5px;background:#fff}
+.fw span.on{background:#1f97d8;color:#fff}
+.txa{border:1px solid #ccc;border-radius:4px;padding:8px 10px;color:#999;font-size:12px;height:46px;background:#fff}
+.ph .tv2 th{width:auto;display:block;border:0;padding:10px 0 4px;background:none}
+.ph .tv2 td{display:block;padding:0 0 10px}
+.ph .tv2 td .fin{margin:0 0 6px}
+.ph .tv2 tr{display:block;border-bottom:1px solid #eee}
+.asis-cap{background:#3f3f46;color:#fff;font-weight:700;font-size:12px;padding:7px 12px;display:flex;justify-content:space-between}
+.asis-cap span{font-weight:500;color:#d4d4d8}
+.asis-img{display:block;width:100%}
+.asis-ref{padding:18px;background:#fafafa;border-top:1px solid #e4e4e7}
+.asis-ref h4{margin:0 0 10px;font-size:13px}
+.asis-ref figure{margin:0 0 14px;background:#fff;border:1px solid #e4e4e7;padding:8px}
+.asis-ref figcaption{font-size:11.5px;color:#71717a;margin-bottom:6px;font-weight:700}
+.asis-ref img{max-width:100%;display:block}
+.stbar .asisbtn{border:1px solid #18181b;background:#fff;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;color:#18181b}
+.stbar .asisbtn.on{background:#f04e23;border-color:#f04e23;color:#fff}
+/* ══ 신형 UI (n2025 헤더 · product · order2026) — 정책서 11장 분석 기준 ══ */
+.act2,[data-ui]{cursor:pointer}
+.act2:hover,[data-ui]:hover{outline:1px dashed rgba(37,99,235,.55);outline-offset:1px}
+select[data-uisel]{cursor:pointer}
+.red2{color:#e5202e}
+.n25{font-family:var(--font)}
+.n25-util{display:flex;gap:16px;padding:8px 40px;font-size:12px;color:#555}
+.n25-util .sp{flex:1}
+.n25-search{display:flex;align-items:center;gap:28px;padding:10px 40px 16px}
+.n25-sch{flex:1;max-width:520px;height:46px;border:2px solid #1b3a8a;border-radius:23px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:#a1a1aa;font-size:13.5px}
+.n25-sch i{font-style:normal;font-size:20px;color:#1b3a8a}
+.n25-ic{margin-left:auto;display:flex;gap:18px;align-items:center;font-size:11.5px;color:#333;text-align:center}
+.n25-ic span{position:relative}
+.n25-ic i{display:block;font-style:normal;font-size:20px;line-height:24px}
+.n25-ic em{position:absolute;top:-4px;right:-6px;background:#1b6ed6;color:#fff;font-style:normal;font-size:10px;border-radius:9px;padding:0 5px}
+.n25-ic .pt{border:1px solid #c7d6ff;background:#f5f8ff;border-radius:10px;padding:6px 12px;text-align:left}
+.n25-ic .pt small{display:block;color:#1b3a8a;font-size:10.5px;font-weight:700}.n25-ic .pt b{font-size:14px;color:#1b3a8a}
+.n25-menu{display:flex;gap:26px;align-items:center;padding:0 40px;height:50px;border-top:1px solid #eee;border-bottom:1px solid #e1e1e1;font-size:14.5px;font-weight:600;color:#222}
+.n25-menu .all{font-weight:800}
+.n25-menu .on{color:#f04e23}
+.n25-menu .sp{flex:1}
+.n25-menu .ben{color:#6d28d9;font-size:13px}
+.n25-body{padding:28px 40px 50px}
+.n25-wing{position:absolute;right:12px;top:28px;width:72px;border:1px solid #ddd;background:#fff;font-size:10.5px;text-align:center;color:#333;z-index:2}
+.n25-wing div{padding:10px 2px;border-bottom:1px solid #eee}
+.n25-wing .wb{background:linear-gradient(160deg,#1b3a8a,#2f6fd6);color:#fff;font-weight:800;line-height:1.35}
+.m25-hd{position:sticky;top:0;z-index:4;height:45px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#fff;border-bottom:1px solid #eee}
+.m25-hd h1{flex:1;margin:0;text-align:center;font-size:15px;font-weight:700}
+.m25-hd .bk{font-size:20px;width:24px}.m25-hd .ic{font-size:16px}.m25-hd .sp{flex:1}
+.m25-bar{position:sticky;bottom:0;z-index:4;height:53px;display:flex;background:#fff;border-top:1px solid #e5e5e5}
+.m25-bar span{flex:1;text-align:center;font-size:9.5px;color:#555;padding-top:6px}
+.m25-bar i{display:block;font-style:normal;font-size:16px;line-height:20px}
+/* 기획전 */
+.ev25{max-width:1000px;margin:0 auto;padding-right:84px}
+.ev25-ban{position:relative;max-width:1000px;margin:0 auto 4px;margin-right:auto;border-radius:14px;color:#fff;height:240px;display:flex;align-items:center;padding:0 60px;overflow:hidden;width:calc(100% - 84px)}
+.ev25-ban .tx{flex:1}
+.ev25-ban .tag{display:inline-block;background:#facc15;color:#1b3a8a;font-size:12px;font-weight:900;border-radius:999px;padding:3px 10px}
+.ev25-ban h2{margin:10px 0 6px;font-size:30px;font-weight:900}
+.ev25-ban p{margin:0;font-size:14px;opacity:.9}
+.arw{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:18px;color:#222;z-index:2}
+.arw.l{left:12px}.arw.r2{right:12px}
+.dots{position:absolute;bottom:14px;left:60px;display:flex;gap:6px;align-items:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5)}
+.dots i.on{background:#fff;width:22px;border-radius:4px}
+.dots span{font-size:11px;margin-left:8px;opacity:.9}
+.ph .ev25-ban{height:180px;border-radius:0;padding:0 20px;width:100%}
+.ph .ev25-ban h2{font-size:20px}.ph .ev25-ban p{font-size:11.5px}.ph .dots{left:20px}
+.ev25-tab{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 22px}
+.ev25-tab span{border:1px solid #ddd;border-radius:999px;padding:7px 16px;font-size:13px;color:#333;background:#fff}
+.ev25-tab span.on{background:#1b3a8a;border-color:#1b3a8a;color:#fff;font-weight:700}
+.ph .ev25-tab{flex-wrap:nowrap;overflow-x:auto;margin:4px -14px 16px;padding:0 14px}
+.ph .ev25-tab span{white-space:nowrap;padding:6px 12px;font-size:12px}
+.ev25-h{display:flex;align-items:baseline;gap:8px;font-size:20px;font-weight:700;margin:0 0 14px}
+.ev25-h small{font-size:12px;color:#888;font-weight:500}
+.ev25-h .srt{margin-left:auto;font-size:12px;font-weight:500;color:#555}
+.ph .ev25-h{font-size:16px}
+.ev25-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 16px}
+.ev25-grid.m{grid-template-columns:1fr 1fr;gap:16px 10px}
+.ev25-it .im{position:relative;aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:56px;background:linear-gradient(135deg,#e0f2fe,#7dd3fc)}
+.ev25-it .hrt{position:absolute;right:8px;bottom:8px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.9);font-size:15px;display:flex;align-items:center;justify-content:center;color:#555}
+.ev25-it p{margin:4px 0 0;font-size:13px;color:#222;line-height:1.4}
+.ev25-it .bd{margin-top:10px;font-size:11.5px;color:#888;font-weight:700}
+.ev25-it .pr{margin:6px 0 4px;font-size:12px}.ev25-it .pr em{font-style:normal;color:#e5202e;font-weight:800;margin-right:6px}.ev25-it .pr b{font-size:17px}
+.ev25-it .url{display:inline-block;font-size:11px;font-weight:800;color:#15803d;background:#ecfdf3;border-radius:4px;padding:2px 7px;margin-top:6px}
+.ev25-it.on2 .im{background:linear-gradient(135deg,#fef3c7,#fbbf24)}
+/* 상품상세 PC (#content.product 996px) */
+.pd25{width:996px;margin:0 auto;display:flex;gap:50px;padding-right:0}
+.gp25{width:480px;flex:none}
+.gp25 .frame{aspect-ratio:1;border:1px solid #eee;display:flex;align-items:center;justify-content:center;font-size:140px;background:linear-gradient(135deg,#e0f2fe,#7dd3fc)}
+.gp25 ul{display:flex;gap:8px;list-style:none;padding:0;margin:10px 0 0}
+.gp25 li{width:60px;height:60px;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;font-size:26px;background:#f8fafc}
+.gp25 li.on{border:2px solid #333}
+.gi25{width:466px;flex:none;font-size:12px;color:#333}
+.bdg25{display:inline-block;background:#1b3a8a;color:#fff;font-size:11px;font-weight:800;border-radius:3px;padding:2px 7px}
+.gi25 h2{font-size:20px;font-weight:700;line-height:28px;margin:8px 0 4px}
+.code{color:#888;font-size:12px;margin:0 0 10px}
+.btn25{display:inline-block;border:1px solid #ccc;background:#fff;height:24px;line-height:22px;padding:0 9px;font-size:11.5px;color:#333;margin:0 4px 6px 0}
+.btn25.wide{display:block;text-align:center;height:36px;line-height:34px;margin-top:10px}
+.gi25 .prc{margin:12px 0 10px;font-size:13px}.gi25 .prc strong{font-size:28px;font-weight:800;color:#111}
+.tot25{border-top:2px solid #333;margin-top:10px;padding-top:4px}
+.opt25{padding:10px 0;border-bottom:1px solid #eee}
+.opt25 .lb{font-size:12.5px;font-weight:700;margin-bottom:6px}.opt25 .lb small{font-weight:500;color:#888;margin-left:4px}
+.dsel{display:flex;justify-content:space-between;border:1px solid #ccc;padding:10px 12px;font-size:13px;background:#fff}
+.dsel.open{border-color:#1b3a8a;color:#1b3a8a;font-weight:700}
+.s25{width:100%;border:1px solid #ccc;border-radius:0;padding:10px;font:inherit;font-size:13px;background:#fff;color:#222}
+.s25.sm{width:auto;font-size:12px;padding:7px 8px;border-radius:5px;margin-left:4px}
+.cal25{border:1px solid #1b3a8a;border-top:0;padding:12px}
+.cal25 .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cal25 .mh b{font-size:15px}
+.cal25 .mh button{border:1px solid #ddd;background:#fff;width:28px;height:28px;border-radius:50%;font-size:14px}
+.cal25 .mh button:disabled{opacity:.3}
+.cal25 .g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:12px}
+.cal25 .g i{font-style:normal;color:#999;font-size:11px;padding:3px 0}
+.cal25 .g span{padding:7px 0;border-radius:6px}
+.cal25 .g span.no{color:#ccc}
+.cal25 .g span.ok{background:#eef3ff;color:#1b3a8a;font-weight:700}
+.cal25 .g span.ok:hover{background:#c7d6ff}
+.cal25 .g span.rg{background:#dbe5ff;color:#1b3a8a}
+.cal25 .g span.sel{background:#1b3a8a;color:#fff;font-weight:800}
+.cal25 .lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:#777;margin-top:8px}
+.cal25 .lg em{display:inline-block;width:10px;height:10px;border-radius:3px;background:#eef3ff;border:1px solid #c7d6ff;vertical-align:-1px;margin-right:3px}
+.cal25 .lg em.n{background:#fff;border-color:#ddd}
+.selbox{display:flex;justify-content:space-between;align-items:center;background:#f7f7f7;padding:12px;margin-top:10px;font-size:12px;line-height:1.6}
+.totline{text-align:right;padding:12px 0 2px;font-size:13px}.totline b{font-size:24px;color:#e5202e;margin:0 2px 0 8px}
+.ptline{text-align:right;font-size:12px;color:#1b3a8a}
+.bb25{display:flex;gap:6px;margin-top:14px}
+.bb25 span{display:flex;align-items:center;justify-content:center;border:1px solid #ccc;height:53px;font-size:15px}
+.bb25 .like{width:53px;font-size:20px}.bb25 .cart{flex:1}
+.bb25 .buy,.dire25 .buy{flex:1;border:0;background:#333;color:#fff;font-size:18px;font-weight:700;height:53px}
+.pd25-dt{width:996px;margin:40px auto 0}
+.tab25{display:flex;list-style:none;margin:0;padding:0;height:68px;border-bottom:1px solid #333}
+.tab25 li{flex:1;display:flex;align-items:center;justify-content:center;border:1px solid #ddd;border-bottom:0;background:#f7f7f7;font-size:15px;color:#666}
+.tab25 li.on{background:#fff;border-color:#333;color:#111;font-weight:700;margin-bottom:-1px}
+.tab25.m{height:52px;border-bottom:1px solid #ddd}
+.tab25.m li{border:0;background:#f5f5f5;font-size:11.5px;text-align:center;padding:0 2px}
+.tab25.m li.on{background:#fff;border-bottom:2px solid #000}
+.tabc{padding:22px 0}
+.ph .tabc{padding:14px}
+.dsc{font-size:13px;line-height:1.9;margin:0 0 14px}
+.dimg{height:180px;border-radius:6px;background:linear-gradient(135deg,#e0f2fe,#bae6fd);display:flex;align-items:center;justify-content:center;color:#0369a1;font-weight:700;margin-bottom:10px}
+.ntb{width:100%;border-collapse:collapse;font-size:12.5px;border-top:1px solid #333}
+.ntb th{width:120px;background:#f7f7f7;text-align:left;padding:9px;border-bottom:1px solid #eee}.ntb td{padding:9px;border-bottom:1px solid #eee}
+/* 상품상세 MO */
+.sw25{position:relative}
+.sw25 .im{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:110px;background:linear-gradient(135deg,#e0f2fe,#7dd3fc)}
+.sw25 .pg{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.5);color:#fff;font-size:11px;border-radius:999px;padding:2px 9px}
+.tit25{font-size:16px;font-weight:700;line-height:21.6px;margin:8px 0 4px}
+.prc25{border:1px solid #e5e5e5;padding:10px 12px;margin-top:6px;font-size:12px}
+.prc25 div{display:flex;justify-content:space-between;padding:3px 0}
+.prc25 span{color:#666}.prc25 .mx b{color:#e5202e;font-size:16px}
+.dire25{position:sticky;bottom:53px;z-index:3;background:#fff;border-top:1px solid #ddd;box-shadow:0 -6px 16px rgba(0,0,0,.08)}
+.dire25 .door{text-align:center;font-size:11.5px;color:#555;padding:5px 0;border-bottom:1px solid #eee;background:#fafafa}
+.dire25 .sh-b{max-height:330px;overflow-y:auto;padding:0 12px 4px}
+.dire25 .sh-f{display:flex;gap:6px;padding:10px 10px 12px}
+.dire25 .cart{width:52px;border:1px solid #ccc;display:flex;align-items:center;justify-content:center;font-size:18px}
+.dire25 .buy{height:52px;border-radius:0}
+.ph .totline b{font-size:19px}
+/* 주문서 PC (order2026) */
+.o26{width:1200px;max-width:100%;margin:0 auto;padding:46px 40px 60px;box-sizing:border-box;font-size:14px;color:#333}
+.o26-tit{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.o26-tit h2{margin:0;font-size:34px;font-weight:600;line-height:51px;color:#0c0c0c}
+.o26-tit ol{display:flex;gap:10px;list-style:none;margin:0;padding:0;font-size:15px;color:#aaa;align-items:center}
+.o26-tit ol li.on{color:#0c0c0c;font-weight:700}
+.o26-tit ol em{font-style:normal;color:#ccc}
+.o26-c{display:flex;justify-content:space-between;gap:40px;align-items:flex-start}
+.o26-l{flex:1;max-width:760px;min-width:0}
+.o26-r{width:380px;flex:none;position:sticky;top:0}
+.o26-r .rb{border:1px solid #ccc;border-radius:5px;padding:32px 30px}
+.cs25{padding:35px 0;border-top:1px solid #e1e1e1}
+.cs25 .ttl{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.cs25 h3{margin:0;font-size:24px;font-weight:600;line-height:36px;color:#333}
+.op25 .kind{display:inline-block;font-size:12px;color:#555;background:#f4f4f4;border-radius:4px;padding:3px 8px;margin-bottom:10px}
+.op25 .it{display:flex;gap:14px;align-items:center}
+.op25 .im{width:84px;height:84px;border-radius:5px;flex:none;display:flex;align-items:center;justify-content:center;font-size:38px;background:linear-gradient(135deg,#e0f2fe,#7dd3fc)}
+.op25 .tx{flex:1;font-size:14px}.op25 .tx p{margin:4px 0 0;font-size:12.5px;color:#1b6ed6;line-height:1.6}
+.op25 .pr{font-size:16px}
+.fl25{list-style:none;margin:0;padding:0}
+.fl25 li{display:flex;align-items:baseline;flex-wrap:wrap;margin-bottom:12px}
+.fl25 label{width:130px;flex:none;font-size:14px;font-weight:600;padding-top:12px}
+.fl25 label.cp:after{content:" *";color:#e5202e}
+.fl25 .w{flex:1;min-width:0}
+.i25{border:1px solid #ddd;border-radius:5px;padding:12px;font:inherit;font-size:14px;color:#222;background:#fff;width:100%;box-sizing:border-box}
+.fl25 li>.i25,.fl25 li>.s25{flex:1;width:auto}
+.fl25 .s25{box-sizing:border-box;height:47px;border-radius:5px;border-color:#ddd;padding:0 40px 0 12px;font-size:14px;color:#222;line-height:normal;-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23333' stroke-width='1.6'/></svg>") no-repeat right 14px center;cursor:pointer}
+.fl25 .s25:focus{outline:0;border-color:#333}
+.i25:disabled{background:#f5f5f5;color:#555}
+.i25.ta{height:64px;resize:none}
+.ibox25{background:#eef6ff;border-radius:5px;padding:9px 12px;font-size:12.5px;color:#1e3a8a;margin:6px 0 0}
+.pp25{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding-top:6px}
+.pp25 .lb{background:#7f8aa8;color:#fff;font-size:12.5px;font-weight:700;border-radius:4px;padding:7px 12px}
+.cnt25{display:inline-flex;align-items:center;border:1px solid #ddd;border-radius:5px;background:#fff;margin-right:6px}
+.cnt25 button{width:32px;height:34px;border:0;background:none;font-size:16px;color:#333}
+.cnt25 button:hover{background:#f4f4f5}
+.cnt25 b{width:26px;text-align:center;font-size:15px}
+.ag25{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.ag25 .s25{border-radius:5px;border-color:#ddd;padding:9px 2px 9px 6px;font-size:12px}
+.ag25 .hint25{grid-column:1/-1;margin:0}
+.o26m .ag25{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hint25{font-size:12.5px;color:#767676;margin:6px 0 0;line-height:1.6}
+.pn25{font-size:12.5px;color:#444;margin:8px 0 0;line-height:1.6}.pn25 em{font-style:normal;color:#e5202e}
+.tv25{display:flex;align-items:center;gap:0;padding:6px 0;margin-bottom:6px}
+.tv25 .tl25{width:130px;flex:none;font-size:14px;font-weight:600;color:#333;line-height:1.35}
+.tv25 .tl25 small{display:block;font-size:12px;font-weight:400;color:#888;margin-top:2px}
+.tv25 .row{flex:1;display:flex;gap:8px;align-items:center}
+.tv25 .i25{flex:1;min-width:0}
+.pill{display:inline-block;border:1px solid #1f8fd6;color:#1f8fd6;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;background:#fff;white-space:nowrap}
+.fw25{display:inline-flex;border:1px solid #ccc;border-radius:5px;overflow:hidden;flex:none}
+.fw25 span{width:62px;text-align:center;padding:11px 0;font-weight:700;font-size:13px;background:#fff}
+.fw25 span.on{background:#1f97d8;color:#fff}
+.ib25{display:flex;gap:8px;align-items:center}
+.ib25 .i25{flex:1}
+.tg25{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+.tg25 i{width:38px;height:22px;border-radius:11px;background:#ccc;position:relative}
+.tg25 i:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.tg25.on i{background:#1b3a8a}.tg25.on i:after{left:19px}
+.b25{border:1px solid #0c0c0c;border-radius:4px;padding:0 14px;height:44px;line-height:42px;font-size:13px;white-space:nowrap;background:#fff}
+.pay25{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.pay25 li{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:15px}
+.pay25 li small{width:100%;padding-left:28px;font-size:12px;color:#767676}
+.pay25 i{width:20px;height:20px;border-radius:50%;border:1px solid #bbb;background:#fff}
+.pay25 li.on i{border:6px solid #0c0c0c}
+.pay25.dis li{opacity:.4}
+.rd25{display:flex;gap:18px;margin-bottom:12px}
+.rd25 span{display:flex;align-items:center;gap:6px;font-size:14px}
+.rd25 i{width:18px;height:18px;border-radius:50%;border:1px solid #bbb}
+.rd25 span.on i{border:5px solid #0c0c0c}
+.rd25.g25{display:inline-flex;flex:none;gap:16px;margin:0 0 0 6px}
+.rd25.g25 span{cursor:pointer;white-space:nowrap}
+.o26m .rd25.g25{margin:2px 0 0}
+.sum25 h3{margin:0 0 16px;font-size:22px;font-weight:600}
+.sum25 ul{list-style:none;margin:0;padding:0}
+.sum25 li{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}
+.sum25 li span{color:#555}
+.sum25 li.sub{font-size:12.5px;padding-top:0}.sum25 li.sub span{color:#999;padding-left:10px}
+.sum25 .blue{color:#1b3a8a}
+.sum25 .tt{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #333;margin-top:12px;padding-top:14px;font-size:16px;font-weight:700}
+.sum25 .tt b{font-size:24px;color:#e5202e}
+.sum25 .pm{text-align:right;font-size:12.5px;color:#767676;margin:4px 0 0}
+.agr25{border-top:1px solid #eee;margin-top:18px;padding-top:14px;font-size:12.5px}
+.agr25 label{display:flex;align-items:center;gap:8px;padding:5px 0;line-height:1.45}
+.agr25 i{width:18px;height:18px;border-radius:4px;border:1px solid #bbb;flex:none;background:#fff}
+.agr25 i.on{background:#0c0c0c;border-color:#0c0c0c;box-shadow:inset 0 0 0 3px #0c0c0c}
+.agr25 i.on:after{content:"✓";color:#fff;font-size:12px;display:block;text-align:center;line-height:16px}
+.agr25 label span{margin-left:auto;color:#999;text-decoration:underline;white-space:nowrap}
+.nbtn{width:100%;margin-top:18px;height:49px;border:0;border-radius:5px;background:#333;color:#fff;font-weight:700;font-size:16px}
+.nbtn.act2,.large.act2{background:#bbb}
+/* 주문서 MO */
+.o26m{font-size:13px;color:#333}
+.o26m .cs25{padding:30px 20px;border-top:8px solid #f4f4f4}
+.o26m .cs25 h3{font-size:17px;line-height:1.4}
+.o26m .fl25 li{display:block}
+.o26m .fl25 label{display:block;width:auto;padding:0 0 6px;font-size:13px}
+.o26m .sbm+label.cp,.o26m .sbm+label{padding-left:24px}
+.o26m .tv25{flex-direction:column;align-items:flex-start;gap:6px}
+.o26m .tv25 .tl25{width:auto;font-size:13px}
+.o26m .tv25 .tl25 small{display:inline;margin:0 0 0 6px}
+.o26m .tv25 .row{width:100%;flex-wrap:wrap}
+.o26m .tv25 .i25{flex:1 1 40%}
+.o26m .fw25{width:100%}.o26m .fw25 span{flex:1}
+.o26m .op25 .im{width:64px;height:64px;font-size:28px}
+.o26m .sum25{padding:20px;border-top:8px solid #f4f4f4}
+.o26m .sum25 h3{font-size:17px}
+.o26m .b25{height:42px;line-height:40px;font-size:12px;padding:0 10px}
+.o26m .i25{padding:10px;font-size:13px}
+.o26m .fl25 .s25{width:100%;height:41px;padding:0 36px 0 10px;font-size:13px;background-position:right 12px center}
+.fix25{position:sticky;bottom:0;padding:14px 20px;border-top:1px solid #ddd;background:rgba(255,255,255,.92);z-index:4}
+.fix25 .large{width:100%;height:48px;border:1px solid #0c0c0c;border-radius:4px;background:#0c0c0c;color:#fff;font-size:16px;font-weight:700}
+.fix25 .large.act2{border-color:#bbb}
+.done25{text-align:center;padding:10px 0 20px}
+.done25 h3{font-size:22px;margin:0 0 6px}.done25 p{margin:0;font-size:13px;color:#767676}
+.bt25{display:flex;gap:8px;margin-top:18px}
+.bt25 button{flex:1;height:49px;border-radius:5px;font-weight:700;font-size:15px}
+.bt25 .ln{background:#fff;border:1px solid #ccc;color:#333}.bt25 .dk{background:#333;border:0;color:#fff}
+.o26 .sum25{border:1px solid #ccc;border-radius:5px;padding:26px 28px;margin:20px 0}
+.ph .ev-me{margin:12px 0}
+.n25-body{padding-right:104px}
+.pd25{width:auto;max-width:996px;gap:36px}
+.gp25{width:auto;flex:0 0 46%}
+.gi25{width:auto;flex:1;min-width:0}
+.pd25-dt{width:auto;max-width:996px}
+.ev25{padding-right:0}
+.ev25-ban{width:100%}
+.o26 .rb .sum25{border:0;padding:0;margin:0;border-radius:0}
+.evn-hero{position:relative;background:linear-gradient(180deg,#e7f1ff 0%,#f6efe4 100%);text-align:center;padding:44px 20px 30px;overflow:visible;cursor:pointer}
+.evn-hero .s{font-size:14px;color:#555;margin:0}
+.evn-hero h2{font-size:46px;font-weight:900;color:#13286b;margin:10px 0 4px;letter-spacing:-1.5px}
+.evn-hero .t{font-size:22px;color:#13286b;margin:0;font-weight:500}
+.evn-hero .hl{margin:12px 0 0;font-size:16px;font-weight:800;color:#e5202e}
+.evn-hero .band{position:relative;height:34px;margin:22px -20px 0;background:linear-gradient(90deg,#13286b,#2f6fd6,#13286b)}
+.evn-hero .band span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:#fff;color:#1b3a8a;font-size:26px;line-height:54px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.evn-hero .monw{position:relative;width:540px;max-width:92%;margin:22px auto 0}
+.evn-hero .mon{display:flex;gap:8px;height:150px;padding:10px;box-sizing:border-box;background:#fff;border:8px solid #1f2937;border-radius:10px}
+.evn-hero .mon .sh{flex:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:34px}
+.evn-hero .stand{width:90px;height:16px;margin:0 auto;background:#9ca3af;border-radius:0 0 6px 6px}
+.evn-hero .co{position:absolute;background:#fff;border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.15);padding:9px 14px;font-size:12px;font-weight:700;color:#222;text-align:left;line-height:1.4;white-space:nowrap}
+.evn-hero .co.a{left:-60px;top:18px}.evn-hero .co.b{right:-60px;bottom:30px}
+.evn-sec{color:#fff;text-align:center;padding:40px 24px}
+.evn-sec.s2{background:#1b3a8a}.evn-sec.s3{background:#152f73}.evn-sec.s4{background:#0f2358}
+.evn-sec h3{font-size:26px;font-weight:900;margin:0 0 6px;color:#ffd98a}
+.evn-sec .sub{margin:0 0 14px;font-size:14px;opacity:.9}
+.evn-me{display:inline-block;background:rgba(255,255,255,.14);border-radius:999px;padding:8px 18px;font-size:13px;margin:0 0 18px}
+.evn-me.no{background:rgba(229,32,46,.25)}
+.evn-cp{display:flex;gap:14px;justify-content:center}
+.evn-cp>div{background:#fff;color:#222;border-radius:8px;width:200px;padding:6px;box-sizing:border-box}
+.evn-cp>div>span{display:block;border:1px dashed #b9c6ea;border-radius:5px;padding:12px 6px}
+.evn-cp small{display:block;font-size:11px;color:#1b3a8a;font-weight:700}
+.evn-cp b{display:block;font-size:26px;font-weight:900;color:#1b3a8a;margin:6px 0 4px;letter-spacing:-.5px}
+.evn-cp em{font-style:normal;font-size:11px;color:#777}
+.evn-btn{display:inline-block;margin-top:22px;background:#111;color:#fff;border-radius:999px;padding:12px 28px;font-weight:800;font-size:14px;cursor:pointer}
+.evn-st{display:flex;gap:18px;justify-content:center;margin-top:16px}
+.evn-st>div{width:200px}
+.evn-st .sc{position:relative;display:flex;align-items:center;justify-content:center;height:110px;background:#fff;border-radius:6px;font-size:36px}
+.evn-st .sc i{position:absolute;top:-11px;left:50%;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:#111;color:#fff;font-style:normal;font-size:12px;line-height:22px;font-weight:800}
+.evn-st p{font-size:12.5px;margin:10px 0 0;line-height:1.5}
+.evn-info{display:inline-block;text-align:left;font-size:13px;line-height:1.8;margin-top:6px}
+.evn-info b{display:inline-block;width:78px;color:#ffd98a;vertical-align:top}
+.evn-cta{display:inline-block;margin-top:14px;background:#e5202e;color:#fff;border-radius:6px;padding:14px 34px;font-size:17px;font-weight:900;cursor:pointer}
+.evn-list{padding:32px 0 10px}
+.evn-bar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #eee;border-bottom:1px solid #eee}
+.evn-bar .tb{border:1px solid #ddd;border-radius:999px;padding:7px 15px;font-size:13px;color:#333;background:#fff;cursor:pointer}
+.evn-bar .tb.on{background:#111;border-color:#111;color:#fff;font-weight:700}
+.evn-tool{display:flex;align-items:center;gap:10px;margin:14px 0 4px}
+.evn-cnt{font-size:13px;color:#555;white-space:nowrap}
+.evn-tool .sch{display:flex;flex:0 1 300px;border:1px solid #ddd;border-radius:5px;overflow:hidden;background:#fff}
+.evn-tool .sch input{flex:1;min-width:0;border:0;outline:0;padding:9px 10px;font:inherit;font-size:13px}
+.evn-tool .sch button{border:0;background:#fff;padding:0 12px;font-size:15px;cursor:pointer}
+.evn-tool select{margin-left:auto;border:1px solid #ddd;border-radius:5px;padding:8px 10px;font:inherit;font-size:13px;background:#fff}
+.evn-sh{display:flex;align-items:baseline;gap:6px;font-size:18px;font-weight:800;margin:28px 0 12px;color:#222}
+.evn-sh small{font-size:12px;color:#999;font-weight:500}
+.evn-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 12px}
+.evn-g.m{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}
+.evn-it{cursor:pointer}
+.evn-it .im{position:relative;aspect-ratio:1/1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:46px}
+.evn-it .hrt{position:absolute;right:6px;bottom:6px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.92);font-size:13px;display:flex;align-items:center;justify-content:center;color:#e5202e}
+.evn-it .loc{margin:8px 0 0;font-size:11px;color:#999}
+.evn-it .nm{margin:2px 0 0;font-size:12.5px;color:#222;line-height:1.4;height:35px;overflow:hidden}
+.evn-it .og{margin:6px 0 0;font-size:11px;color:#aaa}
+.evn-it .pr{margin:2px 0 0;font-size:12px}
+.evn-it .pr em{font-style:normal;color:#e5202e;font-weight:800;margin-right:4px}
+.evn-it .pr b{font-size:15px;font-weight:800}
+.evn-it .url{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;color:#15803d;background:#ecfdf3;border-radius:4px;padding:3px 6px}
+.ph .evn-hero{padding:28px 14px 20px}
+.ph .evn-hero .s{font-size:11.5px}
+.ph .evn-hero h2{font-size:28px;letter-spacing:-1px}
+.ph .evn-hero .t{font-size:15px}
+.ph .evn-hero .hl{font-size:12px}
+.ph .evn-hero .band{height:24px;margin:16px -14px 0}
+.ph .evn-hero .band span{width:38px;height:38px;line-height:38px;font-size:18px}
+.ph .evn-hero .monw{width:100%;max-width:100%;margin-top:16px}
+.ph .evn-hero .mon{height:96px;border-width:5px;padding:6px;gap:5px}
+.ph .evn-hero .mon .sh{font-size:22px}
+.ph .evn-hero .co{position:static;display:block;margin-top:8px;font-size:11px;white-space:normal;text-align:center}
+.ph .evn-sec{padding:28px 14px}
+.ph .evn-sec h3{font-size:19px}
+.ph .evn-sec .sub,.ph .evn-me{font-size:11.5px}
+.ph .evn-cp{gap:6px}
+.ph .evn-cp>div{flex:1;width:auto;padding:4px}
+.ph .evn-cp>div>span{padding:8px 3px}
+.ph .evn-cp b{font-size:16px}
+.ph .evn-cp em{font-size:10px}
+.ph .evn-st{gap:8px}
+.ph .evn-st>div{flex:1;width:auto}
+.ph .evn-st .sc{height:70px;font-size:24px}
+.ph .evn-st p{font-size:11px}
+.ph .evn-info{font-size:11.5px}
+.ph .evn-info b{display:block;width:auto}
+.ph .evn-cta{font-size:14px;padding:12px 20px}
+.ph .evn-list{padding-top:18px}
+.ph .evn-bar{flex-wrap:nowrap;overflow-x:auto}
+.ph .evn-bar .tb{white-space:nowrap;font-size:12px;padding:6px 12px}
+.ph .evn-tool{flex-wrap:wrap}
+.ph .evn-tool .sch{flex:1 1 100%;order:3}
+.ph .evn-sh{font-size:16px;margin-top:22px}
+
+.o26.ow{position:relative;padding:40px 104px 60px 24px}
+.o26.ow .o26-c{gap:24px}.o26.ow .o26-r{width:330px}.o26.ow .o26-r .rb{padding:26px 22px}
+.o26 .fl25 label,.o26 .tv25 .tl25{width:120px;font-weight:400}
+.o26 .fl25 li>.i25,.o26 .fl25 li>.s25{flex:1 1 0;min-width:0;max-width:416px}.o26 .fl25 .w>.i25{max-width:416px}
+.op25 .kind2{display:block;font-size:11px;color:#888;margin-bottom:4px}
+.op25 .tx b{font-weight:500;font-size:14px}
+.op25 .tx p{color:#555;font-size:12px}
+.op25 .tx p em{font-style:normal;font-weight:700;color:#222;margin-right:8px}
+.op25 .tx p u{color:#777}
+.op25 .qt{width:70px;flex:none;text-align:center;font-size:15px}
+.op25 .pr{text-align:right;min-width:100px;flex:none}.op25 .pr b{display:block;font-size:16px;font-weight:700}.op25 .pr small{color:#aaa}
+.pt26{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pt26 .i25{width:170px;flex:none}
+.pt26 .av{margin-left:auto;font-size:13px;color:#555}.pt26 .av em{font-style:normal;color:#e5202e;font-weight:700}
+.ic26{display:inline-block;width:14px;height:14px;border:1px solid #333;border-radius:50%;font-size:10px;line-height:13px;text-align:center;font-weight:700;cursor:pointer}
+.dc26{display:flex;gap:6px;align-items:center}
+.dc26 .i25{flex:1;min-width:0;width:auto}
+.dc26 .b25{min-width:130px;flex:none;padding:0 12px;box-sizing:border-box;text-align:center;border-radius:3px;cursor:pointer}
+.ck26{display:flex !important;align-items:center;gap:8px;width:auto !important;padding:10px 0 0 !important;font-size:13px;color:#555;cursor:pointer}
+.ck26 i{width:16px;height:16px;border:1px solid #bbb;border-radius:2px;background:#fff}
+.ck26 i.on{background:#111;border-color:#111;box-shadow:inset 0 0 0 3px #111}
+.pay25 li{cursor:pointer}
+.ep26{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-left:28px;margin-top:6px;box-sizing:border-box}
+.ep26 span{display:flex;align-items:center;justify-content:center;height:50px;border:1px solid #ddd;border-radius:3px;background:#fff;font-size:14px;cursor:pointer}
+.ep26 span.on{border-color:#111;font-weight:700;box-shadow:inset 0 0 0 1px #111}
+.cr26.dis .rd25,.cr26.dis .crw{opacity:.45;pointer-events:none}
+.crw{display:flex;gap:6px;margin:4px 0 0 20px}
+.s26{width:160px;flex:none;height:44px;border:1px solid #ddd;border-radius:3px;padding:0 10px;font:inherit;font-size:13px;color:#555;background:#fff}
+.crw .i25{flex:1}
+.cr26 .nt{margin:10px 0 0 20px;font-size:11.5px;color:#999;line-height:1.6}
+.bl26{color:#1b6ed6;font-size:13px;margin:12px 0 0}
+.sum25 h3{padding-bottom:14px;border-bottom:2px solid #333}
+.sum25 li{align-items:baseline}
+.sum25 li b{font-size:18px;font-weight:700;color:#222}.sum25 li b small,.sum25 .tt b small{font-size:13px;font-weight:400;margin-left:1px}
+.sum25 li b.red{color:#e5202e}.sum25 li b.blue{color:#1b3a8a}
+.sum25 li.sub{font-size:13px;color:#888}.sum25 li.sub span{padding-left:0}
+.sum25 .tt{border-top:1px solid #ddd}
+.sum25 .tt b{font-size:20px;color:#222}
+.sum25 .pm{display:flex;justify-content:space-between;color:#888;font-size:13px;padding-bottom:16px;border-bottom:1px solid #ddd}
+.agr26{margin-top:16px;font-size:13px;line-height:1.6;color:#333}
+.agr26 p{margin:0 0 12px}.agr26 .b{font-weight:700;color:#111}
+.agr26 .lk{color:#666;text-decoration:underline;cursor:pointer}
+.nbtn{height:48px;border-radius:3px}
+.w26{width:80px}
+.w26>div{padding:10px 2px}
+.w26 .wb{height:92px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.w26 .wpg{display:flex;justify-content:center;gap:6px;padding:5px 0;font-size:10.5px}
+.w26 .wpg span{cursor:pointer;color:#555}
+.w26 .q i{display:block;font-style:normal;font-size:18px;margin-bottom:3px}
+.w26 .c em{font-style:normal;color:#e5202e;font-weight:800}
+.w26f{position:absolute;right:8px;top:440px;display:flex;flex-direction:column;gap:10px;align-items:center;z-index:2}
+.w26f .rc{display:flex;align-items:center;justify-content:center;width:84px;height:46px;border-radius:23px;background:#111;color:#fff;font-size:10.5px;font-weight:700;text-align:center;line-height:1.3;cursor:pointer}
+.w26f .tp{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:#fff;color:#111;box-shadow:0 2px 8px rgba(0,0,0,.15);font-size:10px;font-weight:800;text-align:center;line-height:1.2;cursor:pointer}
+.o26m .op25 .it{flex-wrap:wrap;align-items:flex-start}.o26m .op25 .qt{display:none}.o26m .op25 .pr{flex-basis:100%;text-align:right}.o26m .op25 .pr small{display:none}.o26m .fl25 li>.i25{width:100%;box-sizing:border-box}
+.o26m .pt26 .i25,.o26m .dc26 .i25{width:auto;flex:1;min-width:0}.o26m .dc26 .b25{width:auto;padding:0 10px}.o26m .pt26 .av{width:100%;margin:0}
+.o26m .ep26{grid-template-columns:1fr 1fr;padding-left:0}
+.o26m .crw{margin-left:0}.o26m .s26{width:120px}.o26m .cr26 .nt{margin-left:0}
+
+.tm-dim{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:30;padding:30px 0}
+.tm{position:sticky;top:30px;width:580px;max-width:92%;margin:0 auto;background:#fff;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;max-height:660px;text-align:left}
+.tm-h{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 14px;border-bottom:2px solid #333;font-size:18px;font-weight:700;color:#111}
+.tm-h span{cursor:pointer;font-size:20px;font-weight:400;color:#555}
+.tm-b{padding:16px 22px;overflow:auto;font-size:13px;line-height:1.7;color:#333}
+.tm-b p{margin:0 0 10px}
+.tm-b table{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:12.5px;line-height:1.55}
+.tm-b th{background:#f6f6f6;border:1px solid #ddd;padding:8px;font-weight:600;color:#222}
+.tm-b td{border:1px solid #ddd;padding:8px;vertical-align:top}
+.tm-b ul{padding-left:18px;margin:6px 0}.tm-b li{margin-bottom:8px}
+.tm-b .nt{color:#888;font-size:12px}
+.tm-b .ex{display:inline-block;background:#fff4e5;color:#b45309;font-size:11px;font-weight:700;border-radius:3px;padding:2px 8px;margin-bottom:10px}
+.tm-f{padding:12px 22px 20px;text-align:center;border-top:1px solid #eee}
+.tm-f button{width:160px;height:44px;border:0;border-radius:3px;background:#333;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.agr26 .lk{color:#666;text-decoration:underline;cursor:pointer}
+.o26m .tm-dim{padding:0}
+.o26m .tm{top:0;width:100%;max-width:100%;border-radius:0;max-height:600px}
+.o26m .tm-h{font-size:16px;padding:14px 16px 12px}
+.o26m .tm-b{padding:12px 16px;font-size:12px}
+.o26m .tm-b table{font-size:10.5px}.o26m .tm-b th,.o26m .tm-b td{padding:5px}
+
+.fix25{padding:20px;background:rgba(255,255,255,.7)}
+.o26m .pdm .hd{font-size:12px;color:#555;padding:0 0 10px;border-bottom:1px solid #eee;margin-bottom:12px}
+.o26m .pdm .it{display:flex;gap:12px}
+.o26m .pdm .im{width:72px;height:72px;flex:none;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:30px;background:linear-gradient(135deg,#e0f2fe,#7dd3fc)}
+.o26m .pdm .tx{flex:1;min-width:0}
+.o26m .pdm b{display:block;font-size:13.5px;font-weight:500;line-height:1.45;color:#222}
+.o26m .pdm p{margin:3px 0 0;font-size:12px;color:#767676;line-height:1.5}
+.o26m .pdm strong{display:block;margin-top:6px;font-size:15px;color:#222}
+.o26m .ptm{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.o26m .ptm label{font-size:13px}
+.o26m .ptm .ibx{display:flex;align-items:center;gap:6px}
+.o26m .ptm .i25{width:120px;text-align:right}
+.o26m .b25{background:#0c0c0c;color:#fff;border-color:#0c0c0c;border-radius:4px;height:42px;line-height:40px;font-size:13px}
+.o26m .dc26{width:100%}
+.o26m .pay25{gap:20px;margin-top:16px}
+.sub26{list-style:none;width:100%;margin:5px 0 0;padding:0 0 0 28px;box-sizing:border-box}
+.sub26 li{font-size:12px;color:#767676}
+.o26m .cr26 .crw .i25{width:100%}
+.cpl{font-size:14px;color:#0c0c0c}
+.cp-top{text-align:center;margin:40px 0 50px}
+.cp-top strong{display:block;font-size:32px;font-weight:600;letter-spacing:-.5px}
+.cp-top p{margin:12px 0 0;font-size:16px;font-weight:300}
+.cp-top .ex{font-size:14px;color:#767676}.cp-top .ex b{color:#D40000;font-weight:600}
+.cp-sec{border-top:1px solid #ddd;padding:36px 0 30px}
+.cp-t{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cp-t h3{margin:0;font-size:24px;font-weight:600;white-space:nowrap}
+.cp-t.exp{cursor:pointer}
+.cp-t .ib{display:flex;align-items:center;gap:14px;min-width:0;font-size:14px;color:#333}
+.cp-t .ib span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-t .ib i{width:10px;height:10px;border-left:2px solid #0c0c0c;border-bottom:2px solid #0c0c0c;transform:rotate(-45deg);margin-top:-6px;flex:none}
+.cp-t .ib i.on{transform:rotate(135deg);margin-top:6px}
+.cp-tb{width:100%;border-collapse:collapse;margin-top:24px}
+.cp-tb th{border-top:1px solid #0c0c0c;border-bottom:1px solid #ddd;padding:12px;font-weight:500;font-size:14px}
+.cp-tb td{padding:20px 12px;border-bottom:1px solid #e1e1e1;vertical-align:middle}
+.cp-tb .fx{display:flex;gap:20px;align-items:center}
+.cp-tb .im{width:120px;height:120px;flex:none;border:1px solid #e1e1e1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:52px;background:linear-gradient(135deg,#e0f2fe,#7dd3fc)}
+.cp-tb .tit{margin:0 0 8px;font-size:16px}
+.cp-tb dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px;color:#767676}.cp-tb dd{margin:0}
+.cp-tb .c{text-align:center;width:70px}
+.cp-tb .p{text-align:right;width:130px;white-space:nowrap}.cp-tb .p strong{font-size:16px}
+.cp2{display:flex;gap:60px}
+.cp2 .col{width:50%;border-top:1px solid #ddd;padding-top:40px}
+.cp2 .cp-t{margin-bottom:34px}
+.cp-t .pt{margin:0;display:flex;align-items:center;gap:8px;font-size:14px;color:#767676;white-space:nowrap}
+.cp-t .pt strong{font-size:24px;color:#0c0c0c;font-weight:600;margin-left:4px}
+.cp-t .pt em{font-style:normal;font-size:24px;color:#0c0c0c;margin-left:-6px}
+.bar{display:inline-block;border-right:1px solid #ddd;height:12px;margin:0 8px;vertical-align:middle}
+.cdl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:22px}
+.cdl li{display:flex;gap:8px;font-size:16px}
+.cdl span{min-width:90px;font-weight:600}.cdl.w span{min-width:140px}
+.cdl p{margin:0}.cdl small{color:#767676;font-size:13px}.cdl .blu{color:#1b3a8a}
+.cp-tot{margin-top:40px;border-top:1px solid #ddd;padding-top:36px;text-align:center}
+.cp-tot p{margin:0;display:flex;justify-content:center;align-items:baseline;gap:12px;font-size:20px;font-weight:300}
+.cp-tot b{font-weight:600}.cp-tot em{font-style:normal;padding:0 12px;font-weight:600}.cp-tot .pnt{color:#D40000}
+.cp-tot small{display:block;margin-top:10px;font-size:13px;color:#767676}
+.cp-rsv{margin-top:36px;background:#f5f8ff;border:1px solid #c7d6ff;border-radius:8px;padding:18px 22px;font-size:14px;line-height:1.7}
+.cp-rsv ol{margin:6px 0 0;padding-left:20px}
+.cp-bn{position:relative;margin-top:50px;height:116px;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 42px;cursor:pointer;overflow:visible}
+.cp-bn small{display:block;font-size:18px;opacity:.9}.cp-bn strong{display:block;font-size:24px;font-weight:700;margin-top:4px}
+.cp-bn .ic{font-size:56px;margin-right:60px}
+.cp-bn .pg{position:absolute;right:14px;bottom:10px;font-size:12px;background:rgba(0,0,0,.35);border-radius:999px;padding:3px 10px;display:flex;gap:8px}
+.cp-bn .pg i{font-style:normal;cursor:pointer}
+.cp-rec{margin-top:60px}
+.cp-rec h3{margin:0 0 18px;font-size:20px;font-weight:600}
+.cp-rec .sl{position:relative}
+.cp-rec .g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.cp-rec button{position:absolute;top:39%;width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);font-size:22px;opacity:.85;cursor:pointer;z-index:2}
+.cp-rec .pv{left:-22px}.cp-rec .nx{right:-22px}
+.cp-it{cursor:pointer}
+.cp-it .th{aspect-ratio:1/1;border:1px solid #e1e1e1;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:44px;background:#fafafa}
+.cp-it .tt{margin:8px 0 0;font-size:14px;line-height:20px;height:40px;overflow:hidden}
+.cp-it .pr{margin:4px 0 0;font-size:17px;font-weight:700}.cp-it .pr em{font-style:normal;color:#ff0000;margin-right:4px}
+.cp-rec .pgn{text-align:center;margin-top:24px;font-size:18px}
+.cp-btn{display:flex;justify-content:center;gap:8px;margin-top:40px}
+.cp-btn button{min-width:200px;height:52px;border-radius:4px;font-size:16px;cursor:pointer}
+.cp-btn .ln{background:#fff;border:1px solid #0c0c0c;color:#0c0c0c}
+.cp-btn .dk{background:#0c0c0c;border:1px solid #0c0c0c;color:#fff}
+.cplm{padding:0 0 30px;background:#fff}
+.cplm .cm-top{padding:30px 20px 26px;text-align:center}
+.cplm .cm-top .ck{width:44px;height:44px;border-radius:50%;background:#0c0c0c;color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:22px}
+.cplm .cm-top strong{display:block;font-size:20px;font-weight:600;line-height:1.4;color:#0c0c0c}
+.cplm .cm-top p{margin:8px 0 0;font-size:13px;color:#767676}
+.cplm .cm-top .ex{margin-top:14px;padding:10px 12px;background:#fff5f5;border-radius:4px;font-size:12px;color:#333;line-height:1.5}.cplm .cm-top .ex b{color:#D40000}
+.cplm .cs25 .ttl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px}
+.cplm .cs25 .ttl h3{margin:0}
+.cplm .cs25 .ttl.exp{cursor:pointer;margin-bottom:0}.cplm .cs25 .ttl.exp.on{margin-bottom:16px}
+.cplm .ttl .ib{display:flex;align-items:center;gap:10px;min-width:0;font-size:12px;color:#767676}
+.cplm .ttl .ib span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
+.cplm .ttl .ib i{width:8px;height:8px;border-left:2px solid #0c0c0c;border-bottom:2px solid #0c0c0c;transform:rotate(-45deg);margin-top:-5px;flex:none}
+.cplm .ttl .ib i.on{transform:rotate(135deg);margin-top:5px}
+.cplm .kv{list-style:none;margin:0;padding:0}
+.cplm .kv li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;font-size:13px}
+.cplm .kv li:last-child{margin-bottom:0}
+.cplm .kv span{color:#555;flex:none}.cplm .kv p{margin:0;text-align:right;color:#0c0c0c;word-break:break-all}
+.cplm .kv small{display:block;font-size:11.5px;color:#767676}.cplm .kv .bar{display:inline-block;width:1px;height:10px;background:#ddd;margin:0 6px}
+.cplm .kv b{font-size:14px}.cplm .kv .blu{color:#1b3a8a}.cplm .kv li.sub{margin-top:-6px}.cplm .kv li.sub span,.cplm .kv li.sub p{font-size:12px;color:#767676}
+.cplm .tt2{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #0c0c0c;margin-top:16px;padding-top:16px;font-size:15px;font-weight:600}
+.cplm .tt2 b{font-size:20px;color:#D40000}.cplm .tt2 small{font-size:14px;font-weight:400;margin-left:2px;color:#0c0c0c}
+.cplm .tt2+.pm{margin:6px 0 0;text-align:right;font-size:12px;color:#767676}
+.cplm .ptb{background:#f8f8f8;border-radius:6px;padding:16px}
+.cplm .ptb .kv li{margin-bottom:10px}.cplm .ptb .rem{border-top:1px solid #e1e1e1;padding-top:10px}.cplm .ptb .rem b{color:#D40000;font-size:16px}
+.cplm .ptb+.hint{margin:10px 0 0;font-size:12px;color:#767676}
+.cplm .cp-rsv{margin:16px 0 0;font-size:12.5px;padding:14px 16px}
+.cplm .cp-bn{height:84px;padding:0 18px;margin:0}
+.cplm .cp-bn small{font-size:12px}.cplm .cp-bn strong{font-size:16px}.cplm .cp-bn .ic{font-size:34px;margin-right:24px}
+.cplm .cp-bn .pg{right:10px;bottom:8px}
+.cplm .cp-rec{margin:0}.cplm .cp-rec h3{margin:0}
+.cplm .cp-rec .g{grid-template-columns:1fr 1fr;gap:16px 10px}
+.cplm .cp-rec button{display:none}
+.cplm .cp-it .tt{font-size:12.5px;line-height:18px;height:36px}.cplm .cp-it .pr{font-size:14px}
+.cplm .cp-rec .pgn{font-size:14px;margin-top:16px}.cplm .cp-rec .pgn i{font-style:normal;cursor:pointer;padding:0 10px}
+.cplm .cp-btn{flex-direction:column;gap:8px;margin:0;padding:20px 20px 0;border-top:8px solid #f4f4f4}
+.cplm .cp-btn button{min-width:0;width:100%;height:48px;font-size:16px}
+.fl5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 26px;margin:10px 0 6px}
+.fl5 .st{position:relative;border:1px solid #d4d4d8;border-radius:8px;padding:12px 12px 10px;background:#fff;font-size:12.5px;line-height:1.5;color:#333;box-sizing:border-box}
+.fl5 .st b{display:block;font-size:13.5px;color:#111;margin-bottom:4px}
+.fl5 .st .no{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#18181b;border-radius:999px;padding:1px 7px;margin-bottom:6px}
+.fl5 .st .wh{display:block;margin-top:6px;font-size:11px;color:#8a8a8a}
+.fl5 .st a{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:600}
+.fl5 .st.ok{border-color:#1b3a8a;background:#f5f8ff}.fl5 .st.ok .no{background:#1b3a8a}
+.fl5 .st.ng{border-color:#e5202e;background:#fff5f5}.fl5 .st.ng .no{background:#e5202e}
+.fl5 .st:after{content:"→";position:absolute;right:-20px;top:50%;transform:translateY(-50%);color:#a1a1aa;font-size:15px}
+.fl5 .st:nth-child(5n):after,.fl5 .st:last-child:after{content:none}
+.fl5h{display:flex;align-items:center;gap:8px;margin-top:18px}.fl5h .tg{font-size:11.5px;color:#555;background:#f4f4f5;border-radius:4px;padding:2px 8px}
+</style>
+</head>
+<body>
+</head>
+<body>
+<div class="sbbar">
+  <a class="home" href="#">exanadu</a><span class="sep"></span>
+  <span class="code">Q36</span><span class="nm">POBA누리 해외여행 이벤트 상품 기능개선 — 기획전 → 상품 상세(날짜 · 숙박일수) → 주문서(투숙 인원 · 여행자 정보)</span><span class="ver">V1.0 · PC · MO · 2026-12-16</span>
+  <a class="dl" id="dl" href="#">⬇ HTML 다운로드</a>
+</div>
+<div class="tabbar">
+  <nav class="tabs" id="tabs"></nav>
+  <div class="ctrls">
+    <label title="체크 해제 시 우측 설명 영역을 숨기고 화면을 확대합니다 (시연 모드)"><input type="checkbox" id="mk" checked> 마커</label>
+    <select id="zoom"><option value="fit">맞춤</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option></select>
+    <button class="fullbtn" id="full">⛶ 전체화면</button>
+  </div>
+</div>
+<section class="view">
+  <nav class="rail" id="rail"></nav>
+  <div class="mid">
+    <div class="stbar" id="stbar"></div>
+    <div class="stage" id="stage"><div class="screen" id="screen"></div></div>
+  </div>
+  <aside class="panel"><div class="panel-h" id="ph"></div><div class="panel-b" id="pb"></div></aside>
+</section>
+<div class="tip" id="tip"></div><div class="toast" id="toast"></div>
+<script>
+/* ───────── 데이터 (정책서 프로젝트MD/POBA누리_해외여행.md 기준) ───────── */
+var D = {
+  CASE_ROWS: [
+    ['base', '1-1 당첨자 · 기본 숙박 (포인트 전액)', '기획전 → 상품 상세(체크인 2027.03.15 · 3박 4일 1,000,000원) → 주문서(성인 2명 · 여행자 정보 2행 · 여행 포인트 1,000,000P 전액) → 주문 완료(예약 접수)'],
+    ['ext', '1-2 당첨자 · 연박 (포인트 + 개인 결제)', '기획전 → 상품 상세(체크인 2027.03.15 · 5박 6일 1,560,000원, 개인 부담 연박) → 주문서(성인 2 + 아동 1(만 7세) · 여행자 정보 3행 · 포인트 1,000,000P + 신용카드 560,000원) → 주문 완료'],
+    ['nw', '1-3 비당첨 회원 접근 (입장 불가)', '당첨자 명단에 없는 POBA누리 회원이 기획전 접근 → 기획전 콘텐츠 미노출 · 「당첨된 회원만 입장할 수 있는 기획전입니다」 안내 → 확인 시 POBA누리 메인 이동 (기본정책 1)']
+  ],
+  EVT: [
+    ['목적', 'POBA누리(Q36) 해외여행 이벤트 진행에 따른 상품 옵션 및 기능 개선'],
+    ['당첨 인원', '약 800명 (행정공제회 응모 · 추첨)'],
+    ['1인 혜택', '여행상품 결제 전용 <b class="red">1,000,000 P</b> (이벤트 상품 전용 포인트)'],
+    ['진행 기간', '2027년 1월 ~ 2027년 12월'],
+    ['사용 가능 상품', '지정 상품만 — 스테이앤모어가 입점해 등록한 해외 숙박 상품'],
+    ['개선 항목', '① 날짜 옵션 최대 1년 등록 (완료) ② 최소 숙박금액(100만 원) 이상인 숙박일수부터 선택 · 최대 15박 16일 ③ 주문서 투숙 인원(성인/아동) · 여행자 정보 입력']
+  ],
+  SCHED: [['개발 희망 완료', '~ 2026-12-31(목)', '일정 미확정, 2027년 1월 세팅 완료 목표'], ['시연', '2027-01-15(금)', '예정'], ['응모 시작', '2027년 1월', ''], ['구매 시작', '2027년 2월', '']],
+  RNR: [['개발팀', '상품 옵션 기능 개선'], ['PRM팀', '프로모션 운영 세팅, 일정 · 내용 확정'], ['여행팀', '상품 옵션 기능 개선 업무 F/U, 협력사(스테이앤모어) 입점 상품 관리']],
+  SEQ: [
+    ['1', '회원 → 행정공제회', '이벤트 응모', '-'],
+    ['2', '행정공제회', '당첨자 선별 → 당첨자 발표(공지사항) → 당첨자 명단을 POBA누리에 전달', '-'],
+    ['3', 'POBA누리', '당첨자 명단 수령 → 당첨자 DB 정리 (POBA누리 가입 여부 확인)', '-'],
+    ['4', 'POBA누리', '가입 Y: 여행 포인트 1,000,000P 지급 / 가입 N: 가입 안내 → POBA누리 가입 → 여행 포인트 지급', '-'],
+    ['5', '회원', 'POBA누리 로그인 → 기획전 접속 (당첨자만 상품 상세 · 구매 가능)', 'EV-01'],
+    ['6', '회원', '상품 상세에서 체크인 날짜 · 숙박일수 선택 → 주문서 작성(투숙 인원 · 여행자 정보) → 결제', 'PD-01, OD-01'],
+    ['7', 'POBA누리 → 여행사', '결제 정보 전달 → 여행사가 객실 확보 · 예약 등록 → 바우처 이메일 발송 (실패 시 취소 · 환불 · 포인트 복구)', 'OD-02'],
+    ['8', 'POBA누리', '결제건 정산 (포인트 · 제휴사)', '-']
+  ],
+  QA: [
+    ['1', '당첨자 접근 제어', '기존 기획전 입장 제한(대상 회원 지정) 기능으로 당첨자만 입장 가능한지 (기본정책 1: 미당첨 회원 입장 불가)', 'EV-01', '개발팀'],
+    ['2', '3주차 POBA온누리 이동', '해외여행 기획전에 3주차 POBA온누리 이동 상품이 들어가는 이유(슈퍼 특가 기획전과 혼재 여부)와 URL 이동 상품 등록 방식', 'EV-01', 'PRM팀'],
+    ['3', '최소 숙박일수 설정', '상품별 최소 박수를 상품 등록 시 지정하는지, 100만 원 기준으로 자동 계산하는지', 'PD-01', '개발팀 · 여행팀'],
+    ['4', '달력 방식', '11/05 요청(2개월 달력, 체크인 · 체크아웃 선택)을 이번 범위에서 제외하고 기존 박수 선택 방식 유지가 맞는지', 'PD-01', '여행팀'],
+    ['5', '객실 정원 제한', '객실별 기준 인원 등록 · 입력 제한 여부. 제외 시 인원 구분값만 수집', 'OD-01', '개발팀'],
+    ['6', '여행자 정보 항목', '여권번호 · 생년월일 · 항공편 등 추가 수집 여부(스테이앤모어 예약 처리 요건)', 'OD-01', '여행팀 · 스테이앤모어'],
+    ['7', '동의 · 고지 문구', '개인정보 수집 · 제3자 제공 동의 문구, 책임 고지 문구, 아동 나이 기준 안내 문구', 'OD-01', '여행팀'],
+    ['8', '포인트 분할 사용 제어', '100만 P 1회 전액 사용 강제 가능 여부, 포인트 > 상품 금액인 경우 처리, 이벤트 상품 적립금 · 쿠폰 같이 적용 허용 여부, 여행 포인트 결제분 현금영수증 발급 여부', 'OD-01', '커머스 개발팀'],
+    ['9', '예약 정보 전달 · 예외 처리', '여행사 전달 채널(어드민 다운로드 / 메일 등), 객실 확보 실패 · 정원 초과 · 입력 오류 시 취소 · 재예약 · 안내 주체', 'OD-01, OD-02', '여행팀 · 운영'],
+    ['10', '개발 일정', '희망 완료 12/31 대비 실제 가능 일정, 1/15 시연 범위', '전체', '개발팀 · PRM팀']
+  ]
+};
+var SCREENS = [
+  { id: 'OV-01', type: 'cases', name: '케이스 정의 및 화면 흐름', path: '-',
+    common: 'POBA누리 로그인 회원 기준 · 당첨자 명단 등록 · 여행 포인트 지급 완료 후 기획전 진입',
+    items: [['1-1 당첨자 · 기본 숙박', '최소 숙박일수(3박 4일, 1,000,000원) 선택 → 여행 포인트 1,000,000P로 전액 결제 (추가 결제 없음)'],
+      ['1-2 당첨자 · 연박', '개인 부담 연박(5박 6일, 1,560,000원) → 여행 포인트 1,000,000P + 부족분 560,000원 개인 결제(복합결제) / 아동 동반 시 아동 나이 · 여행자 정보 행 추가'],
+      ['1-3 비당첨 회원 접근', '당첨자 명단에 없는 회원은 기획전에 입장할 수 없음 (기본정책 1) → 입장 불가 안내 알럿 → 확인 시 POBA누리 메인 이동']] },
+  { id: 'OV-02', type: 'evt', name: '이벤트 개요 · 일정 · R&R', path: '-',
+    common: '출처: 원본 SB 「(SB) [POBA누리] 해외여행 상품 기능개발」 V1 (11.30) 개요 · 정책서 1~3장',
+    items: [['이벤트 개요', '행정공제회 당첨자 약 800명에게 해외여행 전용 포인트 100만 P 지급 → 지정 해외 숙박 상품 결제'],
+      ['일정', '개발 희망 완료 2026-12-31 / 시연 2027-01-15 / 응모 2027년 1월 / 구매 2027년 2월'],
+      ['R&R', '개발팀(상품 옵션 기능 개선) · PRM팀(프로모션 운영 세팅) · 여행팀(F/U · 협력사 상품 관리)']] },
+  { id: 'OV-03', type: 'seq', name: '이벤트 FLOW (응모 → 결제 → 정산)', path: '-',
+    common: '원본 SB 4p FLOW + 10/15 · 11/05 회의 내용(예약 운영) 기준',
+    items: [['응모 · 당첨', '응모 기능은 새로 만들지 않고 기존 이벤트 · 기획전 기능 활용 (10/15 회의)'],
+      ['포인트 지급', '당첨자 DB 정리 후 POBA누리 가입 여부에 따라 바로 지급 또는 가입 안내 후 지급'],
+      ['예약 확정', '결제 즉시 확정되지 않음 — 여행사가 객실 확보 후 바우처 발송, 실패 시 취소 · 환불 · 포인트 복구']],
+    chk: '당첨자 명단 등록 · 포인트 지급 운영 주체와 시점 (PRM팀) · 예약 정보 여행사 전달 채널 (확인 요청 9)' },
+  { id: 'OV-04', type: 'pol', name: '기본정책 및 문의사항', path: '-',
+    common: '이벤트 운영 기본정책과 관계 부서 문의사항 — 정책서 1-1 기준',
+    items: [['기본정책', '1) 기획전은 당첨된 회원만 입장 가능하다 (비당첨 회원 접근 시 입장 불가 안내 — 케이스 1-3) / 2) 기획전의 해외숙박 상품은 직영상품화가 필요하다'],
+      ['문의사항', '1) 기획전의 해외숙박 상품은 POBA누리 해외여행 전용상품인가? / 2) 스테이앤모어에는 숙박내용은 어떻게 전달할 것인가?', '', '답변 확인 전 — 목업은 (안)으로 작성']],
+    chk: '해외숙박 상품의 POBA누리 해외여행 전용상품 여부 · 스테이앤모어 숙박내용 전달 방식' },
+  { id: 'OV-05', type: 'flw', name: '당첨자 · 미당첨자 FLOW (고객사 기준)', path: '-',
+    common: 'POBA누리 고객사(행정공제회) 회원 기준 — 응모부터 숙박 이용까지 당첨자 / 미당첨자 흐름 · 기본정책 1(당첨 회원만 입장, OV-04) 반영',
+    items: [['당첨자 FLOW', '① 고객사 이벤트 응모 → ② 추첨 · 당첨 → ③ 당첨자 명단 등록 · 여행 포인트 1,000,000P 지급 (미가입자는 가입 안내 후 지급) → ④ POBA누리 진입 → ⑤ 해외여행 기획전 입장(EV-01) / ⑥ 상품 상세 · 날짜 · 숙박일수 선택(PD-01) → ⑦ 주문서 · 여행 포인트 결제(OD-01, 부족분 개인 결제) → ⑧ 주문 완료 — 예약 확정 전(OD-02) → ⑨ 여행사 객실 확보 · 바우처 이메일 → ⑩ 현지 체크인 · 숙박 이용', '', '객실 확보 실패 시 주문 취소 · 결제 금액 환불 · 여행 포인트 복구 → 재구매 가능 (구매는 연 1회)'],
+      ['미당첨자 FLOW', '① 고객사 이벤트 응모 → ② 추첨 · 미당첨 (명단 미등록 · 포인트 미지급) → ③ POBA누리 진입 → ④ 해외여행 기획전 접근(배너 · URL) / ⑤ 입장 불가 안내 「당첨된 회원만 입장할 수 있는 기획전입니다」 → ⑥ 확인 → POBA누리 메인 이동 (일반 여행 · 숙박 상품 이용)', '', '기획전 URL 직접 접근 · 상품 상세 URL 직접 접근도 같은 안내로 차단']],
+    chk: '미당첨 결과 안내 주체와 채널 (고객사 / POBA누리) · 입장 불가 안내 후 이동 화면 (메인 / 일반 여행 기획전)' },
+  { id: 'QA-01', type: 'qa', name: '확인 요청 사항', path: '-',
+    common: '정책서 10장 확인 요청 10건 · 목업은 각 항목의 (안)으로 작성',
+    items: D.QA.map(function (r) { return [r[1], r[2]]; }) },
+
+  { id: 'EV-01', type: 'scr', img: ['sb_img/asis_ev01_exhibition.png', '원본 SB 5p · 현행 POBA누리 기획전(예시: 자전거 특가전)'], name: '해외여행 이벤트 기획전', path: 'POBA누리 > 이벤트/기획전 > 2027 해외여행 지원 이벤트', url: 'www.pobanuri.or.kr/event/exhibition?no=2027TRAVEL', addr: 'pobanuri.or.kr · 기획전',
+    common: '대상 케이스: 1-1 / 1-2 (당첨자) · 1-3 (비당첨 회원) · 기존 기획전 기능 활용 (원본 SB 5p) · 신형 기획전 UI(정책서 11-5: 키비주얼 → 혜택 띠 → 이용 방법 · 안내 → 탭 · 검색 · 정렬 → 섹션별 5열 상품 그리드) 기준',
+    items: [['키비주얼', '신형 기획전 형식 — 서브 카피 「행정공제회 당첨자를 위한 2027 해외여행 지원 혜택」 · 메인 타이틀 「해외숙박 여행 지원」 · 강조 문구(여행 포인트 1,000,000P · 최대 15박 16일 · 1년 날짜 오픈) · 띠 장식 · 모니터 목업 + 말풍선 2개 / 클릭 → 이벤트 상세 · 유의사항 안내 레이어'],
+      ['당첨 안내 · 혜택 3종', '어두운 띠 영역 — 타이틀 · 서브 카피 / 당첨 안내 문구(「홍길동님, 당첨되셨습니다 · 보유 여행 포인트 1,000,000P」) / 쿠폰형 카드 3개(여행 포인트 1,000,000P · 최대 15박 · 1년 오픈) / 「내 여행 포인트 확인하기」 버튼 → 포인트 내역', '당첨자 명단(행정공제회 전달) 기준 회원 매칭', '비당첨 회원: 「당첨자가 아닙니다」 · 0P 안내, 버튼 숨김'],
+      ['이용 방법 · 이용 안내', '이용 방법 3단계 카드(숙소 선택 → 날짜 · 숙박기간 · 객실 선택 → 주문서 · 포인트 결제) / 이용 안내: 구매 기간 2027.02.01 ~ 12.31 · 포인트 1회 전액 사용 · 바우처 이메일 발송 · 객실 확보 실패 시 취소 · 포인트 복구 / 빨간 CTA 「해외숙박 상품 보러 가기」 → 상품 목록으로 이동'],
+      ['탭 · 검색 · 정렬', '알약형 탭(전체 · 베트남 · 필리핀 · 괌/일본 · POBA온누리) — 선택 시 검정, 해당 섹션만 노출 / 상품 수 · 「기획전 내 상품 검색」 입력칸 / 정렬 셀렉트(추천순 · 낮은 가격순 · 높은 가격순)'],
+      ['상품 섹션 · 카드', '이모지 + 섹션 제목(🏆 당첨자 인기 BEST · 🌴 베트남 · 🌊 필리핀 · 🏯 괌 · 일본) · 한 줄 5개(MO 2개) 그리드 / 카드: 정사각 이미지 · 찜(♡) · 지역 · 상품명 · 「3박 4일 기준 · 여행 포인트 사용」 · 「이벤트」 1,000,000원~ / 클릭 → 상품 상세(PD-01)'],
+      ['3주차 POBA온누리', '3주차 진행 시 POBA온누리 상품으로 이동 — URL 이동 상품(새 창)으로 등록 예정 (원본 SB 5p ②)'],
+      ['당첨 회원 전용 입장 (기본정책 1)', '당첨자 명단에 없는 회원이 기획전 배너 · URL로 접근하면 기획전 콘텐츠를 노출하지 않고 「당첨된 회원만 입장할 수 있는 기획전입니다」 알럿 / 확인 → POBA누리 메인 이동 / 상품 상세(PD-01) · 주문서 URL 직접 접근도 같은 안내로 차단', '', '기존 기획전 입장 제한(대상 회원 지정) 기능으로 처리 가능한지 확인 필요']],
+    chk: '당첨자만 접근 · 구매 제어 방식 (확인 요청 1) · 3주차 POBA온누리 이동 상품이 해외여행 기획전에 들어가는 이유 (확인 요청 2)' },
+
+  { id: 'PD-01', type: 'scr', img: ['sb_img/asis_pd01_date_layer.png', '원본 SB 6p · 현행 직영숙박 「날짜/ 기간/ 객실 선택」 레이어 (인천 파라다이스시티)'], name: '해외 숙박 상품 상세 — 날짜 · 숙박일수 선택', path: 'POBA누리 > 상품 상세', url: 'www.pobanuri.or.kr/product/product?prodNo=LOD033734775', addr: 'pobanuri.or.kr · 상품 상세',
+    common: '대상 케이스: 1-1 기본 숙박 / 1-2 연박 · 원본 SB 6p (화면명 「국내숙박 상품 날짜선택페이지」로 되어 있으나 해외 이벤트 상품 화면) · 현행 직영숙박 상세 템플릿(정책서 11-1 · 11-2) 기반',
+    items: [['대표 이미지', '현행 직영숙박 상세 템플릿 유지 (레이어 뒤 배경)'],
+      ['상품 정보 · 날짜 선택', '「이벤트 전용」 표시 · 판매가 「1,000,000원 부터~」(최소 숙박 금액) · 포인트 이용가능 / 「날짜 선택」 클릭 → 「날짜/ 기간/ 객실 선택」 레이어 (현행 기능)'],
+      ['Step 1 체크인 날짜 선택', '현행 레이어 달력 유지 / 날짜 옵션 1년 단위 등록(2027.01 ~ 12) — 완료 / 여행사가 현지에서 확보한 날짜 · 객실만 예약가능(하늘색), 나머지는 예약불가(분홍)', '', '확보 날짜가 없는 달은 모두 예약불가로 표시'],
+      ['Step 2 숙박기간 선택 (변경)', '체크인 · 체크아웃 + 박수 드롭다운 — 현행 구조 유지 / 현행: 1박 2일부터 노출 → 변경: 100만 원 미만인 박수는 등록하지 않음 (예: 3박 4일부터) / 최대 15박 16일까지 (개인 부담 연박 고려)', '체크아웃 = 체크인 + 박수 자동 계산', '최소 박수 지정 방식(상품 등록 시 지정 vs 자동 계산) 확인 필요'],
+      ['Step 3 객실 선택 · 선택 내역 NEW', '현행 객실 라디오 목록 유지 (선택한 박수 기준 금액) / 하단에 선택 내역 추가: 투숙 기간 · 박수 · 객실 · 총액 + 「여행 포인트 1,000,000P 적용」, 100만 원 초과분은 「개인 결제 ○원」'],
+      ['확인 → 바로구매', '확인 클릭 → 레이어 닫고 상세에 선택 내역 반영 → 바로구매 → OD-01 주문서 / MO는 같은 레이어를 전체 화면으로 노출', '', '날짜 · 박수 · 객실 미선택 시 「체크인 날짜와 숙박기간, 객실을 선택해 주세요」']],
+    chk: '최소 숙박일수 설정 방식 (확인 요청 3) · 2개월 달력 · 체크인/체크아웃 선택 방식 제외 확정 (확인 요청 4)' },
+
+  { id: 'OD-01', type: 'scr', img: ['sb_img/asis_od01_order.png', '원본 SB 7p · 현행 POBA누리 주문서 작성 및 결제'], refs: [['sb_img/ref_od01_email_people.png', '① 이메일 · 투숙인원 (SB 7p 참고 UI)'], ['sb_img/ref_od01_child_age.png', '① 아동 나이(만) 선택 — 만 0세 ~ 만 12세'], ['sb_img/ref_od01_traveler.png', '② 여행자 정보 (SB 7p 참고 UI)'], ['sb_img/ref_od01_stay_info.png', '투숙 정보 — 국적 · 요청사항 (SB 7p 참고 UI)']], name: '주문서 작성 및 결제 — 투숙 인원 · 여행자 정보', path: 'POBA누리 > 주문서 작성 및 결제', url: 'www.pobanuri.or.kr/order/orderForm', addr: 'pobanuri.or.kr · 주문서',
+    common: '대상 케이스: 1-1 (성인 2 · 포인트 전액) / 1-2 (성인 2 + 아동 1 · 포인트 + 신용카드) · 원본 SB 7p · 현행 주문서(정책서 11-3 · 11-4) 기반, 신규 영역 NEW 표시',
+    items: [['주문 상품 정보', '신형 주문서(order2026) 첫 섹션 — 복지항목: 해외여행 · 상품명 · 투숙 기간 · 객실 · 인원 · 금액'],
+      ['투숙자 정보 (기존)', '이름 · 휴대전화 번호 (필수) — 현행 유지 (PC: 라벨 + 입력칸, MO: li.form-line)'],
+      ['이메일 NEW', '투숙자 정보에 이메일 입력란 추가 (필수, placeholder 「바우처 수신 이메일」) / 안내 박스: 「실제 연락 가능한 연락처와 이메일을 입력해 주세요. 입력하신 이메일로 바우처가 발송됩니다.」', '', '형식 오류 시 「이메일 주소를 확인해 주세요」'],
+      ['투숙인원 NEW', '「성인」 「아동」 라벨 + [−] [+] (성인 1~9명, 아동 0~10명) / 아동 추가 시 인원 버튼 아래에 「아동N 나이(만)」 셀렉트박스(만 0~12세) — 최대 10개, 한 줄에 5개씩 / 하단 안내 2줄(초과 인원 요금 미포함 · 빨강: 숙소 현장 결제)', '객실별 정원 등록 기능이 없어 인원 제한 없이 구분값만 수집 (안)', '정원 초과 · 입력 오류 시 여행사가 이용자와 확인 · 조율'],
+      ['여행자 정보 NEW', '투숙 인원 수만큼 행 자동 생성(인원 변경 시 즉시 반영) — 「성인 1 · 대표 투숙자」 「성인 2」 「아동 1 (만 N세)」 / 성 · 이름 영문(여권 표기와 동일) / 성인만 여성 · 남성 선택, 아동은 성별 없음', '', '미입력 · 영문 외 문자 입력 시 결제 불가 안내'],
+      ['투숙 정보 NEW (확인 필요)', '국적(필수, 셀렉트박스 기본 대한민국) · 요청사항(선택, 「침대 타입, 늦은 체크인 등 (호텔 전달, 확약 아님)」) / 안내: 리조트 보증금 등 현장 결제 요금', 'SB 7p 참고 이미지에 포함된 항목 — 원본 SB 기능정의 텍스트에는 없음', '수집 여부 확정 필요 (확인 요청 6)'],
+      ['포인트 사용 (여행 포인트)', '신형 pointSec 형식 — 여행 포인트 1,000,000P 입력칸 비활성 + 「모두사용」 토글 고정(ON) / 1회 전액 사용 · 분할 불가 · 주문 취소 시 복구', '', '포인트 > 상품 금액인 경우 처리는 확인 필요'],
+      ['할인 정보 (기존)', '현행 그대로 — 적립금(ⓘ) 입력칸 + 「사용 적립금 확인」 · 쿠폰 「쿠폰을 선택하세요」 + 「쿠폰 조회 및 적용」 · 「프로모션 코드 입력」 체크 시 코드 입력칸 노출', '', '이벤트 상품에 적립금 · 쿠폰 적용 허용 여부 확인 필요'],
+      ['결제 방법 (초과분)', 'PC: 현행 국내숙박 주문서와 같은 세로 라디오 3종 — 간편결제(선택 시 삼성페이 · 카카오페이 · 페이코 · 엘페이 버튼 4개) · 신용/체크 카드 · 실시간 계좌이체 / MO: 현행 MO 주문서(pay-radio-list) 4종 — 간편결제(아래 부가 안내 「애플페이 · 삼성페이 · 카카오페이 · 네이버페이 등」) · 신용/체크 카드 · 실시간 계좌이체 · 무통장 입금 / 100만 원 초과분만 개인 결제(복합결제) / 포인트 전액 결제 시 비활성'],
+      ['현금 영수증 신청 (기존)', '현행 그대로 — 소득 공제용 · 미발행 라디오 + 휴대폰번호/현금영수증카드 셀렉트 + 번호 입력 · 회색 안내 3줄 · 파란 안내 「복지포인트 또는 실시간 계좌이체로 결제할 때 신청할 수 있습니다.」 / 실시간 계좌이체 선택 시에만 활성', '', '여행 포인트 결제분의 현금영수증 발급 여부 확인 필요'],
+      ['최종 결제 금액 · 약관 동의 NEW', 'PC: 오른쪽 sticky 결제 요약(380px) / MO: 본문 하단 / 상품 금액 · 배송비 · 총 할인금액 · 여행 포인트 차감 · 총 결제 금액(결제수단별) / 동의: 현행처럼 체크박스 없는 문구형 — 「주문하시는 상품 … 구매 동의합니다(전자상거래 제8조 제2항)」 · 개인정보 수집 및 이용동의 보기 · 제3자 제공 동의(여행사 스테이앤모어) 보기 NEW · 해외 숙박 책임 고지 보기 NEW · 「약관 및 주문 내용을 확인하였으며, 정보 제공 등에 동의합니다.」 / 「보기」 클릭 → 약관 레이어(제목 · ✕ · 본문 · 확인): 개인정보 수집 · 이용(목적 · 항목 · 기간 표), 제3자 제공(스테이앤모어 · 숙박시설, 국외 이전 안내), 해외 숙박 책임 고지(예약 확정 · 여권 영문 성명 · 노쇼 · 현장 결제 · 안전 · 불가항력 · 취소) — 예시 문구'],
+      ['결제하기', 'PC: button.nBtn(#333 · 49px) / MO: 하단 고정 버튼 「○원 결제하기」 → 여행 포인트 차감 → (초과분) PG 결제 → OD-02', '', '필수 입력 누락 시 해당 영역으로 이동하며 안내']],
+    chk: '여권번호 · 생년월일 · 항공편 · 국적 · 요청사항 수집 여부 (확인 요청 6) · 동의 · 고지 · 아동 나이 안내 문구 (확인 요청 7) · 포인트 1회 전액 사용 강제 (확인 요청 8) · 객실 정원 제한 (확인 요청 5)' },
+
+  { id: 'OD-02', type: 'scr', name: '주문 완료 — 예약 접수 안내', path: 'POBA누리 > 주문 완료', url: 'www.pobanuri.or.kr/order/orderComplete', addr: 'pobanuri.or.kr · 주문 완료',
+    common: '대상 케이스: 1-1 / 1-2 · 원본 SB에 없는 화면 — 현행 결제완료 페이지(정책서 11-7, completed2026) 구조에 「결제 ≠ 예약 확정」 운영 정책(9장) 안내를 더해 목업에서 추가 (안)',
+    items: [['완료 문구 · 주문번호', '현행 top-info — 가운데 「홍길동님, 주문이 완료되었습니다」(32px) + 주문번호 / 추가: 「결제는 완료되었지만 아직 예약 확정 전이에요 · 객실 확보 후 바우처를 이메일로 보내드려요」'],
+      ['주문상품 N건 (접기/펼치기)', '현행 expandable — 접힘: 「주문상품 1건」 + 상품명 요약 + 화살표 / 클릭 시 펼침: 상품 · 수량 · 금액 3열 표(썸네일 120px · 상품명 · 투숙 기간 · 객실 · 인원)'],
+      ['예약자 정보 (배송 정보 대체)', '현행 2단 왼쪽 「배송 정보」 자리에 예약자 정보 — 투숙자(마스킹 홍*동 | 010****5678) · 이메일(마스킹, 바우처 수신) · 투숙 인원 / 「배송지변경」 버튼 없음', '', '예약 정보 변경은 고객센터 · 여행사 문의 (변경 절차 확인 필요)'],
+      ['최종 결제금액', '현행 2단 오른쪽 — 제목 옆 결제수단(간편결제 | 카카오페이 등) + 개인 결제 금액 / 총 주문금액 · 총 할인금액 · 여행 포인트 사용 · 결제수단별 금액 (배송비 줄 없음)'],
+      ['포인트 요약', '현행 totalSec — 「배정 1,000,000 P − 누적 사용 1,000,000 P = 잔여 0 P」(잔여 빨강) · 여행 포인트 기준, 취소 시 복구 안내'],
+      ['예약 진행 안내 NEW', '① 예약 정보를 여행사에 전달 → ② 객실 확보 시 입력한 이메일로 바우처 발송 → ③ 확보 실패 시 주문 취소 · 결제 금액 환불 · 여행 포인트 복구', '', '취소 후 재결제 허용, 구매는 연 1회 (10/15 회의)'],
+      ['롤링 배너', '현행 banner-sec — 3개 배너 ‹ › 넘김 (당첨자 안내 · 연말 특가 · POBA온누리 3주차) / 클릭 → 해당 페이지'],
+      ['다른 인기상품', '현행 recommProdArea — 「다른 인기상품도 만나보세요」 · 한 줄 5개(MO 2열 4개) 슬라이드 · ‹ › · 「1 / 2」 / 카드: 정사각 썸네일 · 2줄 상품명 · 할인율(빨강) + 판매가'],
+      ['하단 버튼', '「주문내역 보기」(흰 바탕 · 검정 테두리) → 마이페이지 주문내역 / 「메인 바로가기」(검정) → POBA누리 메인']],
+    chk: '여행사 전달 채널 · 객실 확보 실패 시 안내 주체 · 바우처 발송 주체(여행사 / POBA누리) (확인 요청 9)' }
+];
+
+/* ───────── 화면 (PC · MO 공용 HTML 재구성) ───────── */
+function B(n, c) { return '<b class="sbm' + (c ? ' ' + c : '') + '" data-n="' + n + '">' + n + '</b>'; }
+function A(lb, hk) { return ' data-hk="' + (hk || 'btn') + '" data-lb="' + lb + '"'; }
+function W(n) { return Number(n).toLocaleString('ko-KR'); }
+var XA = '#1b3a8a', POINT = 1000000, WK = '일월화수목금토';
+var ROOMS = [['디럭스 오션뷰', 0], ['프리미엄 오션뷰', 240000], ['패밀리 스위트', 520000], ['풀빌라', 980000]];
+var U = {};
+function resetU() { var e = st.cs === 'ext'; U = { n: e ? 5 : 3, ad: 2, ch: e ? 1 : 0, ages: [7, 5, 3, 9, 4, 11, 6, 2, 8, 10], room: 0, mon: 2, day: 15, cal: true, img: 0, tab: 0, etab: 0, ban: 0, sheet: true, g: ['M', 'F', 'F', 'M', 'F', 'M', 'F', 'M', 'F'], pay: 'easy', ep: -1, promo: 0, wb: 0, tm: -1, op: 0, rp: 0, agree: [1, 1, 1], cash: 0, dlg: st.cs === 'nw' }; }
+function pr(n) { return 1000000 + (n - 3) * 280000; }
+function cfg() { return { n: U.n, ad: U.ad, ch: U.ch, age: U.ages[0] }; }
+function amt() { return pr(U.n) + ROOMS[U.room][1]; }
+function pay() { return Math.max(0, amt() - POINT); }
+function stay(n) { return n + '박 ' + (n + 1) + '일'; }
+function p2(n) { return (n < 10 ? '0' : '') + n; }
+function fmt(x) { return x.getFullYear() + '.' + p2(x.getMonth() + 1) + '.' + p2(x.getDate()) + '(' + WK.charAt(x.getDay()) + ')'; }
+function ci() { return new Date(2027, U.mon, U.day); }
+function co() { return new Date(2027, U.mon, U.day + U.n); }
+function okDay(m, d) { var w = new Date(2027, m, d).getDay(); return w === 1 || w === 2; }
+function term() { return fmt(ci()) + ' ~ ' + fmt(co()) + ' · ' + stay(U.n); }
+function M(msg) { return ' data-msg="' + msg + '"'; }
+function UI(v) { return ' data-ui="' + v + '"'; }
+function allAgree() { return U.agree.every(function (x) { return x; }); }
+function moFrame(addr, brand, inner, note) {
+  return '<div class="mo-wrap"><div class="device"><div class="ph" style="--b:' + brand + '"><div class="sb-st">11:06<i>▮▮▮ 5G</i></div>' +
+    '<div class="addr">' + addr + '</div><div class="cv">' + inner + '</div></div></div></div><p class="mo-note">' + note + '</p>';
+}
+/* 신형 헤더 (section.header.n2025) */
+function pbHead(m, title) {
+  if (m) return '<div class="m25-hd">' + (title ? '<span class="act2 bk"' + M('이전 화면으로 돌아가요') + '>‹</span><h1>' + title + '</h1><span class="act2 ic"' + M('장바구니로 이동해요') + '>🛒</span>' :
+    '<span class="act2 bk"' + M('전체메뉴를 열어요') + '>☰</span><span class="pb-logo">POBA<em>누리</em></span><span class="sp"></span><span class="act2 ic"' + M('검색 화면을 열어요') + '>⌕</span><span class="act2 ic"' + M('장바구니로 이동해요') + '>🛒</span>') + '</div>';
+  return '<div class="n25"><div class="n25-util"><span class="sp"></span><span><b>홍길동</b>님</span>' + ['로그아웃', '마이페이지', '주문배송조회', '고객센터', 'APP다운로드'].map(function (x) { return '<span class="act2"' + M(x + ' 메뉴로 이동해요') + '>' + x + '</span>'; }).join('') + '</div>' +
+    '<div class="n25-search"><span class="pb-logo big act2"' + M('POBA누리 메인으로 이동해요') + '><small>행정공제회 복지매장</small>POBA<em>누리</em></span><div class="n25-sch act2"' + M('검색어 입력 · 추천 검색어 레이어가 열려요') + '><span>여행 포인트로 떠나는 해외 숙박</span><i>⌕</i></div>' +
+    '<div class="n25-ic"><span class="act2 pt"' + M('복지포인트 · 여행 포인트 내역으로 이동해요') + '><small>여행 포인트</small><b>' + W(st.cs === 'nw' ? 0 : POINT) + 'P</b></span><span class="act2"' + M('찜한 상품으로 이동해요') + '><i>♡</i>찜</span><span class="act2"' + M('장바구니로 이동해요') + '><i>🛒</i>장바구니<em>0</em></span></div></div>' +
+    '<div class="n25-menu"><span class="act2 all"' + M('전체메뉴 레이어가 열려요') + '>☰ 전체메뉴</span>' + ['POBA전용관', '쇼핑', '여행', '자기계발', '문화생활', '건강관리', '가정친화'].map(function (x) { return '<span class="act2"' + M(x + ' 카테고리로 이동해요') + '>' + x + '</span>'; }).join('') +
+    '<span class="on act2"' + M('이벤트/기획전 목록으로 이동해요') + '>이벤트/기획전</span><span class="sp"></span><span class="act2 ben"' + M('혜택 둘러보기 페이지로 이동해요') + '>혜택 둘러보기</span></div></div>';
+}
+function wing() { var wb = [['2027<br>해외여행<br>지원 이벤트', '#1b3a8a,#2f6fd6'], ['연박 최대<br>15박 16일', '#0e7490,#06b6d4'], ['3주차<br>POBA온누리', '#b45309,#f59e0b']], w = wb[U.wb || 0]; return '<div class="n25-wing w26"><div class="act2 wb" style="background:linear-gradient(160deg,' + w[1] + ')"' + M('윙배너 → 이벤트 안내 페이지로 이동') + '>' + w[0] + '</div><div class="wpg"><span' + UI('wb:-1') + '>‹</span><b>' + ((U.wb || 0) + 1) + '</b>/3<span' + UI('wb:+1') + '>›</span></div><div class="act2 q"' + M('포인트 조회 레이어가 열려요') + '><i>Ⓟ</i>포인트<br>조회</div><div class="act2 q"' + M('주문내역으로 이동해요') + '><i>🧾</i>주문내역</div><div class="act2 c"' + M('찜목록으로 이동해요') + '>찜목록 <em>3</em></div><div class="act2 c"' + M('장바구니로 이동해요') + '>장바구니 <em>8</em></div></div><div class="w26f"><span class="act2 rc"' + M('최근 본 상품 레이어가 열려요') + '>최근 본<br>상품</span><span class="act2 tp"' + M('화면 맨 위로 이동해요') + '>↑<br>TOP</span></div>'; }
+function mTab() { return '<div class="m25-bar">' + [['🏠', '홈'], ['☰', '전체메뉴'], ['⌕', '검색'], ['👤', '마이페이지'], ['🛒', '장바구니'], ['💳', '복지Pay']].map(function (x) { return '<span class="act2"' + M(x[1] + ' 화면으로 이동해요') + '><i>' + x[0] + '</i>' + x[1] + '</span>'; }).join('') + '</div>'; }
+function o26Head(k) { return '<div class="o26-tit"><h2>' + (k === 3 ? '주문완료' : '주문서 작성 및 결제') + '</h2><ol>' + ['장바구니', '주문서 작성 및 결제', '주문완료'].map(function (s, i) { return '<li class="' + (i + 1 === k ? 'on' : '') + '">' + s + '</li>'; }).join('<em>›</em>') + '</ol></div>'; }
+function calBox() {
+  var m = U.mon, first = new Date(2027, m, 1).getDay(), last = new Date(2027, m + 1, 0).getDate(), cells = [], end = new Date(2027, m, U.day + U.n);
+  for (var i = 0; i < first; i++) cells.push('<span></span>');
+  for (var d = 1; d <= last; d++) {
+    var x = new Date(2027, m, d), ok = okDay(m, d), sel = d === U.day, rg = x > ci() && x <= end;
+    cells.push('<span class="' + (sel ? 'sel' : rg ? 'rg' : ok ? 'ok' : 'no') + (x.getDay() === 0 ? ' su' : '') + '"' + (ok ? UI('day:' + d) : '') + '>' + d + '</span>');
+  }
+  return '<div class="cal25"><div class="mh"><button' + (m > 0 ? UI('mon:-1') : ' disabled') + '>‹</button><b>2027.' + p2(m + 1) + '</b><button' + (m < 11 ? UI('mon:+1') : ' disabled') + '>›</button></div><div class="g">' + WK.split('').map(function (w) { return '<i>' + w + '</i>'; }).join('') + cells.join('') + '</div>' +
+    '<div class="lg"><span><em></em>예약가능 (여행사 확보 날짜)</span><span><em class="n"></em>예약불가</span><span>2027.01 ~ 12</span></div></div>';
+}
+function nightSel() { var o = '<option disabled>1박 2일 · 2박 3일 (100만 원 미만, 등록 안 함)</option>'; for (var k = 3; k <= 15; k++) o += '<option value="' + k + '"' + (k === U.n ? ' selected' : '') + '>' + stay(k) + ' · ' + W(pr(k)) + '원~</option>'; return '<select class="s25" data-uisel="n">' + o + '</select>'; }
+function roomSel() { return '<select class="s25" data-uisel="room">' + ROOMS.map(function (r, i) { return '<option value="' + i + '"' + (i === U.room ? ' selected' : '') + '>' + r[0] + (r[1] ? ' (+' + W(r[1]) + '원)' : '') + '</option>'; }).join('') + '</select>'; }
+function ptNote() { var ex = pay(); return '여행 포인트 <b>1,000,000P</b> 적용' + (ex ? ' + 개인 결제 <b class="red2">' + W(ex) + '원</b>' : ' → <b>추가 결제 없음</b>'); }
+function travelers() { var t = []; for (var i = 0; i < U.ad + U.ch; i++) t.push(i < U.ad ? ['성인 ' + (i + 1) + (i ? '' : '<small>대표 투숙자</small>'), i ? 'KIM' : 'HONG', i ? 'MINJI' : 'GILDONG', i] : ['아동 ' + (i - U.ad + 1) + '<small>만 ' + U.ages[i - U.ad] + '세</small>', 'HONG', 'SEOYUN', -1]); return t; }
+function fwBtn(i) { return i < 0 ? '' : '<span class="rd25 g25"><span class="' + (U.g[i] === 'F' ? 'on' : '') + '"' + UI('g:' + i + ':F') + '><i></i>여성</span><span class="' + (U.g[i] === 'M' ? 'on' : '') + '"' + UI('g:' + i + ':M') + '><i></i>남성</span></span>'; }
+function cnt25(k, v) { return '<span class="cnt25"><button' + UI(k + ':-1') + '>−</button><b>' + v + '</b><button' + UI(k + ':+1') + '>+</button></span>'; }
+function ageSels() { var h = ''; for (var i = 0; i < U.ch; i++) { var o = '<option disabled>아동' + (i + 1) + ' 나이(만) 선택</option>'; for (var a = 0; a <= 12; a++) o += '<option value="' + a + '"' + (a === U.ages[i] ? ' selected' : '') + '>만 ' + a + '세</option>'; h += '<select class="s25" data-uisel="age:' + i + '">' + o + '</select>'; } return h || '<span class="hint25">아동을 추가하면 아동별 나이(만) 선택이 나타나요</span>'; }
+function peopleBox() {
+  return '<div class="pp25"><span class="lb">성인</span>' + cnt25('ad', U.ad) + '<span class="lb">아동</span>' + cnt25('ch', U.ch) + '</div><div class="ag25">' + ageSels() + '</div>' +
+    '<p class="pn25">객실 기준 인원을 초과하는 경우 추가 인원 요금은 예약 결제 금액에 포함되지 않습니다.<br><em>초과인원에 대한 인원 추가 요금은 숙소에서 현장 결제해 주셔야 합니다.</em></p>';
+}
+var NW = '<span class="new">NEW</span>';
+var PROD = '[스테이앤모어] 다낭 오션 리조트 디럭스 오션뷰 (조식 포함)';
+var IMGS = ['🏝️', '🏨', '🛏️', '🏊', '🍽️'];
+
+var SC = {
+  'EV-01': function (m) {
+    var nw = st.cs === 'nw', srt = U.esort || 0;
+    var P = [['🏝️', '다낭 오션 리조트 디럭스 오션뷰 (조식 포함)', 1, 1000000, '베트남 · 다낭', 1], ['🌴', '나트랑 선셋 호텔 오션 스위트', 1, 1120000, '베트남 · 나트랑', 3], ['🌅', '푸꾸옥 선라이즈 리조트 풀빌라', 1, 1240000, '베트남 · 푸꾸옥', 5], ['🌊', '세부 블루베이 리조트 프리미어룸', 2, 1000000, '필리핀 · 세부', 2], ['🐠', '보라카이 화이트샌드 호텔 디럭스', 2, 1080000, '필리핀 · 보라카이', 6], ['🐚', '괌 코랄 비치 호텔 디럭스', 3, 1160000, '괌 · 투몬', 4], ['🏯', '오키나와 하버뷰 호텔 트윈', 3, 1000000, '일본 · 오키나와', 7]];
+    var GR = ['#cfe8ff,#7cc4f5', '#d9f5e5,#6fcf97', '#ffe3c7,#f6a96b', '#d6ecff,#4fa3e0', '#e3f7ff,#60c6e8', '#fde2e4,#f7a1aa', '#ece4ff,#a78bfa'];
+    var sortF = function (a, b) { return srt === 1 ? a[3] - b[3] : srt === 2 ? b[3] - a[3] : a[5] - b[5]; };
+    var mk5 = true;
+    var card = function (x) {
+      var i = P.indexOf(x), first = mk5; mk5 = false;
+      var attr = nw ? UI('dlg:1') : A('상품 → 상품 상세', 'go:PD-01');
+      return '<div class="evn-it' + (first ? ' r' : '') + (nw ? '' : ' act') + '"' + attr + '>' + (first ? B(5) : '') + '<div class="im" style="background:linear-gradient(135deg,' + GR[i] + ')">' + x[0] + '<span class="act2 hrt"' + M('찜 목록에 담았어요') + '>♡</span></div><p class="loc">' + x[4] + '</p><p class="nm">' + x[1] + '</p><p class="og">3박 4일 기준 · 여행 포인트 사용</p><p class="pr"><em>이벤트</em><b>' + W(x[3]) + '</b>원~</p></div>';
+    };
+    var SECS = [[0, '🏆', '당첨자 인기 BEST', P.slice().sort(function (a, b) { return a[5] - b[5]; }).slice(0, 5)], [1, '🌴', '베트남', P.filter(function (x) { return x[2] === 1; })], [2, '🌊', '필리핀', P.filter(function (x) { return x[2] === 2; })], [3, '🏯', '괌 · 일본', P.filter(function (x) { return x[2] === 3; })]];
+    var list = '', cnt = 0;
+    SECS.forEach(function (s) {
+      if (U.etab !== 0 && U.etab !== s[0]) return;
+      if (U.etab === 0 || s[0] !== 0) cnt += s[0] === 0 ? 0 : s[3].length;
+      list += '<div class="evn-sh">' + s[1] + ' ' + s[2] + ' <small>' + s[3].length + '개</small></div><div class="evn-g' + (m ? ' m' : '') + '">' + s[3].slice().sort(sortF).map(card).join('') + '</div>';
+    });
+    if (U.etab === 0 || U.etab === 4) list += '<div class="evn-sh">🛒 3주차 POBA온누리 <small>URL 이동 상품</small></div><div class="evn-g' + (m ? ' m' : '') + '"><div class="evn-it on2 r act2"' + M('POBA온누리 3주차 상품 페이지가 새 창으로 열려요 (URL 이동 상품)') + '>' + B(6, 'rt') + '<div class="im" style="background:linear-gradient(135deg,#fef3c7,#fbbf24)">🛒</div><p class="loc" style="color:#15803d;font-weight:700">POBA온누리</p><p class="nm">3주차 온누리 특가 상품 보기</p><span class="url">URL 이동 상품 ↗</span></div></div>';
+    var hero = '<div class="evn-hero r act2"' + M('키비주얼 클릭 → 이벤트 상세 · 유의사항 안내 레이어') + '>' + B(1) + '<p class="s">행정공제회 당첨자를 위한 2027 해외여행 지원 혜택</p><h2>해외숙박 여행 지원</h2><p class="t">스테이앤모어 해외 숙박 실시간 예약</p><p class="hl">여행 포인트 1,000,000P · 최대 15박 16일 · 1년 날짜 오픈</p>' +
+      '<div class="band"><span>✈</span></div><div class="monw"><div class="mon"><span class="sh" style="background:linear-gradient(135deg,#cfe8ff,#7cc4f5)">🏝️</span><span class="sh" style="background:linear-gradient(135deg,#ffe3c7,#f6a96b)">🌅</span><span class="sh" style="background:linear-gradient(135deg,#d9f5e5,#6fcf97)">🌴</span></div><div class="stand"></div>' +
+      '<span class="co a">📍 베트남 · 필리핀 · 괌 · 일본<br>인기 리조트를 한곳에서</span><span class="co b">🗓 2027.01 ~ 12 체크인<br>최대 15박 16일 연박 가능</span></div></div>';
+    var me = nw ? '<p class="evn-me no"><b>홍길동</b>님은 이번 이벤트 <b>당첨자가 아닙니다</b> · 상품은 볼 수 있지만 구매는 당첨자만 할 수 있어요 · 여행 포인트 0P</p>'
+      : '<p class="evn-me"><b>홍길동</b>님, 해외여행 지원 이벤트에 <b>당첨</b>되셨습니다 · 보유 여행 포인트 <b>1,000,000P</b></p>';
+    var cp = [['당첨자 전용 혜택', '1,000,000P', '이벤트 상품에서 1회 전액 사용'], ['연박 혜택', '최대 15박', '초과 금액은 개인 결제(복합결제)'], ['예약 기간', '1년 오픈', '2027.01 ~ 12 체크인 선택']];
+    var sec2 = '<div class="evn-sec s2 r">' + B(2) + '<h3>당첨자 전용 여행 혜택</h3><p class="sub">여행 포인트로 해외 숙박을 결제하고, 원하면 연박까지 더해 보세요</p>' + me +
+      '<div class="evn-cp">' + cp.map(function (c) { return '<div><span><small>' + c[0] + '</small><b>' + c[1] + '</b><em>' + c[2] + '</em></span></div>'; }).join('') + '</div>' +
+      (nw ? '' : '<span class="evn-btn act2"' + M('여행 포인트 지급 · 사용 내역으로 이동해요') + '>내 여행 포인트 확인하기 ›</span>') + '</div>';
+    var stp = [['🏨', '기획전에서<br>원하는 숙소 선택'], ['🗓', '체크인 날짜 · 숙박기간<br>객실 선택 후 바로구매'], ['💳', '주문서 작성 후<br>여행 포인트로 결제']];
+    var sec3 = '<div class="evn-sec s3 r">' + B(3) + '<h3>이용 방법</h3><div class="evn-st">' + stp.map(function (x, i) { return '<div><span class="sc"><i>' + (i + 1) + '</i>' + x[0] + '</span><p>' + x[1] + '</p></div>'; }).join('') + '</div></div>' +
+      '<div class="evn-sec s4"><h3>이용 안내</h3><div class="evn-info"><div><b>구매 기간</b>2027.02.01(월) ~ 2027.12.31(금)</div><div><b>이용 안내</b>여행 포인트는 이 기획전 상품에서만 1회에 전액 사용할 수 있어요.<br><b></b>결제 후 여행사가 객실을 확보하면 바우처를 이메일로 보내 드려요.<br><b></b>객실 확보에 실패하면 주문이 취소되고 포인트가 복구돼요.</div></div><br><span class="evn-cta act2"' + M('아래 상품 목록으로 이동해요') + '>해외숙박 상품 보러 가기 ›</span></div>';
+    var tabs = ['전체', '베트남', '필리핀', '괌 · 일본', 'POBA온누리 (3주차)'];
+    var bar = '<div class="evn-bar r">' + B(4) + tabs.map(function (t, i) { return '<span class="tb' + (i === U.etab ? ' on' : '') + '"' + UI('etab:' + i) + '>' + t + '</span>'; }).join('') + '</div>' +
+      '<div class="evn-tool"><span class="evn-cnt">상품 <b>' + (U.etab === 4 ? 1 : U.etab === 0 ? P.length + 1 : cnt) + '</b>개</span><span class="sch"><input placeholder="기획전 내 상품 검색"><button class="act2"' + M('검색: 기획전 안에서 상품명 · 지역으로 찾아요') + '>⌕</button></span>' +
+      '<select data-uisel="esort">' + ['추천순', '낮은 가격순', '높은 가격순'].map(function (t, i) { return '<option value="' + i + '"' + (i === srt ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></div>';
+    var note = '<div class="note r" style="margin-top:22px">' + B(7) + '※ 당첨자 전용 기획전 — 당첨자 명단에 없는 회원은 입장할 수 없습니다.</div>';
+    var dlg = U.dlg ? '<div class="dlg-dim"><div class="dlg r">' + B(7, 'rt') + '<b>당첨자 전용 상품입니다</b>해외여행 지원 이벤트 당첨자만 구매할 수 있어요.<br>당첨 여부는 행정공제회 공지사항에서 확인해 주세요.<button class="act"' + A('확인', 'end') + '>확인</button></div></div>' : '';
+    if (nw) {
+      var blk = '<div style="position:relative;min-height:' + (m ? 560 : 640) + 'px;background:#f4f5f7;display:flex;align-items:flex-start;justify-content:center;padding-top:40px"><span style="color:#a1a1aa;font-size:12px">기획전 콘텐츠 미노출 (SB 표시)</span>' +
+        '<div class="dlg-dim"><div class="dlg r">' + B(7, 'rt') + '<b>당첨된 회원만 입장할 수 있는 기획전입니다</b>해외여행 지원 이벤트 당첨 회원만 입장할 수 있어요.<br>당첨 여부는 행정공제회 공지사항에서 확인해 주세요.<button class="act"' + A('확인 → POBA누리 메인 이동', 'end') + '>확인</button></div></div></div>';
+      return m ? pbHead(1) + blk + mTab() : pbHead(0) + '<div class="n25-body" style="position:relative">' + blk + '</div>';
+    }
+    var top = hero + sec2 + sec3, lst = '<div class="evn-list">' + bar + list + (nw ? '' : note) + '</div>';
+    if (m) return pbHead(1) + '<div class="evn">' + top + '</div><div class="m-sec">' + lst + '</div>' + mTab() + dlg;
+    return pbHead(0) + '<div class="n25-body" style="position:relative">' + wing() + '<div class="evn">' + top + lst + '</div>' + dlg + '</div>';
+  },
+  'PD-01': function (m) {
+    var n = U.n, base = pr(n), tot = amt(), ex = pay(), dd = U.day, rows = '';
+    var dt = function (x) { return fmt(new Date(2027, U.mon, x)); };
+    var dim = new Date(2027, U.mon + 1, 0).getDate(), cells = Array(new Date(2027, U.mon, 1).getDay()).fill('').concat(Array.apply(null, Array(dim)).map(function (_, i) { return i + 1; }));
+    while (cells.length % 7) cells.push('');
+    for (var r = 0; r < cells.length / 7; r++) {
+      rows += '<tr>' + cells.slice(r * 7, r * 7 + 7).map(function (v, k) {
+        if (!v) return '<td></td>';
+        var ok = okDay(U.mon, v), cl = (k === 0 ? 'su ' : k === 6 ? 'sa ' : '') + (v === dd ? 'sel' : (v > dd && v <= dd + n) ? 'rg' : ok ? 'ok' : 'no');
+        return '<td class="' + cl + '"' + (ok ? UI('day:' + v) + ' style="cursor:pointer"' : '') + '>' + v + '</td>';
+      }).join('') + '</tr>';
+    }
+    var cal = '<div class="cal2"><div class="mn"><span' + UI('mon:-1') + ' style="cursor:pointer">‹</span>2027.' + p2(U.mon + 1) + '<span' + UI('mon:+1') + ' style="cursor:pointer">›</span></div><div class="lgd"><span><i style="background:#fdecef"></i>예약불가</span><span><i style="background:#cfe3f3"></i>예약가능 (여행사 확보 날짜)</span></div>' +
+      '<table><tr>' + '일월화수목금토'.split('').map(function (w) { return '<th>' + w + '</th>'; }).join('') + '</tr>' + rows + '</table><div class="note">2027.01 ~ 2027.12 (1년) 선택 가능</div></div>';
+    var ddl = '<div class="ddl"><div class="x">1박 2일 (미노출)</div><div class="x">2박 3일 (미노출)</div>' + [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(function (k) { return '<div class="' + (k === n ? 'on' : '') + '"' + UI('n:' + k) + ' style="cursor:pointer">' + stay(k) + '</div>'; }).join('') + '</div>';
+    var s2 = '<div class="r">' + B(4) + '<div class="stp"><em>Step 2</em>숙박기간 선택</div><table class="st2"><tr><th>체크인</th><td><span class="ip">' + fmt(ci()).slice(0, 10).replace(/\./g, '-') + '</span></td><td style="position:relative"><span class="ip"' + UI('dd:1') + ' style="min-width:110px;cursor:pointer">' + stay(n) + ' ' + (U.dd ? '⌃' : '⌄') + '</span>' + (U.dd ? ddl : '') + '</td></tr><tr><th>체크아웃</th><td><span class="ip">' + fmt(co()).slice(0, 10).replace(/\./g, '-') + '</span></td><td></td></tr></table></div>';
+    var rooms = ROOMS;
+    var s3 = '<div class="r">' + B(5) + '<div class="stp"><em>Step 3</em>객실 선택</div><div class="rm">' + rooms.map(function (x, i) { return '<div class="' + (i === U.room ? 'on' : '') + '"' + UI('room:' + i) + ' style="cursor:pointer"><i></i>' + x[0] + '<b>' + W(base + x[1]) + ' 원</b></div>'; }).join('') + '</div>' +
+      '<div class="ly-sum">' + fmt(ci()) + ' ~ ' + fmt(co()) + ' · <b>' + stay(n) + '</b> · ' + ROOMS[U.room][0] + ' <b>' + W(tot) + '원</b><br>여행 포인트 <b>1,000,000P</b> 적용' + (ex ? ' + 개인 결제 <b style="color:#e5202e">' + W(ex) + '원</b>' : ' → <b>추가 결제 없음</b>') + '</div></div>';
+    var s1 = '<div class="r">' + B(3) + '<div class="stp"><em>Step 1</em>체크인 날짜 선택</div>' + cal + '</div>';
+    var foot = '<div class="ly-f"><button class="act2"' + M('취소 → 레이어가 닫혀요 (선택 초기화)') + '>취소</button><button class="ok act r"' + A('확인 → 바로구매', 'go:OD-01') + '>확인' + B(6, 'rt') + '</button></div>';
+    var layer = '<div class="ly-h">날짜/ 기간/ 객실 선택<span class="act2"' + M('레이어 닫기') + ' style="cursor:pointer">✕</span></div><div class="ly-b">' + s1 + '<div>' + s2 + s3 + '</div></div>' + foot;
+    if (m) return '<div class="ly-wrap"><div style="display:flex;gap:10px;align-items:center;padding:12px 14px;background:#f4f4f5"><div class="r" style="width:54px;height:54px;flex:none;border-radius:4px;background:linear-gradient(135deg,#1e3a5f,#0f172a);display:flex;align-items:center;justify-content:center;font-size:26px">' + B(1) + '🏙️</div><div class="r" style="flex:1;font-size:11.5px;line-height:1.45">' + B(2, 'rt') + '<b>다낭 오션 리조트 디럭스 오션뷰</b><br><span style="color:#e5202e;font-weight:800">[이벤트 전용]</span> 1,000,000원 부터~ · 날짜 선택 ▾</div></div>' + layer + '</div>';
+    var bg = '<div class="pd-bg"><div class="im r">' + B(1) + '🏙️</div><div class="rt r">' + B(2, 'rt') + '<b style="font-size:13px">[스테이앤모어] 다낭 오션 리조트 디럭스 오션뷰 (조식 포함)</b><div class="note">상품코드 : LOD033734775 · <span style="border:1px solid #e5202e;color:#e5202e;padding:0 4px">포인트 이용가능</span></div>' +
+      '<div style="text-align:right;margin-top:14px"><span style="color:#e5202e;font-weight:800">[이벤트 전용]</span><div style="font-size:11px;color:#777">판매가(VAT 포함)</div><b style="font-size:22px;color:#e5202e">1,000,000</b> 원 부터~</div><div class="sel"><span>날짜 선택</span><span>⌄</span></div></div></div>';
+    return pbHead(0) + '<div class="w-body" style="position:relative;min-height:760px">' + bg + '<div class="ly-dim"></div><div class="ly">' + layer + '</div></div>';
+  },
+  'OD-01': function (m) {
+    var tot = amt(), ex = pay(), ppl = U.ad + U.ch, tv = travelers();
+    var inp = function (v, ph) { return '<input class="i25" value="' + (v || '') + '" placeholder="' + (ph || '') + '">'; };
+    var payList = [['easy', '간편결제'], ['card', '신용/체크 카드'], ['bank', '실시간 계좌이체']], EP = ['삼성페이', '카카오페이', '페이코', '엘페이'];
+    if (m) payList = [['easy', '간편결제', '애플페이 · 삼성페이 · 카카오페이 · 네이버페이 등'], ['card', '신용/체크 카드'], ['bank', '실시간 계좌이체'], ['vbank', '무통장 입금']];
+    var payH = '<ul class="pay25' + (ex ? '' : ' dis') + '">' + payList.map(function (p) { var on = ex && U.pay === p[0]; return '<li class="' + (on ? 'on' : '') + (ex ? '' : ' act2') + '"' + (ex ? UI('pay:' + p[0]) : M('여행 포인트로 전액 결제해 결제수단을 고를 필요가 없어요')) + '><i></i>' + p[1] + (m && p[2] ? '<ul class="sub26"><li>' + p[2] + '</li></ul>' : '') + (!m && on && p[0] === 'easy' ? '<div class="ep26">' + EP.map(function (x, i) { return '<span class="' + (U.ep === i ? 'on' : '') + '"' + UI('ep:' + i) + '>' + x + '</span>'; }).join('') + '</div>' : '') + '</li>'; }).join('') + '</ul>' +
+      '<p class="hint25">' + (ex ? '상품 금액이 여행 포인트보다 커서 차액 ' + W(ex) + '원을 선택한 결제수단으로 결제해요 (복합결제)' : '여행 포인트로 전액 결제해 결제수단이 비활성돼요') + '</p>';
+    var agr = [['개인정보 수집 및 이용동의', ''], ['개인정보 제3자 제공 동의 (여행사 스테이앤모어 · 예약 처리)', NW], ['해외 숙박 이용 책임 고지 (체크인 불가 · 사고 등)', NW]];
+    var agrH = '<div class="agr26"><p class="b">주문하시는 상품, 가격, 배송정보, 할인정보 등을 최종 확인 후 구매 동의합니다. (전자상거래 제8조 제2항)</p>' + agr.map(function (t, i) { return '<p>' + t[0] + ' <span class="lk"' + UI('tm:' + i) + '>보기</span> ' + t[1] + '</p>'; }).join('') + '<p class="b">약관 및 주문 내용을 확인하였으며, 정보 제공 등에 동의합니다.</p></div>';
+    var TMS = [
+      ['개인정보 수집 및 이용 동의', '<p>(주)이제너두(POBA누리 운영사)는 해외 숙박 예약 서비스를 제공하기 위해 아래와 같이 개인정보를 수집 · 이용합니다.</p><table><tr><th style="width:34%">수집 · 이용 목적</th><th>수집 항목</th><th style="width:24%">보유 · 이용 기간</th></tr>' +
+        '<tr><td>숙박 예약 접수 · 바우처 발송, 예약 변경 · 취소 안내</td><td>투숙자 이름, 휴대전화 번호, 이메일</td><td rowspan="3">숙박 이용 완료 후 5년<br><span class="nt">(전자상거래법 — 계약 · 청약철회 기록)</span></td></tr>' +
+        '<tr><td>여행자 본인 확인 (현지 체크인)</td><td>여행자 영문 성 · 이름, 성별(성인), 아동 나이(만)</td></tr><tr><td>숙소 요청 전달 · 투숙 인원 확인</td><td>투숙 인원(성인 · 아동), 국적, 요청사항</td></tr></table>' +
+        '<p class="nt">· 위 개인정보 수집 · 이용에 동의하지 않을 수 있으나, 동의하지 않으면 해외 숙박 상품을 예약할 수 없습니다.<br>· 결제 정보는 기존 「구매 · 결제 개인정보 수집 및 이용」 약관을 따릅니다.</p>'],
+      ['개인정보 제3자 제공 동의', '<p>(주)이제너두는 해외 숙박 예약 · 객실 확보를 위해 아래와 같이 개인정보를 제3자에게 제공합니다.</p><table><tr><th style="width:20%">제공받는 자</th><th style="width:26%">제공 목적</th><th>제공 항목</th><th style="width:22%">보유 · 이용 기간</th></tr>' +
+        '<tr><td><b>스테이앤모어</b><br><span class="nt">(여행사)</span></td><td>해외 숙박 예약 · 객실 확보, 바우처 발급, 예약 변경 · 취소 · 환불 처리, 고객 응대</td><td>투숙자 이름 · 휴대전화 번호 · 이메일, 여행자 영문 성명 · 성별 · 아동 나이, 투숙 인원, 국적, 요청사항, 체크인 · 체크아웃 · 객실</td><td>숙박 이용 완료 후 1년<br><span class="nt">(법령상 보존 의무가 있으면 해당 기간)</span></td></tr>' +
+        '<tr><td><b>숙박시설</b><br><span class="nt">(현지 호텔 · 리조트)</span></td><td>투숙자 확인 및 숙박 서비스 제공</td><td>여행자 영문 성명, 투숙 인원, 국적, 요청사항, 체크인 · 체크아웃 · 객실</td><td>숙박 이용 완료 시까지<br><span class="nt">(현지 법령에 따름)</span></td></tr></table>' +
+        '<p><b>국외 이전 안내</b><br>숙박시설이 국외에 있어 개인정보가 국외로 이전됩니다. 이전 국가: 베트남 · 필리핀 · 괌(미국) · 일본 (예약한 숙소 소재국) / 이전 시점: 예약 확정 시 / 이전 방법: 여행사 예약 시스템을 통한 전송</p>' +
+        '<p class="nt">· 제3자 제공에 동의하지 않을 수 있으나, 동의하지 않으면 해외 숙박 상품을 예약할 수 없습니다.</p>'],
+      ['해외 숙박 이용 책임 고지', '<ul><li><b>예약 확정</b> — 결제 즉시 확정되지 않습니다. 여행사가 객실을 확보하면 예약이 확정되고 입력한 이메일로 바우처가 발송됩니다. 객실 확보에 실패하면 주문이 취소되고 결제 금액 환불 · 여행 포인트가 복구됩니다.</li>' +
+        '<li><b>여권 영문 성명</b> — 여행자 영문 성 · 이름은 여권과 같아야 합니다. 불일치로 체크인이 거절되면 그 책임은 이용자에게 있습니다.</li>' +
+        '<li><b>체크인 불가 (노쇼)</b> — 여권 · 비자 미비, 출입국 제한, 항공편 지연 · 결항 등 이용자 사정으로 체크인하지 못하면 환불되지 않습니다.</li>' +
+        '<li><b>현장 결제 요금</b> — 객실 기준 인원 초과 요금, 리조트 보증금, 시티 택스 등은 결제 금액에 포함되지 않으며 숙소에서 직접 결제해야 합니다.</li>' +
+        '<li><b>안전 · 사고</b> — 숙박시설 이용 중 발생한 사고 · 분실 · 도난은 숙박시설 규정과 현지 법령에 따라 처리됩니다. POBA누리와 여행사는 예약 중개자로서 고의 · 과실이 없는 한 책임지지 않습니다.</li>' +
+        '<li><b>불가항력</b> — 천재지변, 전쟁, 감염병 등으로 인한 예약 변경 · 취소는 숙박시설 및 여행사 규정을 따릅니다.</li>' +
+        '<li><b>취소 · 환불</b> — 상품별 취소 · 환불 규정(상품 상세)을 따릅니다. 취소 시 여행 포인트는 복구되어 다시 사용할 수 있습니다 (구매는 연 1회).</li></ul>']
+    ];
+    var tmH = U.tm > -1 ? '<div class="tm-dim"><div class="tm"><div class="tm-h">' + TMS[U.tm][0] + '<span' + UI('tmc:1') + '>✕</span></div><div class="tm-b"><span class="ex">SB 예시 문구 — 최종 문구는 여행팀 · 법무 검토 후 확정 (확인 요청 7)</span>' + TMS[U.tm][1] + '</div><div class="tm-f"><button' + UI('tmc:1') + '>확인</button></div></div></div>' : '';
+    var payBtn = function (cls) { return '<button class="' + cls + ' act r"' + A('결제하기') + '>' + (ex ? W(ex) + '원 결제하기' : W(POINT) + 'P 결제하기') + B(12, 'rt') + '</button>'; };
+    var won = function (v, u) { return '<b>' + v + '<small>' + (u || '원') + '</small></b>'; };
+    var pmName = ex ? payList.filter(function (p) { return p[0] === U.pay; })[0][1] + (U.pay === 'easy' && U.ep > -1 ? '(' + EP[U.ep] + ')' : '') : '여행 포인트';
+    var sum = '<div class="sum25 r">' + B(11) + '<h3>최종 결제 금액</h3><ul><li><span>상품 금액</span>' + won(W(tot)) + '</li><li><span>배송비</span>' + won(0) + '</li>' + (m ? '<li><span>추가배송비</span>' + won(0) + '</li>' : '') + '<li><span>총 할인금액</span><b class="red">0<small>원</small></b></li><li class="sub"><span>ㄴ 적립금</span>0원</li><li class="sub"><span>ㄴ 쿠폰</span>0원</li><li><span>여행 포인트</span><b class="blue">− ' + W(POINT) + '<small>P</small></b></li></ul>' +
+      '<div class="tt"><span>총 결제 금액</span>' + won(W(ex)) + '</div><p class="pm"><span>ㄴ ' + pmName + '</span>' + (ex ? W(ex) + '원' : W(POINT) + 'P') + '</p>' + agrH + '</div>';
+    var trvH = function (mm) { return tv.map(function (t) { return '<div class="tv25"><span class="tl25">' + t[0] + '</span><div class="row">' + inp('', '성 예) ' + t[1]) + inp('', '이름 예) ' + t[2]) + fwBtn(t[3]) + '</div></div>'; }).join(''); };
+    var sec = function (n, title, body, extra) { return '<section class="cs25 r">' + B(n) + '<div class="ttl"><h3>' + title + '</h3>' + (extra || '') + '</div>' + body + '</section>'; };
+    var sProd = sec(1, '주문 상품 정보', '<div class="op25"><div class="it"><div class="im">🏝️</div><div class="tx"><span class="kind2">복지항목 : 해외여행</span><b>' + PROD + '</b><p><em>옵션</em><u>' + term() + ' / ' + ROOMS[U.room][0] + ' · 성인 ' + U.ad + (U.ch ? ' · 아동 ' + U.ch : '') + '</u></p></div><span class="qt">1개</span><div class="pr"><b>' + W(tot) + '원</b><small>-</small></div></div></div>');
+    var sGuest = '<section class="cs25"><div class="ttl"><h3>투숙자 정보</h3></div><ul class="fl25">' +
+      '<li class="r">' + B(2) + '<label class="cp">이름</label>' + inp('홍길동') + '</li><li><label class="cp">휴대전화 번호</label>' + inp('01012345678') + '</li>' +
+      '<li class="r">' + B(3) + '<label class="cp">이메일 ' + NW + '</label><div class="w">' + inp('', '바우처 수신 이메일') + '<p class="ibox25">실제 연락 가능한 연락처와 이메일을 입력해 주세요. 입력하신 이메일로 바우처가 발송됩니다.</p></div></li>' +
+      '<li class="r">' + B(4) + '<label class="cp">투숙인원 ' + NW + '</label><div class="w">' + peopleBox() + '</div></li></ul></section>';
+    var sTrv = sec(5, '여행자 정보 ' + NW, '<p class="hint25" style="margin:0 0 10px">투숙 인원 수(' + ppl + '명)만큼 생성돼요. <b style="color:#e5202e">여권과 같은 영문</b>으로 입력해 주세요. 아동은 성별을 받지 않아요.</p>' + trvH());
+    var sStay = sec(6, '투숙 정보 ' + NW, '<ul class="fl25"><li><label class="cp">국적</label><select class="s25" data-uisel="nat">' + ['대한민국', '미국', '일본', '중국', '기타'].map(function (x) { return '<option' + (U.nat === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></li>' +
+      '<li><label>요청사항</label><div class="w"><textarea class="i25 ta" placeholder="침대 타입, 늦은 체크인 등 (호텔 전달, 확약 아님)"></textarea><p class="hint25">객실에 따라 리조트 보증금 등 현장 결제 요금이 있습니다.</p></div></li></ul>');
+    var sPt = sec(7, '포인트 사용', '<ul class="fl25"><li><label>여행 포인트</label><div class="w"><div class="pt26"><input class="i25" value="1,000,000" disabled><span class="tg25 on act2"' + M('여행 포인트는 1회에 전액 자동 적용되어 변경할 수 없어요') + '>모두사용<i></i></span><span class="av">사용가능 <em>1,000,000</em>P / 1,000,000P</span></div><p class="hint25">여행 포인트는 1회에 전액 자동 적용돼요 (분할 사용 불가 · 주문 취소 시 복구)</p></div></li></ul>');
+    var sDc = sec(8, '할인 정보', '<ul class="fl25"><li><label>적립금 <span class="ic26 act2"' + M('적립금 사용 안내 툴팁') + '>i</span></label><div class="w dc26"><input class="i25" value="0"><span class="b25 act2"' + M('사용 가능한 적립금을 조회해요') + '>사용 적립금 확인</span></div></li><li><label>쿠폰</label><div class="w"><div class="dc26"><input class="i25" placeholder="쿠폰을 선택하세요" disabled><span class="b25 act2"' + M('쿠폰 조회 및 적용 레이어가 열려요') + '>쿠폰 조회 및 적용</span></div><label class="ck26"' + UI('promo:1') + '><i class="' + (U.promo ? 'on' : '') + '"></i>프로모션 코드 입력</label>' + (U.promo ? '<div class="dc26" style="margin-top:8px"><input class="i25" placeholder="프로모션 코드"><span class="b25 act2"' + M('프로모션 코드를 확인했어요') + '>적용</span></div>' : '') + '</div></li></ul>');
+    var sPay = sec(9, '결제 방법', payH);
+    var crOn = ex > 0 && U.pay === 'bank', c2 = U.cash === 2;
+    var sCash = sec(10, '현금 영수증 신청', '<div class="cr26' + (crOn ? '' : ' dis') + '"><div class="rd25"><span class="' + (!c2 ? 'on' : '') + '"' + UI('cash:0') + '><i></i>소득 공제용</span><span class="' + (c2 ? 'on' : '') + '"' + UI('cash:2') + '><i></i>미발행</span></div>' +
+      (c2 ? '' : '<div class="crw"><select class="s26"><option>휴대폰번호</option><option>현금영수증카드</option></select><input class="i25" placeholder="숫자만 입력해주세요."></div>') +
+      '<p class="nt">법인명의 휴대전화번호 입력 시, 소득공제를 받을 수 없습니다.<br>현금영수증 익월 20일 이후 일괄 발행됩니다.<br>상품권, 적립금, 할인금액, 제휴사 사용금액에 대해서는 현금영수증 발급금액에서 제외됩니다.</p></div><p class="bl26">복지포인트 또는 실시간 계좌이체로 결제할 때 신청할 수 있습니다.</p>');
+    if (m) {
+      sProd = sec(1, '주문 상품 정보', '<div class="pdm"><div class="hd">복지항목 : 해외여행</div><div class="it"><div class="im">🏝️</div><div class="tx"><b>' + PROD + '</b><p>' + term() + '</p><p>' + ROOMS[U.room][0] + ' · 성인 ' + U.ad + (U.ch ? ' · 아동 ' + U.ch : '') + ' / 1개</p><strong>' + W(tot) + '원</strong></div></div></div>');
+      sPt = sec(7, '포인트 사용', '<div class="ptm"><label>여행 포인트</label><div class="ibx"><input class="i25" value="1,000,000" disabled><span>P</span><span class="tg25 on act2"' + M('여행 포인트는 1회에 전액 자동 적용되어 변경할 수 없어요') + '>모두사용<i></i></span></div></div><p class="hint25">사용가능 <b class="red2">1,000,000</b>P / 1,000,000P · 1회 전액 사용(분할 불가) · 주문 취소 시 복구</p>');
+      sDc = sec(8, '할인 정보', '<ul class="fl25"><li><label>적립금</label><div class="dc26"><input class="i25" value="0"><span class="b25 act2"' + M('사용 가능한 적립금을 조회해요') + '>사용 적립금 확인</span></div></li><li><label>쿠폰</label><div class="dc26"><input class="i25" placeholder="쿠폰을 선택하세요" disabled><span class="b25 act2"' + M('쿠폰 조회 및 적용 레이어가 열려요') + '>쿠폰 조회 및 적용</span></div></li><li><label>프로모션 코드</label><div class="dc26"><input class="i25" placeholder="프로모션 코드 입력"><span class="b25 act2"' + M('프로모션 코드를 확인했어요') + '>적용</span></div></li></ul>');
+      sCash = sec(10, '현금 영수증 신청', '<div class="cr26' + (crOn ? '' : ' dis') + '"><div class="rd25"><span class="' + (!c2 ? 'on' : '') + '"' + UI('cash:0') + '><i></i>소득 공제용</span><span class="' + (c2 ? 'on' : '') + '"' + UI('cash:2') + '><i></i>미발행</span></div>' + (c2 ? '' : '<div class="crw"><input class="i25" placeholder="휴대폰번호 (숫자만 입력)"></div>') + '</div><p class="bl26">복지포인트 또는 실시간 계좌이체로 결제할 때 신청할 수 있습니다.</p>');
+    }
+    var left = sProd + sGuest + sTrv + sStay + sPt + sDc + sPay + sCash;
+    if (m) return pbHead(1, '주문서 작성 및 결제') + '<div class="o26m" style="position:relative">' + left + sum + tmH + '</div><div class="fix25">' + payBtn('large') + '</div>';
+    return pbHead(0) + '<div class="o26 ow">' + wing() + o26Head(2) + '<div class="o26-c"><div class="o26-l">' + left + '</div><div class="o26-r"><div class="rb">' + sum + payBtn('nbtn') + '</div></div></div>' + tmH + '</div>';
+  },
+  'OD-02': function (m) {
+    var tot = amt(), ex = pay();
+    var PN = { easy: '간편결제', card: '신용/체크 카드', bank: '실시간 계좌이체', vbank: '무통장 입금' }, EPN = ['삼성페이', '카카오페이', '페이코', '엘페이'];
+    var pmA = ex ? PN[U.pay] : '여행 포인트 전액', pmB = ex && U.pay === 'easy' && U.ep > -1 && !m ? EPN[U.ep] : '';
+    var ppl = '성인 ' + U.ad + (U.ch ? ' · 아동 ' + U.ch : '');
+    var top = '<div class="cp-top r">' + B(1) + '<strong>홍길동님, 주문이 완료되었습니다</strong><p>주문번호 202703011620377784</p><p class="ex">결제는 완료되었지만 <b>아직 예약 확정 전</b>이에요 · 객실 확보 후 바우처를 이메일로 보내드려요</p></div>';
+    var opT = '<div class="cp-sec r">' + B(2) + '<div class="cp-t exp"' + UI('op:1') + '><h3>주문상품 1건</h3><div class="ib">' + (U.op ? '' : '<span>' + PROD + '</span>') + '<i class="' + (U.op ? 'on' : '') + '"></i></div></div>' +
+      (U.op ? '<table class="cp-tb"><tr><th>상품</th><th>수량</th><th>금액</th></tr><tr><td><div class="fx"><span class="im">🏝️</span><div><p class="tit">' + PROD + '</p><dl><dt>투숙 기간</dt><dd>' + term() + '</dd><dt>객실 · 인원</dt><dd>' + ROOMS[U.room][0] + ' · ' + ppl + '</dd></dl></div></div></td><td class="c">1</td><td class="p"><strong>' + W(tot) + '</strong>원</td></tr></table>' : '') + '</div>';
+    var pt = '<p class="pt"><span>' + pmA + '</span>' + (pmB ? '<i class="bar"></i><span>' + pmB + '</span>' : '') + '<strong>' + W(ex) + '</strong><em>원</em></p>';
+    var addr = '<div class="cp2"><div class="col r">' + B(3) + '<div class="cp-t"><h3>예약자 정보</h3></div><ul class="cdl"><li><span>투숙자</span><p>홍*동<i class="bar"></i>010****5678</p></li><li><span>이메일</span><p>gil****@email.com <small>(바우처 수신)</small></p></li><li><span>투숙 인원</span><p>' + ppl + ' <small>(여행자 정보 ' + (U.ad + U.ch) + '명)</small></p></li></ul></div>' +
+      '<div class="col r">' + B(4) + '<div class="cp-t"><h3>최종 결제금액</h3>' + pt + '</div><ul class="cdl w"><li><span>총 주문금액</span><p><b>' + W(tot) + '</b> 원</p></li><li><span>총 할인금액</span><p><b>0</b> 원</p></li><li><span>여행 포인트 사용</span><p><b class="blu">' + W(POINT) + '</b> P</p></li>' + (ex ? '<li><span>' + PN[U.pay] + '</span><p><b>' + W(ex) + '</b> 원</p></li>' : '') + '</ul></div></div>';
+    var totH = '<div class="cp-tot r">' + B(5) + '<p><span>배정</span><b>1,000,000</b><span>P</span><em>-</em><span>누적 사용</span><b>1,000,000</b><span>P</span><em>=</em><span>잔여</span><b class="pnt">0</b><span>P</span></p><small>여행 포인트 기준 · 주문을 취소하면 사용한 포인트가 복구돼요</small></div>';
+    var rsv = '<div class="cp-rsv r">' + B(6) + '<b>예약 진행 안내</b><ol><li>예약 정보를 여행사(스테이앤모어)에 전달해요.</li><li>여행사가 객실을 확보하면 <b>입력한 이메일로 바우처</b>를 보내드려요.</li><li>객실을 확보하지 못하면 주문이 취소되고 결제 금액은 환불, <b>여행 포인트는 복구</b>돼요.</li></ol></div>';
+    var bans = [['해외여행 지원 이벤트 당첨자 안내', '바우처 · 체크인 유의사항 확인하기', 'linear-gradient(100deg,#0f2358,#1b3a8a 60%,#2f6fd6)', '✈️'], ['POBA누리 연말 특가', '올해가 가기 전에 챙기는 복지 혜택', 'linear-gradient(100deg,#3b0a0a,#7f1d1d 60%,#b91c1c)', '🎁'], ['POBA온누리 3주차 특가', '온누리 특가 상품도 만나 보세요', 'linear-gradient(100deg,#78350f,#b45309 60%,#f59e0b)', '🛒']], bn = bans[U.ban];
+    var ban = '<div class="cp-bn r act2"' + M('배너 → 해당 기획전 · 안내 페이지로 이동해요') + ' style="background:' + bn[2] + '">' + B(7) + '<div><small>' + bn[1] + '</small><strong>' + bn[0] + '</strong></div><span class="ic">' + bn[3] + '</span><span class="pg"><i' + UI('ban:-1') + '>‹</i>' + (U.ban + 1) + ' / 3<i' + UI('ban:+1') + '>›</i></span></div>';
+    var RP = [['🧴', '[설화수] 에센셜 탄력케어 3종 세트 + 마스크팩', 26, 159000], ['🍖', '[한우] 1++ 등심 · 채끝 선물세트 1.2kg', 18, 189000], ['🧳', '[샘소나이트] 기내용 하드 캐리어 20인치', 41, 129000], ['☕', '[네스프레소] 버츄오 팝 캡슐 커피머신', 32, 99000], ['🎧', '[소니] 노이즈캔슬링 무선 헤드폰', 22, 279000], ['🍊', '[제주] 한라봉 선물세트 3kg', 15, 39900], ['👟', '[뉴발란스] 데일리 러닝화', 35, 89000], ['📷', '[인스탁스] 미니 즉석카메라 세트', 20, 119000], ['🛁', '[이솝] 핸드 · 바디 케어 듀오', 12, 98000], ['🍷', '[와인] 연말 파티 레드와인 2종', 30, 59000]];
+    var per = m ? 4 : 5, pages = Math.ceil(RP.length / per), pg = U.rp % pages;
+    var rec = '<div class="cp-rec r">' + B(8) + '<h3>다른 인기상품도 만나보세요</h3><div class="sl"><button class="pv"' + UI('rp:-1') + '>‹</button><div class="g">' + RP.slice(pg * per, pg * per + per).map(function (x) { return '<div class="cp-it act2"' + M('상품 상세로 이동해요') + '><div class="th">' + x[0] + '</div><p class="tt">' + x[1] + '</p><p class="pr"><em>' + x[2] + '%</em>' + W(x[3]) + '원</p></div>'; }).join('') + '</div><button class="nx"' + UI('rp:+1') + '>›</button></div><div class="pgn">' + (pg + 1) + ' / ' + pages + '</div></div>';
+    var btn = '<div class="cp-btn"><button class="ln act r"' + A('주문내역 보기', 'end') + '>주문내역 보기' + B(9, 'rt') + '</button><button class="dk act2"' + M('POBA누리 메인으로 이동해요') + '>메인 바로가기</button></div>';
+    var body = top + opT + addr + totH + rsv + ban + rec + btn;
+    if (m) {
+      var ms = function (n, h, b, ex2) { return '<section class="cs25 r">' + B(n) + '<div class="ttl"><h3>' + h + '</h3>' + (ex2 || '') + '</div>' + b + '</section>'; };
+      var mTop = '<div class="cm-top r">' + B(1) + '<div class="ck">✓</div><strong>홍길동님,<br>주문이 완료되었습니다</strong><p>주문번호 202703011620377784</p><p class="ex">결제는 완료되었지만 <b>아직 예약 확정 전</b>이에요.<br>객실 확보 후 바우처를 이메일로 보내드려요.</p></div>';
+      var mOp = '<section class="cs25 r">' + B(2) + '<div class="ttl exp' + (U.op ? ' on' : '') + '"' + UI('op:1') + '><h3>주문상품 1건</h3><div class="ib">' + (U.op ? '' : '<span>' + PROD + '</span>') + '<i class="' + (U.op ? 'on' : '') + '"></i></div></div>' +
+        (U.op ? '<div class="pdm"><div class="hd">복지항목 : 해외여행</div><div class="it"><div class="im">🏝️</div><div class="tx"><b>' + PROD + '</b><p>' + term() + '</p><p>' + ROOMS[U.room][0] + ' · ' + ppl + ' / 1개</p><strong>' + W(tot) + '원</strong></div></div></div>' : '') + '</section>';
+      var mAd = ms(3, '예약자 정보', '<ul class="kv"><li><span>투숙자</span><p>홍*동<i class="bar"></i>010****5678</p></li><li><span>이메일</span><p>gil****@email.com<small>바우처 수신</small></p></li><li><span>투숙 인원</span><p>' + ppl + '<small>여행자 정보 ' + (U.ad + U.ch) + '명</small></p></li></ul>');
+      var mPay = ms(4, '최종 결제금액', '<ul class="kv"><li><span>총 주문금액</span><p><b>' + W(tot) + '</b>원</p></li><li><span>총 할인금액</span><p><b>0</b>원</p></li><li><span>여행 포인트 사용</span><p><b class="blu">' + W(POINT) + '</b>P</p></li>' + (ex ? '<li><span>' + PN[U.pay] + '</span><p><b>' + W(ex) + '</b>원</p></li>' : '') + '</ul>' +
+        '<div class="tt2"><span>총 결제금액</span><span><b>' + W(ex) + '</b><small>원</small></span></div><p class="pm">ㄴ ' + pmA + (ex && U.pay === 'easy' && U.ep > -1 ? '(' + EPN[U.ep] + ')' : '') + '</p>');
+      var mPt = ms(5, '여행 포인트', '<div class="ptb"><ul class="kv"><li><span>배정</span><p><b>1,000,000</b>P</p></li><li><span>누적 사용</span><p>- <b>1,000,000</b>P</p></li><li class="rem"><span>잔여</span><p><b>0</b>P</p></li></ul></div><p class="hint">주문을 취소하면 사용한 포인트가 복구돼요.</p>' +
+        '<div class="cp-rsv r">' + B(6) + '<b>예약 진행 안내</b><ol><li>예약 정보를 여행사(스테이앤모어)에 전달해요.</li><li>여행사가 객실을 확보하면 <b>입력한 이메일로 바우처</b>를 보내드려요.</li><li>객실을 확보하지 못하면 주문이 취소되고 결제 금액은 환불, <b>여행 포인트는 복구</b>돼요.</li></ol></div>');
+      var mRec = '<section class="cs25 cp-rec r">' + B(8) + '<div class="ttl"><h3>다른 인기상품도 만나보세요</h3></div><div class="g">' + RP.slice(pg * per, pg * per + per).map(function (x) { return '<div class="cp-it act2"' + M('상품 상세로 이동해요') + '><div class="th">' + x[0] + '</div><p class="tt">' + x[1] + '</p><p class="pr"><em>' + x[2] + '%</em>' + W(x[3]) + '원</p></div>'; }).join('') + '</div><p class="pgn"><i' + UI('rp:-1') + '>‹</i>' + (pg + 1) + ' / ' + pages + '<i' + UI('rp:+1') + '>›</i></p></section>';
+      return pbHead(1, '주문완료') + '<div class="o26m cplm">' + mTop + mOp + mAd + mPay + mPt + ban + mRec + btn + '</div>';
+    }
+    return pbHead(0) + '<div class="o26 ow cpl">' + wing() + o26Head(3) + body + '</div>';
+  }
+};
+
+/* ───────── 뷰어 엔진 (공단 · HDC SB목업 동일 구조) ───────── */
+var BY = {}; SCREENS.forEach(function (s) { BY[s.id] = s; });
+var CASES = {
+  base: { name: '1-1 당첨자 · 기본 숙박', flow: ['EV-01', 'PD-01', 'OD-01', 'OD-02'] },
+  ext:  { name: '1-2 당첨자 · 연박 (복합결제)', flow: ['EV-01', 'PD-01', 'OD-01', 'OD-02'] },
+  nw:   { name: '1-3 비당첨 회원 접근', flow: ['EV-01'] }
+};
+var TABS = {
+  ov: { name: '개요', rail: function () { return [['이벤트 개요', [['OV-01'], ['OV-02'], ['OV-03'], ['OV-04'], ['OV-05']]]]; } },
+  sb: { name: 'SB', rail: function () { return [['기획전', [['EV-01']]], ['상품 상세', [['PD-01']]], ['주문 · 결제', [['OD-01'], ['OD-02']]]]; } },
+  qa: { name: '확인 요청', alert: 1, rail: function () { return [['확인 요청 사항', [['QA-01']]]]; } }
+};
+var COUNT = { ov: 5, sb: 4, qa: D.QA.length };
+var ASIS = false;
+var st = { tab: 'sb', cs: 'base', page: 'EV-01', mark: true, zoom: 'fit', dev: 'pc' };
+
+function $(s) { return document.querySelector(s); }
+function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function short(id) { return BY[id].name.split(' — ')[0]; }
+function inFlow(id, k) { return CASES[k || st.cs].flow.indexOf(id) > -1; }
+function casesOf(id) { return Object.keys(CASES).filter(function (k) { return inFlow(id, k); }); }
+function renderTabs() {
+  $('#tabs').innerHTML = Object.keys(TABS).map(function (k) {
+    return '<button data-tab="' + k + '" class="' + (st.tab === k ? 'on ' : '') + (TABS[k].alert ? 'alert' : '') + '">' + TABS[k].name + ' <i>' + COUNT[k] + '</i></button>';
+  }).join('');
+}
+function renderRail() {
+  var h = '<div class="rtab"><button data-dev="pc" class="' + (st.dev === 'pc' ? 'on' : '') + '">PC</button><button data-dev="mo" class="' + (st.dev === 'mo' ? 'on' : '') + '">MO</button></div>';
+  TABS[st.tab].rail().forEach(function (g) {
+    h += '<h4>' + g[0] + '</h4>' + g[1].map(function (x) {
+      var id = x[0], d = BY[id], cls = 'it' + (x[1] ? ' sub' : '') + (id === st.page ? ' on' : '') + (st.tab === 'sb' && !inFlow(id) ? ' off' : '');
+      return '<button class="' + cls + '" data-go="' + id + '"><b>' + esc(short(id)) + '</b><em>' + d.items.length + '</em><i>' + id + '</i></button>';
+    }).join('');
+  });
+  $('#rail').innerHTML = h;
+}
+function renderStbar() {
+  var d = BY[st.page], h = '<span class="stl">' + d.id + ' ' + esc(short(d.id)) + ' · 케이스</span>';
+  if (st.tab === 'sb') {
+    var cs = casesOf(d.id);
+    h += Object.keys(CASES).map(function (k) {
+      return '<button class="st' + (k === st.cs ? ' on' : '') + '" data-cs="' + k + '"' + (cs.indexOf(k) < 0 ? ' disabled title="이 케이스에서는 거치지 않는 화면"' : '') + '>' + CASES[k].name + '</button>';
+    }).join('');
+    var f = CASES[st.cs].flow, i = f.indexOf(st.page);
+    h += '<button class="hintbtn" id="hintbtn">👆 클릭 가능한 버튼 보기</button>';
+    if (d.img && st.dev === 'pc') h += '<button class="asisbtn' + (ASIS ? ' on' : '') + '" id="asisbtn">' + (ASIS ? '✏️ 목업(TO-BE) 보기' : '🖼 원본 SB 캡처(구형 UI) 보기') + '</button>';
+    h += '<div class="nav"><button id="prev"' + (i <= 0 ? ' disabled' : '') + '>◀</button>' + (i > -1 ? (i + 1) + ' / ' + f.length : '–') + '<button id="next"' + (i < 0 || i === f.length - 1 ? ' disabled' : '') + '>▶</button></div>';
+  } else h = '<span class="stl">' + d.id + ' ' + esc(short(d.id)) + '</span>';
+  $('#stbar').innerHTML = h;
+}
+function nextOf(id) { var f = CASES[st.cs].flow, i = f.indexOf(id); return i > -1 && i < f.length - 1 ? f[i + 1] : null; }
+function target(k) {
+  if (k === 'end') return null;
+  if (k.indexOf('go:') === 0) return { id: k.slice(3) };
+  var n = nextOf(st.page); return n ? { id: n } : null;
+}
+function table(head, rows) { return '<table><tr>' + head.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>' + rows.join('') + '</table>'; }
+function chainBtns(k) { return '<div class="chainrow">' + CASES[k].flow.map(function (id) { return '<button data-fgo="' + id + '|' + k + '" class="' + (id === 'OD-01' ? 'k' : '') + '">' + id + ' ' + esc(short(id)) + '</button>'; }).join('<em>›</em>') + '</div>'; }
+function renderScreen() {
+  var d = BY[st.page], h = '', sc = $('#screen'), natural = 1100;
+  document.body.classList.toggle('nomk', !st.mark);
+  $('#stage').classList.toggle('nomark', !st.mark);
+  if (d.type === 'scr' && st.dev === 'mo') {
+    sc.classList.add('mo');
+    sc.innerHTML = moFrame(d.addr, XA, SC[d.id](true), (d.id === 'PD-01' ? 'MO 화면 — 현행 「날짜/ 기간/ 객실 선택」 레이어를 전체 화면으로 노출 · 달력 · 숙박기간 · 객실 선택 동작' : 'MO 화면 — 신형 MO 템플릿(주문서 order2026) 구조 기준 재구성 · 셀렉트박스 · 버튼 동작'));
+    sc.style.width = '100%'; sc.style.maxWidth = 'none';
+    sc.querySelector('.device').style.zoom = st.zoom === 'fit' ? (st.mark ? '' : 1.2) : st.zoom;
+    $('#stage').scrollTop = 0; decorate(); return;
+  }
+  sc.classList.remove('mo');
+  if (d.type === 'scr' && ASIS && d.img) {
+    h = '<div class="urlbar">' + esc(d.url) + '</div><div class="asis-cap">원본 SB 캡처 (구형 UI · 참고용)<span>' + esc(d.img[1]) + ' · 목업은 신형 UI 기준</span></div><img class="asis-img" src="' + d.img[0] + '" alt="현행 화면">' +
+      (d.refs ? '<div class="asis-ref"><h4>원본 SB 7p 참고 UI (TO-BE 요청 형태)</h4>' + d.refs.map(function (x) { return '<figure><figcaption>' + esc(x[1]) + '</figcaption><img src="' + x[0] + '" alt=""></figure>'; }).join('') + '</div>' : '');
+  } else if (d.type === 'scr') {
+    h = '<div class="urlbar">' + esc(d.url) + '</div><div class="pc">' + SC[d.id](false) + '</div>';
+  } else if (d.type === 'cases') {
+    natural = 980;
+    h = '<div class="doc">' + table(['케이스', '화면 흐름 (박스 클릭 → SB 이동)'], D.CASE_ROWS.map(function (r, i) {
+      return '<tr><td class="b" style="width:220px">' + r[1] + '<b class="sbm inl" data-n="' + (i + 1) + '">' + (i + 1) + '</b></td><td class="l">' + chainBtns(r[0]) + '<div class="src" style="margin-top:6px">' + esc(r[2]) + '</div></td></tr>';
+    })) + '<p class="src">굵은 테두리(OD-01) = 투숙 인원 · 여행자 정보 · 여행 포인트 결제 화면 · 1-1과 1-2는 같은 화면, 숙박일수 · 인원에 따라 금액과 결제 방식만 다름</p></div>';
+  } else if (d.type === 'evt') {
+    natural = 980;
+    h = '<div class="doc"><p class="cmp"><b>개요</b><b class="sbm inl" data-n="1">1</b></p>' +
+      table(['항목', '내용'], D.EVT.map(function (r) { return '<tr><td class="b" style="width:160px">' + r[0] + '</td><td class="l">' + r[1] + '</td></tr>'; })) +
+      '<p class="cmp" style="margin-top:18px"><b>일정</b><b class="sbm inl" data-n="2">2</b></p>' +
+      table(['구분', '일정', '비고'], D.SCHED.map(function (r) { return '<tr><td class="b">' + r[0] + '</td><td>' + r[1] + '</td><td class="l">' + r[2] + '</td></tr>'; })) +
+      '<p class="cmp" style="margin-top:18px"><b>R&amp;R</b><b class="sbm inl" data-n="3">3</b></p>' +
+      table(['부서', '담당'], D.RNR.map(function (r) { return '<tr><td class="b" style="width:160px">' + r[0] + '</td><td class="l">' + r[1] + '</td></tr>'; })) +
+      '<p class="src">출처: 참고자료/(SB) [POBA누리] 해외여행 상품 기능개발.pptx 3p 개요</p></div>';
+  } else if (d.type === 'flw') {
+    natural = 1100;
+    var FW = [['응모', '고객사 이벤트 페이지에서 해외여행 지원 이벤트 응모', '회원'], ['추첨 · 당첨', '응모자 중 약 800명 추첨 · 당첨 안내', '고객사'], ['포인트 지급', '당첨자 명단 등록 · 여행 포인트 1,000,000P 지급 (미가입자는 가입 안내 후)', 'PRM팀'], ['POBA누리 진입', '고객사 배너 · 링크로 POBA누리 진입 (자동 로그인)', '회원'], ['기획전 입장', '당첨 안내 · 보유 여행 포인트 확인, 해외숙박 상품 선택', '회원', 'EV-01'],
+      ['상품 상세', '날짜 · 숙박일수(최소 3박) · 객실 선택', '회원', 'PD-01'], ['주문 · 결제', '투숙 인원 · 여행자 정보 입력, 여행 포인트 결제 (부족분 개인 결제)', '회원', 'OD-01'], ['주문 완료', '예약 접수 — 아직 예약 확정 전 안내', '회원', 'OD-02'], ['객실 확보 · 바우처', '여행사가 객실 확보 → 바우처 이메일 발송 (실패 시 취소 · 환불 · 포인트 복구)', '스테이앤모어'], ['숙박 이용', '바우처 · 여권으로 현지 체크인', '회원']];
+    var FL = [['응모', '고객사 이벤트 페이지에서 해외여행 지원 이벤트 응모', '회원'], ['추첨 · 미당첨', '당첨자 명단 미등록 · 여행 포인트 미지급', '고객사'], ['POBA누리 진입', '고객사 배너 · 링크로 POBA누리 진입 (자동 로그인)', '회원'], ['기획전 접근', '해외여행 기획전 배너 · URL 클릭 (상품 상세 URL 직접 접근 포함)', '회원', 'EV-01|nw'], ['입장 불가 안내', '「당첨된 회원만 입장할 수 있는 기획전입니다」 알럿', 'POBA누리', 'EV-01|nw', 1],
+      ['메인 이동', '확인 → POBA누리 메인 이동 · 일반 여행 · 숙박 상품 이용', '회원']];
+    var box = function (r, i, ok) { var g = r[3] ? r[3].split('|') : null; return '<div class="st' + (r[4] ? ' ng' : (ok && g ? ' ok' : '')) + '"><span class="no">' + (i + 1) + '</span><b>' + r[0] + '</b>' + r[1] + '<span class="wh">' + r[2] + '</span>' + (g ? '<a href="#" data-fgo="' + g[0] + '|' + (g[1] || 'base') + '">' + g[0] + ' 화면 ›</a>' : '') + '</div>'; };
+    var row = function (A, ok) { return '<div class="fl5">' + A.map(function (r, i) { return box(r, i, ok); }).join('') + '</div>'; };
+    h = '<div class="doc"><p class="cmp"><b>당첨자 FLOW</b><b class="sbm inl" data-n="1">1</b></p><div class="fl5h"><span class="tg">케이스 1-1 · 1-2</span><span class="tg">파란 박스 = POBA누리 화면 (클릭 → SB 이동)</span></div>' + row(FW, 1) +
+      '<p class="cmp" style="margin-top:26px"><b>미당첨자 FLOW</b><b class="sbm inl" data-n="2">2</b></p><div class="fl5h"><span class="tg">케이스 1-3</span><span class="tg">빨간 박스 = 차단 지점 (기본정책 1: 당첨 회원만 입장)</span></div>' + row(FL, 0) +
+      '<p class="src">주체: 회원 · 고객사(행정공제회) · PRM팀 · POBA누리 · 스테이앤모어 / 정책서 4-1 기준</p></div>';
+  } else if (d.type === 'pol') {
+    natural = 980;
+    var POL = [['1)', '기획전은 <b>당첨된 회원만 입장</b> 가능하다', '비당첨 회원 접근 시 안내 (케이스 1-3)', 'EV-01'], ['2)', '기획전의 해외숙박 상품은 <b>직영상품화</b>가 필요하다', '', 'EV-01, PD-01']];
+    var ASK = [['1)', '기획전의 해외숙박 상품은 <b>POBA누리 해외여행 전용상품</b>인가?', 'EV-01, PD-01'], ['2)', '스테이앤모어에는 <b>숙박내용</b>은 어떻게 전달할 것인가?', 'OD-01, OD-02']];
+    var lk = function (v) { return '<a href="#" data-fgo="' + v.split(',')[0] + '|base">' + v + '</a>'; };
+    h = '<div class="doc"><p class="cmp"><b>1. 기본정책</b><b class="sbm inl" data-n="1">1</b></p>' +
+      table(['No', '정책', '비고', '관련 화면'], POL.map(function (r) { return '<tr><td class="b" style="width:60px">' + r[0] + '</td><td class="l">' + r[1] + '</td><td class="l">' + (r[2] || '-') + '</td><td>' + lk(r[3]) + '</td></tr>'; })) +
+      '<p class="cmp" style="margin-top:18px"><b>2. 문의사항</b><b class="sbm inl" data-n="2">2</b></p>' +
+      table(['No', '문의 내용', '관련 화면', '답변'], ASK.map(function (r) { return '<tr><td class="b red" style="width:60px">' + r[0] + '</td><td class="l">' + r[1] + '</td><td>' + lk(r[2]) + '</td><td class="red">확인 필요</td></tr>'; })) +
+      '<p class="src">정책서 프로젝트MD/POBA누리_해외여행.md 1-1 기준</p></div>';
+  } else if (d.type === 'seq') {
+    natural = 980;
+    h = '<div class="doc">' + table(['단계', '주체', '처리 내용', '관련 화면'], D.SEQ.map(function (r, i) {
+      var n = i === 0 ? 1 : i === 3 ? 2 : i === 6 ? 3 : 0;
+      return '<tr><td class="b">' + r[0] + (n ? '<b class="sbm inl" data-n="' + n + '">' + n + '</b>' : '') + '</td><td class="b">' + r[1] + '</td><td class="l">' + esc(r[2]) + '</td><td>' + (r[3] !== '-' ? '<a href="#" data-fgo="' + r[3].split(',')[0] + '|base">' + r[3] + '</a>' : '-') + '</td></tr>';
+    })) + '<p class="src">원본 SB 4p FLOW 기준 · 7단계(여행사 예약 처리)는 10/15 · 11/05 회의 내용 반영</p></div>';
+  } else if (d.type === 'qa') {
+    natural = 980;
+    h = '<div class="doc">' + table(['No', '항목', '확인 요청 내용', '관련 화면', '확인 대상'], D.QA.map(function (r) { return '<tr><td class="b red">' + r[0] + '</td><td class="b">' + r[1] + '</td><td class="l">' + esc(r[2]) + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td></tr>'; })) +
+      '<p class="src">정책서 프로젝트MD/POBA누리_해외여행.md 10장 기준</p></div>';
+  }
+  sc.innerHTML = h;
+  sc.style.width = st.zoom === 'fit' ? '100%' : Math.round(natural * st.zoom) + 'px';
+  sc.style.maxWidth = st.zoom === 'fit' ? (st.mark ? '1280px' : '1720px') : 'none';
+  $('#stage').scrollTop = 0;
+  decorate();
+}
+function decorate() {
+  var old = $('#movebar'); if (old) old.remove();
+  if (st.mark || st.tab !== 'sb') return;
+  var els = [].slice.call(document.querySelectorAll('#screen .act')), seen = {}, btn = [];
+  els.forEach(function (x, i) {
+    var g = target(x.dataset.hk), to = g ? g.id + ' ' + short(g.id) : '플로우 완료';
+    x.dataset.to = '→ ' + to;
+    var r = x.getBoundingClientRect(), pr = (x.closest('.ph, .pc') || x.parentElement).getBoundingClientRect();
+    x.classList.toggle('rt', r.left + r.width / 2 > pr.left + pr.width * 0.6);
+    if (seen[to]) return; seen[to] = 1;
+    btn.push('<button data-proxy="' + i + '"' + (g ? '' : ' class="end"') + '>' + esc(x.dataset.lb) + ' → ' + esc(to) + '</button>');
+  });
+  if (btn.length) $('#stage').insertAdjacentHTML('afterbegin', '<div class="movebar" id="movebar"><b>👆 이동</b>' + btn.join('') + '</div>');
+}
+function renderPanel() {
+  var d = BY[st.page], n = d.items.length;
+  var h = '<h2>' + d.id + ' · ' + esc(short(d.id)) + (st.tab === 'sb' ? ' <small>› ' + CASES[st.cs].name + '</small>' : '') + '</h2>' +
+    '<p>화면의 빨간 번호 ↔ 아래 설명 연결 · 영역 ' + n + '개</p><dl class="pinfo">';
+  if (st.tab === 'sb') {
+    var f = CASES[st.cs].flow, i = f.indexOf(d.id);
+    h += '<dt>진입 조건</dt><dd>' + (i > 0 ? f[i - 1] + ' ' + esc(short(f[i - 1])) + ' 에서 이동' : i === 0 ? 'POBA누리 로그인 상태 · 기획전 진입 (출발 화면)' : '이 케이스에서는 거치지 않는 화면') + '</dd>';
+    h += '<dt>' + CASES[st.cs].name + ' 흐름</dt><dd class="chain">' + f.map(function (x) { return '<span class="' + (x === d.id ? 'on' : '') + '">' + x + '</span>'; }).join(' › ') + '</dd>';
+    if (/^(PD|OD)/.test(d.id) && st.cs !== 'nw') { var c = cfg(); h += '<dt>여행 포인트 (이 케이스 기준)</dt><dd>' + stay(c.n) + ' ' + W(amt()) + '원 · 성인 ' + c.ad + (c.ch ? ' + 아동 ' + c.ch : '') + ' → 여행 포인트 ' + W(POINT) + 'P' + (pay() ? ' + 개인 결제 ' + W(pay()) + '원' : ' 전액') + '</dd>'; }
+  } else h += '<dt>화면명</dt><dd>' + esc(d.name) + '</dd>';
+  $('#ph').innerHTML = h + '</dl>';
+  var b = '<div class="card"><div class="card-h"><span class="num p">P</span><b>페이지 공통</b></div><div class="card-b">' +
+    '<div class="sec"><div class="lb">대상</div><ul><li>' + esc(d.common || '-') + '</li></ul></div>' +
+    (d.path && d.path !== '-' ? '<div class="sec"><div class="lb">메뉴 경로</div><ul><li>' + esc(d.path) + '</li></ul></div>' : '') +
+    (d.type === 'scr' ? '<div class="sec"><div class="lb">Note</div><ul><li>' + (d.img ? '원본 SB 캡처(구형 UI)는 상태바 버튼으로 참고 · ' : '') + '신형 UI(정책서 11장: n2025 헤더 · 상품상세 · order2026 주문서) 기준 재구성 · 셀렉트박스 · 버튼 · 배너 · 탭 동작 · NEW = 신규 영역 · PC · MO 번호 체계 동일' + '</li></ul></div>' : '') + '</div></div>';
+  d.items.forEach(function (it, i) {
+    var sec = function (lb, t, cls) { return t ? '<div class="sec' + (cls ? ' ' + cls : '') + '"><div class="lb">' + lb + '</div><ul>' + t.split(' / ').map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>' : ''; };
+    b += '<div class="card" data-ref="' + (i + 1) + '"><div class="card-h"><span class="num">' + (i + 1) + '</span><b>' + esc(it[0]) + '</b></div><div class="card-b">' +
+      sec('Description', it[1]) + sec('Data', it[2]) + sec('Exception', it[3], 'red') + '</div></div>';
+  });
+  if (d.chk) b += '<div class="card"><div class="card-h"><span class="num q">?</span><b>확인 필요</b><span class="fk ck">확인필요</span></div><div class="card-b"><div class="sec red"><ul>' +
+    d.chk.split(' · ').map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div></div></div>';
+  $('#pb').innerHTML = b; $('#pb').scrollTop = 0;
+}
+function render() { renderTabs(); renderRail(); renderStbar(); renderScreen(); renderPanel(); location.hash = st.tab + '/' + st.page + '/' + (st.tab === 'sb' ? st.cs : '-') + '/' + st.dev; }
+function go(id) {
+  st.page = id; ASIS = false;
+  if (st.tab === 'sb' && !inFlow(id)) { var c = casesOf(id); if (c.length) st.cs = c[0]; }
+  render();
+}
+document.addEventListener('click', function (e) {
+  var t;
+  if ((t = e.target.closest('[data-tab]'))) { st.tab = t.dataset.tab; st.page = st.tab === 'sb' ? CASES[st.cs].flow[0] : TABS[st.tab].rail()[0][1][0][0]; return render(); }
+  if ((t = e.target.closest('[data-fgo]'))) { e.preventDefault(); var fg = t.dataset.fgo.split('|'); st.tab = 'sb'; st.cs = fg[1]; return go(fg[0]); }
+  if ((t = e.target.closest('[data-go]'))) return go(t.dataset.go);
+  if ((t = e.target.closest('[data-cs]'))) { st.cs = t.dataset.cs; resetU(); return render(); }
+  if ((t = e.target.closest('[data-dev]'))) { st.dev = t.dataset.dev; ASIS = false; return render(); }
+  if ((t = e.target.closest('[data-proxy]'))) { var px = document.querySelectorAll('#screen .act')[+t.dataset.proxy]; if (px) px.click(); return; }
+  if (e.target.closest('#asisbtn')) { ASIS = !ASIS; renderStbar(); renderScreen(); return; }
+  if (e.target.closest('#hintbtn')) { document.querySelectorAll('#screen .act').forEach(function (x) { x.classList.remove('hint'); void x.offsetWidth; x.classList.add('hint'); }); return; }
+  if ((t = e.target.closest('.sbm'))) { var c = document.querySelector('.card[data-ref="' + t.dataset.n + '"]'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if ((t = e.target.closest('#screen [data-ui]'))) { e.preventDefault(); uiSet(t.dataset.ui); return rerender(); }
+  if ((t = e.target.closest('#screen .act2'))) { tipHide(); return toast('<b>' + esc(t.textContent.trim().slice(0, 24) || '버튼') + '</b><em>→</em>' + t.dataset.msg); }
+  if ((t = e.target.closest('#screen .act'))) {
+    var g = target(t.dataset.hk); tipHide();
+    if (!g) return toast('<b>' + t.dataset.lb + '</b><em>→</em>' + CASES[st.cs].name + ' 플로우 완료 ✔');
+    toast('<b>' + t.dataset.lb + '</b><em>→</em>' + g.id + ' ' + esc(short(g.id)));
+    return setTimeout(function () { go(g.id); }, 350);
+  }
+  var f = CASES[st.cs].flow, i = f.indexOf(st.page);
+  if (e.target.closest('#prev') && i > 0) go(f[i - 1]);
+  if (e.target.closest('#next') && i > -1 && i < f.length - 1) go(f[i + 1]);
+  if (e.target.closest('#full')) document.body.classList.toggle('full');
+  if (e.target.closest('#dl')) { e.preventDefault(); var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html' })); a.download = document.title + '.html'; a.click(); }
+});
+function rerender() { var sg = $('#stage').scrollTop, cv = document.querySelector('.ph .cv'), cs = cv ? cv.scrollTop : 0, sh = document.querySelector('.sh-b'), ss = sh ? sh.scrollTop : 0; renderScreen(); renderPanel(); $('#stage').scrollTop = sg; var c2 = document.querySelector('.ph .cv'); if (c2) c2.scrollTop = cs; var s2 = document.querySelector('.sh-b'); if (s2) s2.scrollTop = ss; }
+function uiSet(v) {
+  var p = v.split(':'), k = p[0], x = p[1];
+  var lim = { ad: [1, 9], ch: [0, 10], mon: [0, 11], img: [0, 4], ban: [0, 2], wb: [0, 2], rp: [0, 5] };
+  if (k === 'cal' || k === 'sheet' || k === 'dd' || k === 'op') U[k] = !U[k];
+  else if (k === 'promo') U.promo = U.promo ? 0 : 1;
+  else if (k === 'tmc') U.tm = -1;
+  else if (k === 'dlg') U.dlg = true;
+  else if (k === 'g') U.g[+x] = p[2];
+  else if (k === 'pay') U.pay = x;
+  else if (k === 'agree') { if (x === 'all') { var a = !allAgree(); U.agree = U.agree.map(function () { return a ? 1 : 0; }); } else U.agree[+x] = U.agree[+x] ? 0 : 1; }
+  else if (/^[+-]/.test(x)) { var n = U[k] + (+x), L = lim[k]; if (k === 'img' || k === 'ban' || k === 'wb' || k === 'rp') n = (n + L[1] + 1) % (L[1] + 1); U[k] = Math.max(L[0], Math.min(L[1], n)); if (k === 'mon') { for (var d = 1; d <= 31; d++) if (okDay(U.mon, d)) { U.day = d; break; } } }
+  else U[k] = +x;
+  if (k === 'day') U.cal = true;
+  if (k === 'n') U.dd = false;
+}
+document.addEventListener('change', function (e) { var t = e.target.closest('#screen [data-uisel]'); if (!t) return; var k = t.dataset.uisel.split(':'); if (k[0] === 'age') U.ages[+k[1]] = +t.value; else if (k[0] === 'nat') U.nat = t.value; else U[k[0]] = +t.value; rerender(); });
+$('#mk').addEventListener('change', function () { st.mark = this.checked; renderScreen(); });
+$('#zoom').addEventListener('change', function () { st.zoom = this.value === 'fit' ? 'fit' : +this.value; renderScreen(); });
+var tt;
+function toast(h) { var el = $('#toast'); el.innerHTML = h; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { el.classList.remove('on'); }, 1800); }
+function tipHide() { $('#tip').style.display = 'none'; }
+document.addEventListener('mousemove', function (e) {
+  var t = e.target.closest('#screen .act'), tip = $('#tip');
+  if (!t) return tipHide();
+  var g = target(t.dataset.hk);
+  tip.innerHTML = '클릭 → ' + (g ? g.id + ' ' + esc(short(g.id)) : '플로우 완료') + '<small>' + t.dataset.lb + '</small>';
+  tip.style.display = 'block'; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 16) + 'px';
+});
+function hit(n, on) { document.querySelectorAll('.sbm[data-n="' + n + '"], .card[data-ref="' + n + '"]').forEach(function (el) { el.classList.toggle('hit', on); }); }
+document.addEventListener('mouseover', function (e) { var t = e.target.closest('.sbm, .card[data-ref]'); if (t) hit(t.dataset.n || t.dataset.ref, true); });
+document.addEventListener('mouseout', function (e) { var t = e.target.closest('.sbm, .card[data-ref]'); if (t) hit(t.dataset.n || t.dataset.ref, false); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') document.body.classList.remove('full');
+  if (st.tab !== 'sb') return;
+  var f = CASES[st.cs].flow, i = f.indexOf(st.page);
+  if (e.key === 'ArrowRight' && i > -1 && i < f.length - 1) go(f[i + 1]);
+  if (e.key === 'ArrowLeft' && i > 0) go(f[i - 1]);
+});
+(function () {
+  var p = location.hash.slice(1).split('/');
+  if (TABS[p[0]]) st.tab = p[0];
+  if (BY[p[1]]) st.page = p[1];
+  if (p[3] === 'mo' || p[3] === 'pc') st.dev = p[3];
+  if (CASES[p[2]]) st.cs = p[2];
+  else if (st.tab === 'sb') { var c = casesOf(st.page); if (c.length) st.cs = c[0]; }
+})();
+resetU();
+render();
+</script>
+</body>
+</html>

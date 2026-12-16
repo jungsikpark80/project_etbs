@@ -24,6 +24,11 @@
       "source": "/gongdan-sb",
       "destination": "/gongdan-sb/",
       "permanent": false
+    },
+    {
+      "source": "/poba-travel",
+      "destination": "/poba-travel/",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -66,6 +71,14 @@
     {
       "source": "/gongdan-sb/:path+",
       "destination": "/%EA%B3%B5%EB%AC%B4%EC%9B%90%EC%97%B0%EA%B8%88%EA%B3%B5%EB%8B%A8/:path+"
+    },
+    {
+      "source": "/poba-travel/",
+      "destination": "/POBA%EB%88%84%EB%A6%AC_%ED%95%B4%EC%99%B8%EC%97%AC%ED%96%89/%5B%EB%AA%A9%EC%97%85%5D_POBA%EB%88%84%EB%A6%AC_%ED%95%B4%EC%99%B8%EC%97%AC%ED%96%89_V1.0_20261216.html"
+    },
+    {
+      "source": "/poba-travel/:path+",
+      "destination": "/POBA%EB%88%84%EB%A6%AC_%ED%95%B4%EC%99%B8%EC%97%AC%ED%96%89/:path+"
     }
   ]
 }
