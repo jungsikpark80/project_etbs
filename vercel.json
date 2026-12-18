@@ -29,6 +29,11 @@
       "source": "/poba-travel",
       "destination": "/poba-travel/",
       "permanent": false
+    },
+    {
+      "source": "/onnuri-reserve-review",
+      "destination": "/onnuri-reserve-review/",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -79,6 +84,14 @@
     {
       "source": "/poba-travel/:path+",
       "destination": "/POBA%EB%88%84%EB%A6%AC_%ED%95%B4%EC%99%B8%EC%97%AC%ED%96%89/:path+"
+    },
+    {
+      "source": "/onnuri-reserve-review/",
+      "destination": "/%EA%B3%B5%EB%AC%B4%EC%9B%90%EC%97%B0%EA%B8%88%EA%B3%B5%EB%8B%A8/%5B%ED%9A%8C%EC%8B%A0%EC%9A%94%EC%B2%AD%5D_%EC%98%A8%EB%88%84%EB%A6%AC%EC%8B%9C%EC%9E%A5_%EA%B3%B5%EB%8B%A8%ED%9A%8C%EC%9B%90%EC%A0%81%EB%A6%BD%EA%B8%88_%EC%A0%95%EC%B1%85%EA%B2%80%ED%86%A0_20261218.html"
+    },
+    {
+      "source": "/onnuri-reserve-review/:path+",
+      "destination": "/%EA%B3%B5%EB%AC%B4%EC%9B%90%EC%97%B0%EA%B8%88%EA%B3%B5%EB%8B%A8/:path+"
     }
   ]
 }

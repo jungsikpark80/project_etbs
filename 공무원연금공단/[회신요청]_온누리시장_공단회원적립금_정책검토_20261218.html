@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>[회신 요청] 온누리시장 공단 회원 적립금 정책 검토</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--font:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;--ink:#1a1a1a;--ink2:#52525b;--ink3:#8a8a8a;--line:#e4e4e7;--line2:#f0f0f0;--bg:#f4f5f7;--red:#e5202e;--green:#15803d;--blue:#2563eb;--amber:#b45309}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);font-size:14px;line-height:1.6;word-break:keep-all}
+button,input,textarea{font-family:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 24px;flex-wrap:wrap}
+.bar h1{margin:0;font-size:16px;font-weight:800;letter-spacing:-.2px}
+.bar .meta{font-size:12px;color:var(--ink3)}
+.bar .sp{flex:1}
+.prog{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--ink2)}
+.prog .track{width:120px;height:6px;border-radius:3px;background:#eee;overflow:hidden}
+.prog .track i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+.btn{border:1px solid #d4d4d8;background:#fff;border-radius:6px;padding:7px 12px;font-size:12.5px;font-weight:700;color:#3f3f46}
+.btn:hover{border-color:#18181b;color:#18181b}
+.btn.pri{background:#18181b;border-color:#18181b;color:#fff}
+.tabs{max-width:1120px;margin:0 auto;display:flex;gap:26px;padding:0 24px}
+.tabs button{position:relative;background:none;border:0;padding:12px 0;font-size:14px;font-weight:700;color:#a1a1aa;display:flex;gap:7px;align-items:center}
+.tabs button i{font-style:normal;font-size:11.5px;font-weight:800;background:#f4f4f5;color:#71717a;border-radius:3px;padding:0 6px;line-height:17px}
+.tabs button.on{color:#0a0a0b}.tabs button.on i{background:#0a0a0b;color:#fff}
+.tabs button.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#0a0a0b}
+main{max-width:1120px;margin:0 auto;padding:24px 24px 80px}
+.pane{display:none}.pane.on{display:block}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:16px}
+.box h2{margin:0 0 12px;font-size:18px}
+.box h3{margin:22px 0 8px;font-size:15px}
+.box p{margin:0 0 8px}
+.lead{background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:13.5px;color:#3f3f46}
+.lead b{color:#18181b}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#fafafa;color:#3f3f46;border-top:2px solid #18181b;border-bottom:1px solid var(--line);padding:9px 8px;font-size:12px;font-weight:800;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:center;vertical-align:middle}
+td.l{text-align:left}td.b{font-weight:700}
+tr.hl td{background:#fffafa}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:4px;padding:1px 7px;white-space:nowrap;background:#f4f4f5;color:#52525b}
+.tag.r{background:#fdecee;color:var(--red)}.tag.g{background:#e8f6ee;color:var(--green)}.tag.b{background:#eff4ff;color:var(--blue)}.tag.y{background:#fff6e0;color:var(--amber)}
+.ref{display:inline-block;font-size:11.5px;font-weight:800;color:var(--red);background:#fdecee;border-radius:4px;padding:0 6px;margin:1px 2px;cursor:pointer}
+.ref:hover{background:var(--red);color:#fff}
+.src{font-size:12px;color:var(--ink3);margin-top:8px}
+.calc{margin-top:10px;background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px}
+.calc input{width:76px;border:1px solid #d4d4d8;border-radius:6px;padding:5px 8px;text-align:right;font-size:13px}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.flt button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;color:#3f3f46}
+.flt button.on{background:#18181b;border-color:#18181b;color:#fff}
+.item{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden;scroll-margin-top:120px}
+.item.flash{box-shadow:0 0 0 3px rgba(229,32,46,.35)}
+.item-h{display:flex;align-items:flex-start;gap:10px;padding:16px 18px 6px}
+.item-h .no{flex:none;min-width:48px;height:24px;border-radius:12px;background:var(--red);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 8px}
+.item-h .no.q{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue)}
+.item-h h4{margin:2px 0 0;font-size:15px;flex:1}
+.item-h .grp{font-size:11.5px;color:var(--ink3);font-weight:700;white-space:nowrap;margin-top:4px}
+.item-b{padding:4px 18px 14px 76px;font-size:13.5px}
+.item-b dl{margin:0;display:grid;grid-template-columns:110px 1fr;gap:6px 12px}
+.item-b dt{font-size:12px;font-weight:800;color:var(--ink3);padding-top:1px}
+.item-b dd{margin:0;color:#27272a}
+.ans{border-top:1px dashed #e4e4e7;background:#fbfcfe;padding:14px 18px 16px 76px}
+.ans .lb{font-size:12px;font-weight:800;color:var(--blue);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.ans .st{font-size:11px;font-weight:700;color:var(--ink3)}
+.ans .st.done{color:var(--green)}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.opts label{display:flex;align-items:center;gap:5px;border:1px solid #d4d4d8;background:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;color:#3f3f46;cursor:pointer}
+.opts input{margin:0;accent-color:#18181b}
+.opts label:has(input:checked){border-color:#18181b;background:#18181b;color:#fff}
+textarea{width:100%;min-height:72px;border:1px solid #d4d4d8;border-radius:8px;padding:10px 12px;font-size:13.5px;line-height:1.55;resize:vertical;background:#fff}
+textarea:focus,.info input:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:var(--blue)}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.info label{font-size:12px;font-weight:800;color:var(--ink2)}
+.info input{display:block;width:100%;margin-top:4px;border:1px solid #d4d4d8;border-radius:8px;padding:9px 11px;font-size:13.5px}
+.guide ol{margin:6px 0 0;padding-left:20px}.guide li{margin:3px 0}
+.sum td.ans-t{text-align:left;white-space:pre-wrap;color:#27272a}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:60;background:#18181b;color:#fff;border-radius:10px;padding:11px 18px;font-size:13px;font-weight:700;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:760px){.item-b,.ans{padding-left:18px}.item-b dl{grid-template-columns:1fr}.info{grid-template-columns:1fr}.prog .track{width:70px}}
+@media print{
+  .top .btns,.tabs,.flt,.toast{display:none!important}
+  .top{position:static}
+  body{background:#fff}
+  .pane{display:block!important;page-break-before:always}.pane:first-of-type{page-break-before:auto}
+  .item,.box{break-inside:avoid}
+  textarea{border:1px solid #ccc;min-height:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div>
+      <h1>[회신 요청] 온누리시장 공단 회원 적립금 정책 검토</h1>
+      <div class="meta">수신: 온누리본부 · 발신: IT부문 웹기획팀 · 2026-12-18 · 근거: 「공무원연금공단 회원 전용관 · 적립금 개발요청서 261216 – 질의회신 포함」</div>
+    </div>
+    <span class="sp"></span>
+    <div class="prog"><span id="progT">답변 0 / 0</span><span class="track"><i id="progB"></i></span></div>
+    <div class="btns" style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn" id="bCsv" title="엑셀에서 열 수 있는 CSV 파일로 저장">엑셀(CSV)</button>
+      <button class="btn" id="bCopy">답변 복사</button>
+      <button class="btn" id="bPrint">인쇄 · PDF</button>
+      <button class="btn pri" id="bSave" title="입력한 답변이 들어간 HTML 파일을 저장합니다. 이 파일을 회신해 주세요.">⬇ 답변 포함 파일 저장</button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+
+<!-- 회신 답변 (「답변 포함 파일 저장」 시 이 블록에 기록됩니다) -->
+<script id="answers" type="application/json">{}</script>
+<script>
+const DOC = 'onnuri-geps-reserve-review-20261218';
+const SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ── 문제점 ── */
+const GN = { G1: '지급 시점 · 구매확정', G2: '적립 기준 금액 · 계산', G3: '사용 · 취소 · 회수', G4: '정산 · 비용 부담', G5: '적립 대상 (접속 경로)', G6: '정책서 · 운영' };
+const P = [
+  ['P-01', 'G1', '상품 여러 개 주문 시 구매확정 기준', '한 주문에 상품이 여러 개이고 상품마다 구매확정 · 취소 시점이 다를 때, 「주문 전체 구매확정 후 지급」인지 「상품별 구매확정 때마다 지급」인지 기준이 없습니다.', '<b>상품별 구매확정 때 그 상품 몫을 지급</b>. 예) 100 · 200 · 500원 상품 → 첫 상품 확정 시 1원, 나머지 확정 시 추가 지급해 합계 8원'],
+  ['P-02', 'G1', '부분 취소 시 이미 지급한 적립금 조정', '주문 단위로 지급하면 부분 취소가 생길 때마다 결제 금액이 바뀌어, 이미 지급한 적립금을 다시 계산 · 조정해야 합니다.', '상품별 지급(P-01)으로 하면 취소된 상품 몫만 지급하지 않음. 예) 500원 상품 취소 → 5원 제외, 3원만 지급'],
+  ['P-03', 'G1', '구매확정 후 반품 시 적립금 회수', '구매확정으로 적립금을 받은 뒤 그 적립금을 다른 주문에 쓰고 원래 상품을 반품하는 경우의 처리 기준이 없습니다. (기존 복지몰에도 해당 정책이 없음을 확인)', '아래 P-10 처리 기준과 함께 정해 주셔야 합니다.'],
+  ['P-04', 'G2', '적립 기준 금액', '요청서는 「쿠폰 할인 후 실결제금액(PG + 복지포인트)」이지만, 이 기준에는 배송비가 포함되고 상품별 지급(P-01)과 맞추기 어렵습니다.', '<b>배송비를 뺀, 할인 적용 후 상품금액 × 1%</b>. 쿠폰 · 농활 할인은 상품별 금액으로 반영된 뒤 계산. (예: 31,000원 결제 중 배송비 3,000원 → 요청서 기준 310원 / 제안 기준 280원)'],
+  ['P-05', 'G2', '1원 미만 절사 단위', '상품별로 1%를 계산해 절사하면 주문 전체 기준보다 적게 지급될 수 있습니다. 예) 100 · 200 · 500원 상품 10% 할인 → 할인 후 720원: 주문 전체 기준 7원 / 상품별 절사 5원 (개요 ② 참고)', '상품별 지급을 택하면 상품별 절사가 됨. 이 차이를 감수할지, 다른 계산 방식을 쓸지 결정 필요'],
+  ['P-06', 'G2', '저가 상품의 0원 적립', '온누리시장에는 100원대 상품이 적지 않아, 상품별 절사 시 적립금이 0원이 되는 경우가 생깁니다.', '0원 적립 허용 여부와 고객 안내 문구(예상 적립금과 차이) 결정 필요'],
+  ['P-07', 'G3', '적립금 여러 종류 동시 입력', '「1회 주문 시 1종류만 사용」 정책에서 회원이 두 종류를 함께 입력했을 때의 처리 방식이 없습니다.', '주문서에 종류별 입력칸을 모두 보여 주고, 두 번째 종류를 입력하면 ① 「한 종류만 사용할 수 있습니다」로 막거나 ② 앞서 입력한 값을 지움 — 둘 중 선택'],
+  ['P-08', 'G3', '적립금 사용 주문의 부분 취소 시 적립금 복원', '요청서는 「취소 상품 금액 비율로 적립금 복구」입니다. 그러나 현재 취소는 결제수단 순서(PG → 자체 포인트 → 복지포인트, 복지몰 정책 기준)로 처리되어, 부분 취소에서는 PG 금액부터 환불됩니다.', '<b>현재 취소 순서를 그대로 적용</b> — 부분 취소는 PG부터 환불하고, 적립금은 주문 전체가 취소될 때 복원 (최종 환불 합계는 같음, 개요 ③ 참고). 고객이 적립금을 끝까지 보유하는 방식'],
+  ['P-09', 'G3', '적립금을 상품별로 나눠 넣는 방식', '적립금 사용액을 상품마다 나눠 귀속시키면(할인처럼) 비율 복구가 가능하지만, 결제 연동 · 복지몰 정산 순서와 결과가 어긋날 수 있습니다.', '연동 · 정산 영향 확인 전까지 이 방식은 보류 제안'],
+  ['P-10', 'G3', '적립금을 만든 주문 취소 시 잔액 부족', '원래 주문으로 받은 적립금을 이미 다 써서, 그 주문을 반품 · 취소할 때 회수할 잔액이 부족한 경우의 기준이 없습니다.', '회수 금액 ≤ 현재 보유 잔액이면 취소 · 회수. <b>부족하면 온라인 취소를 막고 고객센터 → 담당자 처리</b>. 마이너스 잔액 허용 · 이후 적립금에서 차감 · 예외 승인자는 결정 필요'],
+  ['P-11', 'G3', '「적립금 사용 주문 취소 불가」안', '처리를 단순하게 하려면 적립금 사용 주문의 취소를 막는 안도 있으나, 정상적인 취소 요청까지 막게 되어 고객 불편이 큽니다.', '권장하지 않음. 택하실 경우 예외 처리 절차(승인자, 재고 · 정산 보정)를 함께 정해 주셔야 합니다.'],
+  ['P-12', 'G4', '적립금 비용 부담 주체', '요청서는 「협력사 · 고객사 정산에서 제외」입니다. 협력사에는 상품 금액을 그대로 지급하고 고객사도 부담하지 않으면, 적립금 사용분을 누가 부담하는지(회계 처리)가 정해져 있지 않습니다.', '재무 · 정산과 협의한 결과로 회신 요청'],
+  ['P-13', 'G4', '주문 연동 · 정산 항목', '정산에서 적립금을 빼더라도 주문 연동 단계에서 할인 정보 · 취소 금액이 맞지 않을 수 있습니다. 적립금을 어떤 항목(예: 제휴사 결제)으로 연동할지 정해지지 않았습니다.', '<b>재무 · 정산이 승인한 연동 항목이 먼저 필요</b> — 개발만으로 정할 수 없는 부분'],
+  ['P-14', 'G4', '자동화 전 수기 지급의 추적', '자동 지급 전 「일 단위 수기 지급」을 포인트로 하면 지급 근거(어느 주문 · 어떤 사유)가 남지 않아, 이후 취소 시 회수와 정산 확인이 어렵습니다.', '수기 지급 시 <b>원주문번호 · 사유를 필수 기록</b>. 지급 수단(포인트 / 쿠폰) 결정 필요'],
+  ['P-15', 'G5', '적립 대상 주문의 범위', '질의 회신 3은 「공단 회원의 모든 주문 적립」입니다. 그러나 같은 회원이 B2C 등 다른 경로로 접속해 주문한 경우까지 적립하면, 기존 제휴(KT · POBA 등)의 「출발지 기준」 원칙과 맞지 않습니다.', '<b>공무원연금공단 경로로 들어온 주문만 적립</b>, 다른 경로 접속 시에는 공단 적립금 미노출 (개요 ④ 참고)'],
+  ['P-16', 'G5', '다른 고객사 복지포인트 복합결제', '공단 경로 주문에 다른 고객사 복지포인트를 함께 쓰면 주문이 그 고객사 주문으로 분류됩니다.', '공단 경로에서는 다른 고객사 복지포인트 사용 불가 · 미노출 검토'],
+  ['P-17', 'G6', '정책서 보완', '현재 정책서는 지급 · 사용 · 정산 · 소멸 · 취소의 예외 상황(부분 취소, 반품, 잔액 부족, 수기 지급 등)을 다 담고 있지 않습니다.', '본 문서의 회신을 반영해, <b>재무 검토를 거친 정책서로 다시 전달</b>해 주시기 바랍니다.'],
+  ['P-18', 'G6', '운영 화면 범위 (안내)', '마이페이지에는 「오늘 적립금」 항목이 이미 있고, 관리자에 공단 전용 메뉴를 새로 만들기는 어렵습니다.', '마이페이지 기존 영역에 공단 적립금 포함, 관리자는 기존 메뉴(회원 · 주문 · 적립금 사용 보고서)를 고객사 코드로 조회']
+].map(x => ({ id: x[0], g: x[1], t: x[2], d: x[3], p: x[4] }));
+const P_OPT = ['제안에 동의', '수정 의견', '추가 협의 필요'];
+
+/* ── 확인 요청 ── */
+const Q = [
+  ['Q-01', '적립금 지급 단위 — 주문 전체 구매확정 후 지급인지, 상품별 구매확정 때마다 그 상품 몫을 지급인지 확인 부탁드립니다.', ['P-01', 'P-02']],
+  ['Q-02', '적립 기준 금액 — 요청서 「PG + 복지포인트 실결제금액」과 제안 「배송비 제외 · 할인 후 상품금액」 중 어느 기준으로 할지, 쿠폰 · 농활 할인 반영 순서와 함께 확인 부탁드립니다.', ['P-04']],
+  ['Q-03', '1원 미만 절사 단위(상품별 절사 후 합산 / 합산 후 절사)와 0원 적립 허용 여부를 확인 부탁드립니다.', ['P-05', 'P-06']],
+  ['Q-04', '적립금 사용 주문의 부분 취소 시 — 요청서 「비율 복구」와 제안 「주문 전체 취소 때 복원(현재 취소 순서)」 중 어느 방식으로 할지 확인 부탁드립니다.', ['P-08', 'P-09']],
+  ['Q-05', '적립금을 만든 주문을 반품할 때 잔액이 부족하면 — 마이너스 잔액 허용 / 온라인 취소 차단 후 담당자 처리 / 이후 적립금에서 차감 중 어떤 방식으로, 예외 승인은 누가 할지 확인 부탁드립니다.', ['P-03', 'P-10', 'P-11']],
+  ['Q-06', '적립 대상 — 공무원연금공단 경로로 들어온 주문만 적립할지, 공단 회원의 모든 주문을 적립할지(질의 회신 3) 다시 확인 부탁드립니다.', ['P-15', 'P-16']],
+  ['Q-07', '(재무 · 정산 협의 후) 적립금 사용분의 비용 부담 주체 · 회계 처리 기준과 주문 연동 항목(제휴사 결제 해당 여부)을 회신 부탁드립니다.', ['P-12', 'P-13']],
+  ['Q-08', '자동화 전 수기 지급 수단(포인트 / 쿠폰)과 지급 근거 기록 방식, 지급 후 취소 시 회수 방법을 확인 부탁드립니다.', ['P-14']]
+].map(x => ({ id: x[0], q: x[1], refs: x[2] }));
+const Q_OPT = ['회신', '검토 중 (추후 회신)'];
+
+/* ── 답변 저장 ── */
+let A = { meta: { dept: '온누리본부', name: '', date: '' }, a: {}, savedAt: 0 };
+(() => {
+  let emb = {}, loc = {};
+  try { emb = JSON.parse($('#answers').textContent || '{}'); } catch (e) {}
+  try { loc = JSON.parse(localStorage.getItem(DOC) || '{}'); } catch (e) {}
+  const pick = (loc.savedAt || 0) > (emb.savedAt || 0) ? loc : emb;
+  if (pick && pick.a) A = Object.assign(A, pick, { meta: Object.assign(A.meta, pick.meta || {}) });
+})();
+function persist() { A.savedAt = Date.now(); try { localStorage.setItem(DOC, JSON.stringify(A)); } catch (e) {} progress(); }
+const done = k => { const v = A.a[k]; return !!(v && (v.o || (v.t || '').trim())); };
+function progress() {
+  const keys = P.map(x => x.id).concat(Q.map(x => x.id)), n = keys.filter(done).length;
+  $('#progT').textContent = `답변 ${n} / ${keys.length}` + (A.savedAt ? ` · 저장 ${new Date(A.savedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}` : '');
+  $('#progB').style.width = (n / keys.length * 100) + '%';
+  document.querySelectorAll('[data-st]').forEach(el => { const d = done(el.dataset.st); el.textContent = d ? '✓ 답변 입력됨' : '미답변'; el.classList.toggle('done', d); });
+  const pc = P.filter(x => done(x.id)).length, qc = Q.filter(x => done(x.id)).length;
+  document.querySelectorAll('[data-cnt]').forEach(el => { el.textContent = el.dataset.cnt == 'P' ? `${pc}/${P.length}` : `${qc}/${Q.length}`; });
+}
+
+/* ── 화면 조각 ── */
+const ref = id => `<span class="ref" data-ref="${id}">${id}</span>`;
+function ansBox(k, opts) {
+  const v = A.a[k] || {};
+  return `<div class="ans"><div class="lb">온누리본부 답변 <span class="st" data-st="${k}"></span></div>
+<div class="opts">${opts.map(o => `<label><input type="radio" name="o-${k}" value="${o}" data-k="${k}"${v.o == o ? ' checked' : ''}>${o}</label>`).join('')}</div>
+<textarea data-k="${k}" placeholder="답변 · 의견을 입력해 주세요">${esc(v.t)}</textarea></div>`;
+}
+const pItem = x => `<div class="item" id="${x.id}" data-g="${x.g}"><div class="item-h"><span class="no">${x.id}</span><h4>${x.t}</h4><span class="grp">${GN[x.g]}</span></div>
+<div class="item-b"><dl><dt>현황 · 문제</dt><dd>${x.d}</dd><dt>개발팀 제안(안)</dt><dd>${x.p}</dd><dt>관련 확인 요청</dt><dd>${Q.filter(q => q.refs.includes(x.id)).map(q => ref(q.id)).join('') || '-'}</dd></dl></div>${ansBox(x.id, P_OPT)}</div>`;
+const qItem = x => `<div class="item" id="${x.id}"><div class="item-h"><span class="no q">${x.id}</span><h4 style="font-weight:600">${x.q}</h4></div>
+<div class="item-b"><dl><dt>관련 문제점</dt><dd>${x.refs.map(ref).join('')}</dd></dl></div>${ansBox(x.id, Q_OPT)}</div>`;
+const tg = s => `<span class="tag ${{ '유지': 'g', '변경 제안': 'r', '보완 필요': 'y', '확인 필요': 'b' }[s]}">${s}</span>`;
+
+const OV = `
+<div class="box">
+  <h2>1. 전달 배경 및 요청 사항</h2>
+  <div class="lead">「공무원연금공단 회원 전용관 · 적립금 개발요청서 261216 – 질의회신 포함」을 개발 관점에서 검토했습니다(2026-12-17).
+  지급 · 사용 · 정산 · 소멸 · 취소를 실제 주문 흐름에 대입해 본 결과, <b>현재 정책만으로는 개발 기준을 정할 수 없는 부분</b>이 확인되어 아래와 같이 회신을 요청드립니다.<br>
+  · <b>문제점 ${P.length}건</b> — 항목마다 개발팀 제안(안)을 붙였습니다. 동의 여부와 의견을 입력해 주세요.<br>
+  · <b>확인 요청 ${Q.length}건</b> — 정책으로 정해 주셔야 하는 사항입니다. Q-07 · Q-08은 재무 · 정산과 협의하신 결과로 회신 부탁드립니다.<br>
+  · 적립금 개발 착수와 일정은 회신 내용을 반영한 정책서를 받은 뒤 다시 협의드리겠습니다.</div>
+  <h3>회신 방법</h3>
+  <div class="guide"><ol>
+    <li>「문제점」 「확인 요청」 탭에서 항목마다 선택지를 고르고 답변을 입력합니다. (입력 내용은 이 PC 브라우저에 자동 저장됩니다)</li>
+    <li>아래 「회신자 정보」를 입력합니다.</li>
+    <li>오른쪽 위 <b>「⬇ 답변 포함 파일 저장」</b>을 눌러 저장된 HTML 파일을 회신해 주세요. 엑셀(CSV) · 답변 복사 · 인쇄(PDF)로도 보내실 수 있습니다.</li>
+  </ol></div>
+  <h3>회신자 정보</h3>
+  <div class="info">
+    <label>부서<input data-m="dept" value="${esc(A.meta.dept)}"></label>
+    <label>담당자<input data-m="name" value="${esc(A.meta.name)}" placeholder="이름 · 직책"></label>
+    <label>회신일<input data-m="date" value="${esc(A.meta.date)}" placeholder="YYYY-MM-DD"></label>
+  </div>
+</div>
+
+<div class="box">
+  <h2>2. 정책 항목별 검토 결과</h2>
+  <table><tr><th>항목</th><th>요청서 내용</th><th>검토 결과</th><th>관련 문제점</th></tr>
+  ${[
+    ['지급', '구매확정 즉시 최종 결제액의 1%', '보완 필요', ['P-01', 'P-02', 'P-03']],
+    ['적립 기준 금액', '쿠폰 할인 후 실결제금액 (PG + 복지포인트)', '변경 제안', ['P-04']],
+    ['적립 제외', '적립금 사용 주문은 적립하지 않음 + 알럿', '유지', []],
+    ['소수점', '1원 미만 절사', '보완 필요', ['P-05', 'P-06']],
+    ['표기', '타 적립금과 항목 분리', '유지', []],
+    ['사용', '전 상품 · 한도 없음 · 1회 1종류 · 쿠폰 중복 · 선입선출', '보완 필요', ['P-07']],
+    ['정산', '협력사 · 고객사 정산 제외', '확인 필요', ['P-12', 'P-13']],
+    ['유효기간 · 소멸', '적립일부터 12개월 · 자동 소멸 · 탈퇴 시 즉시 소멸', '유지', []],
+    ['취소 · 반품 환불', '부분 취소 시 취소 상품 금액 비율로 복구, 환불일 기준', '변경 제안', ['P-08', 'P-09', 'P-10', 'P-11']],
+    ['적립 대상 (질의 회신 3)', '공단 회원의 모든 주문', '변경 제안', ['P-15', 'P-16']],
+    ['운영', '자동화 전 일 단위 수기 지급', '보완 필요', ['P-14', 'P-18']]
+  ].map(r => `<tr${r[2] == '변경 제안' ? ' class="hl"' : ''}><td class="b">${r[0]}</td><td class="l">${r[1]}</td><td>${tg(r[2])}</td><td>${r[3].map(ref).join('') || '-'}</td></tr>`).join('')}</table>
+  <p class="src">유지 = 요청서대로 개발 가능 · 보완 필요 = 예외 기준 추가 필요 · 변경 제안 = 요청서와 다른 방식 제안 · 확인 필요 = 재무 · 정산 협의 필요</p>
+</div>
+
+<div class="box">
+  <h2>3. 적립금 계산 예시 — 상품별 절사 vs 주문 전체 기준</h2>
+  <p>100 · 200 · 500원 상품(합계 800원)에 10% 할인이 적용된 주문입니다. 주문 전체로 계산하면 7원이지만, 상품별로 1%를 계산해 절사하면 5원이 됩니다.</p>
+  <table><tr><th>상품</th><th>판매가</th><th>10% 할인 후</th><th>× 1%</th><th>상품별 절사</th></tr>
+  <tr><td>A</td><td>100</td><td>90</td><td>0.9</td><td>0</td></tr><tr><td>B</td><td>200</td><td>180</td><td>1.8</td><td>1</td></tr><tr><td>C</td><td>500</td><td>450</td><td>4.5</td><td>4</td></tr>
+  <tr class="hl"><td class="b">합계</td><td>800</td><td>720</td><td>7.2</td><td class="b">5원 (주문 전체 기준 7원)</td></tr></table>
+  <div class="calc">직접 계산해 보기 — 상품 금액(원) <input data-c="a" value="100"> <input data-c="b" value="200"> <input data-c="c" value="500"> &nbsp;할인율(%) <input data-c="d" value="10" style="width:56px"> &nbsp;적립률(%) <input data-c="e" value="1" style="width:56px"><div id="calcOut" style="margin-top:8px"></div></div>
+  <p class="src">관련: ${ref('P-05')}${ref('P-06')} · ${ref('Q-03')}</p>
+</div>
+
+<div class="box">
+  <h2>4. 적립금 사용 주문의 취소 — 요청서 방식 vs 현재 취소 순서</h2>
+  <p>주문 30,000원(상품 X 10,000원 + 상품 Y 20,000원)을 신용카드 27,000원 + 공단 적립금 3,000원으로 결제한 뒤, Y를 먼저 취소하고 X를 취소하는 경우입니다. (요청서 예시와 같은 금액)</p>
+  <table><tr><th rowspan="2">단계</th><th colspan="2">요청서 — 비율 복구</th><th colspan="3">제안 — 현재 취소 순서 (PG → 자체 포인트 → 복지포인트)</th></tr>
+  <tr><th>카드 환불</th><th>적립금 복구</th><th>카드 환불</th><th>적립금 복구</th><th>남은 카드 / 적립금</th></tr>
+  <tr><td class="b">① Y 20,000원 취소</td><td>18,000</td><td>2,000</td><td>20,000</td><td>0</td><td>7,000 / 3,000</td></tr>
+  <tr><td class="b">② X 10,000원 취소</td><td>9,000</td><td>1,000</td><td>7,000</td><td>3,000</td><td>0 / 0</td></tr>
+  <tr class="hl"><td class="b">합계</td><td>27,000</td><td>3,000</td><td>27,000</td><td>3,000</td><td>-</td></tr></table>
+  <p class="src">최종 환불 금액은 같고, 적립금이 돌아오는 시점만 다릅니다. 현재 취소 순서는 복지몰 정책에 맞춰 운영 중인 방식입니다. 관련: ${ref('P-08')}${ref('P-09')} · ${ref('Q-04')}</p>
+</div>
+
+<div class="box">
+  <h2>5. 접속 경로별 적립 대상</h2>
+  <table><tr><th>접속 경로</th><th>결제</th><th>질의 회신 3 (모든 주문 적립)</th><th>제안 (출발지 기준)</th></tr>
+  <tr><td class="l">공무원연금공단 경로 (회원 전용관)</td><td>카드 등</td><td>적립</td><td>${tg('유지')} 적립 · 적립금 노출</td></tr>
+  <tr class="hl"><td class="l">같은 회원이 B2C로 직접 접속</td><td>카드 등</td><td>적립</td><td>적립하지 않음 · 공단 적립금 미노출</td></tr>
+  <tr class="hl"><td class="l">공단 경로 + 다른 고객사 복지포인트 복합결제</td><td>카드 + 복지포인트</td><td>적립</td><td>주문이 그 고객사로 분류 → 적립하지 않음 (공단 경로에서 다른 고객사 포인트 미노출 검토)</td></tr></table>
+  <p class="src">기존 제휴(KT · POBA 등)와 같은 「출발지 기준」을 적용하는 안입니다. 관련: ${ref('P-15')}${ref('P-16')} · ${ref('Q-06')}</p>
+</div>`;
+
+function sumTable() {
+  const rows = P.map(x => [x.id, x.t]).concat(Q.map(x => [x.id, x.q]));
+  return `<div class="box sum"><h2>답변 요약</h2><p class="src" style="margin:0 0 10px">회신자: ${esc(A.meta.dept)} ${esc(A.meta.name)} · 회신일 ${esc(A.meta.date) || '-'}</p>
+<table><tr><th>번호</th><th>항목</th><th>선택</th><th>답변</th></tr>${rows.map(r => { const v = A.a[r[0]] || {}; return `<tr><td class="b">${ref(r[0])}</td><td class="l">${r[1]}</td><td>${v.o ? `<span class="tag ${v.o == '제안에 동의' || v.o == '회신' ? 'g' : v.o == '수정 의견' ? 'y' : 'b'}">${esc(v.o)}</span>` : '<span style="color:#a1a1aa">미답변</span>'}</td><td class="ans-t">${esc(v.t) || ''}</td></tr>`; }).join('')}</table></div>`;
+}
+
+/* ── 렌더 ── */
+let tab = (location.hash.slice(1) || 'ov'), flt = 'ALL';
+const TABS = [['ov', '개요', 5], ['p', '문제점', 'P'], ['q', '확인 요청', 'Q'], ['s', '답변 요약', null]];
+function render() {
+  $('#tabs').innerHTML = TABS.map(t => `<button data-tab="${t[0]}" class="${t[0] == tab ? 'on' : ''}">${t[1]}${t[2] ? ` <i${typeof t[2] == 'string' ? ` data-cnt="${t[2]}"` : ''}>${t[2]}</i>` : ''}</button>`).join('');
+  $('#main').innerHTML =
+    `<section class="pane${tab == 'ov' ? ' on' : ''}">${OV}</section>` +
+    `<section class="pane${tab == 'p' ? ' on' : ''}"><div class="flt">${['ALL'].concat(Object.keys(GN)).map(g => `<button data-flt="${g}" class="${g == flt ? 'on' : ''}">${g == 'ALL' ? `전체 ${P.length}` : GN[g]}</button>`).join('')}</div>${P.filter(x => flt == 'ALL' || x.g == flt).map(pItem).join('')}</section>` +
+    `<section class="pane${tab == 'q' ? ' on' : ''}">${Q.map(qItem).join('')}</section>` +
+    `<section class="pane${tab == 's' ? ' on' : ''}">${sumTable()}</section>`;
+  progress(); calc();
+  history.replaceState(null, '', '#' + tab);
+}
+function calc() {
+  const v = k => +(document.querySelector(`[data-c="${k}"]`) || {}).value || 0;
+  const after = ['a', 'b', 'c'].map(k => Math.round(v(k) * (1 - v('d') / 100))), e = v('e') / 100;
+  const per = after.map(p => Math.floor(p * e + 1e-9)), tot = after.reduce((a, b) => a + b, 0);
+  const o = $('#calcOut'); if (o) o.innerHTML = `할인 후 ${after.map(n => n.toLocaleString()).join(' · ')}원 (합계 ${tot.toLocaleString()}원) → <b>주문 전체 기준 ${Math.floor(tot * e + 1e-9).toLocaleString()}원</b> / <b style="color:#e5202e">상품별 절사 ${per.reduce((a, b) => a + b, 0).toLocaleString()}원</b> (${per.join(' + ')})`;
+}
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1800); }
+function jump(id) {
+  tab = id.startsWith('Q') ? 'q' : 'p'; flt = 'ALL'; render();
+  const el = document.getElementById(id); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1500); }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab],[data-flt],[data-ref]'); if (!t) return;
+  if (t.dataset.tab) { tab = t.dataset.tab; render(); window.scrollTo(0, 0); }
+  else if (t.dataset.flt) { flt = t.dataset.flt; render(); }
+  else if (t.dataset.ref) jump(t.dataset.ref);
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.c) return calc();
+  if (el.dataset.m) { A.meta[el.dataset.m] = el.value; return persist(); }
+  if (el.dataset.k) { const v = A.a[el.dataset.k] = A.a[el.dataset.k] || {}; if (el.type == 'radio') v.o = el.value; else v.t = el.value; persist(); }
+});
+document.addEventListener('change', e => { if (e.target.type == 'radio') e.target.dispatchEvent(new Event('input', { bubbles: true })); });
+
+/* ── 내보내기 ── */
+const stamp = () => (A.meta.date || new Date().toISOString().slice(0, 10)).replace(/-/g, '');
+function download(name, data, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+$('#bSave').onclick = () => {
+  persist();
+  const json = JSON.stringify(A).replace(/</g, '\\u003c');
+  const html = SRC.replace(/(<script id="answers" type="application\/json">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b);
+  download(`[회신]_온누리시장_공단회원적립금_정책검토_${stamp()}.html`, html, 'text/html');
+  toast('답변이 들어간 파일을 저장했습니다. 이 파일을 회신해 주세요.');
+};
+function rowsOut() {
+  return P.map(x => ['문제점', x.id, GN[x.g], x.t]).concat(Q.map(x => ['확인 요청', x.id, '', x.q.replace(/<[^>]+>/g, '')]))
+    .map(r => { const v = A.a[r[1]] || {}; return r.concat([v.o || '', v.t || '']); });
+}
+$('#bCsv').onclick = () => {
+  const head = ['구분', '번호', '구간', '항목', '선택', '답변'];
+  const q = s => '"' + String(s).replace(/"/g, '""') + '"';
+  const csv = '﻿' + [[`회신자: ${A.meta.dept} ${A.meta.name}`, `회신일: ${A.meta.date}`], head].concat(rowsOut()).map(r => r.map(q).join(',')).join('\r\n');
+  download(`[회신]_온누리시장_공단회원적립금_정책검토_${stamp()}.csv`, csv, 'text/csv');
+};
+$('#bCopy').onclick = () => {
+  const txt = `[회신] 온누리시장 공단 회원 적립금 정책 검토\n회신자: ${A.meta.dept} ${A.meta.name} / 회신일: ${A.meta.date}\n\n` +
+    rowsOut().map(r => `${r[1]} ${r[3]}\n  - 선택: ${r[4] || '미답변'}\n  - 답변: ${r[5] || '-'}`).join('\n\n');
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('답변을 복사했습니다.'), () => { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast('답변을 복사했습니다.'); });
+};
+$('#bPrint').onclick = () => window.print();
+render();
+</script>
+</body>
+</html>
