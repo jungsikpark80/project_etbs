@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>[회의용 · 내부] 온누리시장 공단 회원 적립금 — 개발팀 제안(안)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--font:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;--ink:#1a1a1a;--ink2:#52525b;--ink3:#8a8a8a;--line:#e4e4e7;--line2:#f0f0f0;--bg:#f4f5f7;--red:#e5202e;--green:#15803d;--blue:#2563eb;--amber:#b45309}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);font-size:14px;line-height:1.6;word-break:keep-all}
+button,input,textarea{font-family:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 24px;flex-wrap:wrap}
+.bar h1{margin:0;font-size:16px;font-weight:800;letter-spacing:-.2px}
+.bar .meta{font-size:12px;color:var(--ink3)}
+.bar .sp{flex:1}
+.prog{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--ink2)}
+.prog .track{width:120px;height:6px;border-radius:3px;background:#eee;overflow:hidden}
+.prog .track i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+.btn{border:1px solid #d4d4d8;background:#fff;border-radius:6px;padding:7px 12px;font-size:12.5px;font-weight:700;color:#3f3f46}
+.btn:hover{border-color:#18181b;color:#18181b}
+.btn.pri{background:#18181b;border-color:#18181b;color:#fff}
+.tabs{max-width:1120px;margin:0 auto;display:flex;gap:26px;padding:0 24px}
+.tabs button{position:relative;background:none;border:0;padding:12px 0;font-size:14px;font-weight:700;color:#a1a1aa;display:flex;gap:7px;align-items:center}
+.tabs button i{font-style:normal;font-size:11.5px;font-weight:800;background:#f4f4f5;color:#71717a;border-radius:3px;padding:0 6px;line-height:17px}
+.tabs button.on{color:#0a0a0b}.tabs button.on i{background:#0a0a0b;color:#fff}
+.tabs button.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#0a0a0b}
+main{max-width:1120px;margin:0 auto;padding:24px 24px 80px}
+.pane{display:none}.pane.on{display:block}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:16px}
+.box h2{margin:0 0 12px;font-size:18px}
+.box h3{margin:22px 0 8px;font-size:15px}
+.box p{margin:0 0 8px}
+.lead{background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:13.5px;color:#3f3f46}
+.lead b{color:#18181b}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#fafafa;color:#3f3f46;border-top:2px solid #18181b;border-bottom:1px solid var(--line);padding:9px 8px;font-size:12px;font-weight:800;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:center;vertical-align:middle}
+td.l{text-align:left}td.b{font-weight:700}
+tr.hl td{background:#fffafa}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:4px;padding:1px 7px;white-space:nowrap;background:#f4f4f5;color:#52525b}
+.tag.r{background:#fdecee;color:var(--red)}.tag.g{background:#e8f6ee;color:var(--green)}.tag.b{background:#eff4ff;color:var(--blue)}.tag.y{background:#fff6e0;color:var(--amber)}
+.ref{white-space:nowrap;display:inline-block;font-size:11.5px;font-weight:800;color:var(--red);background:#fdecee;border-radius:4px;padding:0 6px;margin:1px 2px;cursor:pointer}
+.ref:hover{background:var(--red);color:#fff}
+.src{font-size:12px;color:var(--ink3);margin-top:8px}
+.calc{margin-top:10px;background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px}
+.calc input{width:76px;border:1px solid #d4d4d8;border-radius:6px;padding:5px 8px;text-align:right;font-size:13px}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.flt button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;color:#3f3f46}
+.flt button.on{background:#18181b;border-color:#18181b;color:#fff}
+.item{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden;scroll-margin-top:120px}
+.item.flash{box-shadow:0 0 0 3px rgba(229,32,46,.35)}
+.item-h{display:flex;align-items:flex-start;gap:10px;padding:16px 18px 6px}
+.item-h .no{flex:none;min-width:48px;height:24px;border-radius:12px;background:var(--red);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 8px}
+.item-h .no.q{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue)}
+.item-h h4{margin:2px 0 0;font-size:15px;flex:1}
+.item-h .grp{font-size:11.5px;color:var(--ink3);font-weight:700;white-space:nowrap;margin-top:4px}
+.item-b{padding:4px 18px 14px 76px;font-size:13.5px}
+.item-b dl{margin:0;display:grid;grid-template-columns:110px 1fr;gap:6px 12px}
+.item-b dt{font-size:12px;font-weight:800;color:var(--ink3);padding-top:1px}
+.item-b dd{margin:0;color:#27272a}
+.ans{border-top:1px dashed #e4e4e7;background:#fbfcfe;padding:14px 18px 16px 76px}
+.ans .lb{font-size:12px;font-weight:800;color:var(--blue);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.ans .st{font-size:11px;font-weight:700;color:var(--ink3)}
+.ans .st.done{color:var(--green)}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.opts label{display:flex;align-items:center;gap:5px;border:1px solid #d4d4d8;background:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;color:#3f3f46;cursor:pointer}
+.opts input{margin:0;accent-color:#18181b}
+.opts label:has(input:checked){border-color:#18181b;background:#18181b;color:#fff}
+textarea{width:100%;min-height:72px;border:1px solid #d4d4d8;border-radius:8px;padding:10px 12px;font-size:13.5px;line-height:1.55;resize:vertical;background:#fff}
+textarea:focus,.info input:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:var(--blue)}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.info label{font-size:12px;font-weight:800;color:var(--ink2)}
+.info input{display:block;width:100%;margin-top:4px;border:1px solid #d4d4d8;border-radius:8px;padding:9px 11px;font-size:13.5px}
+.guide ol{margin:6px 0 0;padding-left:20px}.guide li{margin:3px 0}
+.sum td.ans-t{text-align:left;white-space:pre-wrap;color:#27272a}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:60;background:#18181b;color:#fff;border-radius:10px;padding:11px 18px;font-size:13px;font-weight:700;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:760px){.item-b,.ans{padding-left:18px}.item-b dl{grid-template-columns:1fr}.info{grid-template-columns:1fr}.prog .track{width:70px}}
+@media print{
+  .top .btns,.tabs,.flt,.toast{display:none!important}
+  .top{position:static}
+  body{background:#fff}
+  .pane{display:block!important;page-break-before:always}.pane:first-of-type{page-break-before:auto}
+  .item,.box{break-inside:avoid}
+  textarea{border:1px solid #ccc;min-height:0}
+}
+.cmpg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0}
+.cmpg>div{border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13px}
+.cmpg>div.pr{border-color:#bfe6cf;background:#f3fbf6}
+.cmpg h5{margin:0 0 3px;font-size:11.5px;color:var(--ink3)}
+.cmpg>div.pr h5{color:var(--green)}
+.nop{color:var(--amber);font-weight:700}
+.sumt td{font-size:12.5px}.sumt td.l{line-height:1.5}
+.ans .lb{color:#18181b}
+.meetinfo{display:grid;grid-template-columns:1fr 1fr 2fr;gap:12px}
+.meetinfo label{font-size:12px;font-weight:800;color:var(--ink2)}
+.meetinfo input{display:block;width:100%;margin-top:4px;border:1px solid #d4d4d8;border-radius:8px;padding:9px 11px;font-size:13.5px}
+@media (max-width:760px){.cmpg,.meetinfo{grid-template-columns:1fr}}
+.rvb{border:1px solid var(--line);border-left:4px solid #a1a1aa;background:#fff;border-radius:8px;padding:8px 12px;font-size:13px;color:#27272a}
+.rvb.r{border-left-color:var(--red);background:#fff7f7}.rvb.y{border-left-color:var(--amber);background:#fffbf0}.rvb.g{border-left-color:var(--green);background:#f6fbf8}
+.rvb .rvh{font-size:11.5px;font-weight:800;margin-bottom:2px}.rvb.r .rvh{color:var(--red)}.rvb.y .rvh{color:var(--amber)}.rvb.g .rvh{color:var(--green)}
+.rvt{font-size:12px;text-align:left;line-height:1.5;margin-top:4px;color:#27272a}
+.rpb{border:1px solid #c7d7fe;background:#f5f8ff;border-radius:8px;padding:9px 12px;font-size:13px;white-space:pre-wrap;color:#1e293b}
+.rpb .rph{display:flex;gap:6px;align-items:center;margin-bottom:4px;white-space:normal}
+.rpb .rph b{font-size:11.5px;color:var(--blue)}
+.rpt{font-size:12px;white-space:pre-wrap;text-align:left;color:#1e293b;line-height:1.5;margin-top:4px}
+.rpcnt{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div>
+      <h1>[회의용 · 내부] 온누리시장 공단 회원 적립금 — 개발팀 제안(안)</h1>
+      <div class="meta">IT부문 웹기획팀 · 2026-12-18 · <b style="color:#2563eb">온누리본부 회신 반영 2026-12-23</b> · 근거: 12-17 내부 정책 리뷰 회의 · 번호는 온누리본부 회신 요청 페이지(P-01 ~ P-18, Q-01 ~ Q-08)와 같음</div>
+    </div>
+    <span class="sp"></span>
+    <div class="prog"><span id="progT">결정 0 / 0</span><span class="track"><i id="progB"></i></span></div>
+    <div class="btns" style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn" id="bCsv">엑셀(CSV)</button>
+      <button class="btn" id="bCopy">결정 사항 복사</button>
+      <button class="btn" id="bPrint">인쇄 · PDF</button>
+      <button class="btn pri" id="bSave" title="회의 결정 사항이 들어간 HTML 파일을 저장합니다">⬇ 결정 포함 파일 저장</button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+
+<!-- 회의 결정 (「결정 포함 파일 저장」 시 이 블록에 기록됩니다) -->
+<script id="answers" type="application/json">{}</script>
+<script>
+const DOC = 'onnuri-geps-reserve-devproposal-20261218';
+const SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const NOP = t => `<span class="nop">개발팀 제안 없음</span> — ${t}`;
+
+/* ── 문제점: [번호, 구간, 제목, 문제, 요청서 원안, 개발팀 제안(안), 근거 · 예시] ── */
+const GN = { G1: '지급 시점 · 구매확정', G2: '적립 기준 금액 · 계산', G3: '사용 · 취소 · 회수', G4: '정산 · 비용 부담', G5: '적립 대상 (접속 경로)', G6: '정책서 · 운영' };
+const P = [
+  ['P-01', 'G1', '상품 여러 개 주문 시 구매확정 기준', '상품마다 구매확정 · 취소 시점이 다를 때 주문 전체 기준인지 상품별 기준인지 없음', '구매확정 즉시 최종 결제액의 1% (단위 미정)', '<b>주문 상품별 구매확정 때 그 상품 몫을 지급</b>', '사과(16,000원) 확정 → 160원 지급, 한라봉(9,000원) 확정 → 90원 추가 = 250원. 주문 단위로 묶으면 상태 판정 · 재계산이 복잡해짐'],
+  ['P-02', 'G1', '부분 취소 시 이미 지급한 적립금 조정', '주문 단위 지급이면 부분 취소마다 결제 금액이 바뀌어 지급액 재조정 필요', '정책 없음', '상품별 지급(P-01)으로 하면 <b>취소된 상품 몫만 지급하지 않음</b> — 재조정 불필요', '100 · 200 · 500원 상품(1 · 2 · 5원)에서 500원 상품 취소 → 5원 빼고 3원만 지급'],
+  ['P-03', 'G1', '구매확정 후 반품 시 적립금 회수', '적립금을 받아 다른 주문에 쓴 뒤 원래 상품을 반품하는 경우 기준 없음', '정책 없음 (기존 복지몰도 정책 없음)', NOP('P-10 잔액 부족 처리 기준과 함께 결정'), '복지몰에 문의 → 「해당 정책 없음」 회신'],
+  ['P-04', 'G2', '적립 기준 금액', '배송비 포함 여부, 쿠폰 · 농활 할인 반영 순서 미정', '쿠폰 할인 후 실결제금액 (PG + 복지포인트)', '<b>배송비를 뺀, 할인 적용 후 상품금액 × 1%</b>. 쿠폰 · 농활 할인은 상품별 금액으로 반영된 뒤 계산', '상품 30,000 · 쿠폰 -2,000 · 배송비 3,000 → 결제 31,000원: 원안 310원 / 제안 280원. 농활 할인은 이미 상품별 금액으로 반영되는 구조(1개월 운영)'],
+  ['P-05', 'G2', '1원 미만 절사 단위', '상품별 절사와 주문 전체 절사의 결과가 다름', '1원 미만 절사 (단위 미정)', '<b>상품별로 계산 · 절사 후 합산</b> (P-01 상품별 지급과 일치). 원 단위 절사로 생기는 차이는 감수', '100 · 200 · 500원 10% 할인 → 720원: 주문 전체 7원 / 상품별 절사 5원 (0.9 · 1.8 · 4.5 → 0 · 1 · 4)'],
+  ['P-06', 'G2', '저가 상품의 0원 적립', '100원대 상품이 많아 상품별 절사 시 0원 적립 발생', '정책 없음', NOP('0원 적립 허용 여부와 고객 안내 문구(예상 적립금과 차이)를 결정'), '100원 미만 금액 상품은 1% 계산 시 항상 0원'],
+  ['P-07', 'G3', '적립금 여러 종류 동시 입력', '「1회 1종류만」에서 두 종류 동시 입력 처리 없음', '1회 주문 시 보유 적립금 중 1종류만 사용', '주문서에 종류별 입력칸을 모두 노출하고 두 번째 입력 시 <b>(1) 「한 종류만 사용할 수 있습니다」로 막기</b> 또는 <b>(2) 앞 입력값 지우기</b> — 둘 중 선택', '보유 예: 공단 적립금 2만 원 · 온누리 적립금 1천 원. 다른 몰도 입력칸을 모두 노출하는 방식'],
+  ['P-08', 'G3', '적립금 사용 주문의 부분 취소 시 복원', '현재 취소는 PG → 자체 포인트 → 복지포인트 순서(복지몰 정책)라 비율 복구와 맞지 않음', '취소 상품 금액 비율로 적립금 복구', '<b>현재 취소 순서 유지</b> — 부분 취소는 PG부터 환불, 적립금은 주문 전체 취소 때 복원', '30,000원(카드 27,000 + 적립금 3,000) 중 20,000원 취소: 원안 카드 18,000 + 적립금 2,000 / 제안 카드 20,000 + 적립금 0 → 마지막 취소 때 카드 7,000 + 적립금 3,000. 합계 같음, 고객은 적립금을 끝까지 보유, 꼬리물기 적음'],
+  ['P-09', 'G3', '적립금을 상품별로 나눠 귀속하는 방식', '할인처럼 상품마다 귀속하면 비율 복구 가능하나 연동 · 정산과 어긋날 수 있음', '-', '<b>보류</b> — 페이바스 지원 여부 · 복지몰 정산 영향 확인 전까지 채택하지 않음', '적립금 40원을 20 · 30 · 50% 비중으로 8 · 12 · 20원 귀속 → 500원 상품 취소 시 카드 480 + 적립금 20. 복지몰은 취소 금액만 받아 PG부터 차감'],
+  ['P-10', 'G3', '적립금을 만든 주문 취소 시 잔액 부족', '이미 다 써서 회수할 잔액이 없을 때 기준 없음', '정책 없음', '원주문 추적 없이 <b>현재 잔액만 확인</b> — 회수 금액 ≤ 잔액이면 취소 · 회수, 부족하면 <b>온라인 취소 차단 → 고객센터 · 담당자 처리</b>', '<b>미정</b>: 마이너스 잔액 허용 · 이후 적립금에서 차감 · 예외 승인자. 수기 취소에도 같은 기준 적용'],
+  ['P-11', 'G3', '「적립금 사용 주문 취소 불가」안', '처리는 단순하지만 정상 취소까지 막힘', '-', '<b>채택하지 않음</b> (권장 안 함). 택할 경우 예외 처리 절차(승인자, 재고 · 정산 보정) 필요', '복지포인트 마감 후 취소를 수기 주문 · 정산으로 처리하는 현행 사례 — 건당 처리 부담이 큼'],
+  ['P-12', 'G4', '적립금 비용 부담 주체', '협력사엔 상품 금액 그대로, 고객사도 부담 안 하면 적립금 사용분 부담 주체 불명', '협력사 · 고객사 정산 제외 (클레임 귀책 시 협력사 청구)', NOP('재무 · 정산이 결정. 내부 부담(손실)으로 처리되는지 확인 필요'), '예: 상품 90 · 180 · 400원에 적립금 450원 사용 시 협력사 지급액 · 부담 주체'],
+  ['P-13', 'G4', '주문 연동 · 정산 항목', '정산 제외여도 연동 단계에서 할인 · 취소 금액이 어긋날 수 있음', '-', '<b>재무 · 정산이 승인한 연동 항목을 먼저 확정</b>한 뒤 개발 (제휴사 결제 항목 해당 여부 포함)', '과거 적립금 연동 때 「제휴사 결제로 처리」 이야기가 있었으나 이번 건 해당 여부 미확인'],
+  ['P-14', 'G4', '자동화 전 수기 지급의 추적', '포인트 수기 지급은 지출 꼬리표가 없어 원주문 · 사유 추적과 회수 불가', '자동화 전 일 단위 수기 지급', '수기 지급 시 <b>원주문번호 · 사유 코드 필수 기록</b>. 지급 수단(포인트 / 쿠폰)은 재무 협의 후 결정', '쿠폰 대체안: 회원 지급 가능 여부 · 신규 쿠폰 생성 문제로 미정'],
+  ['P-15', 'G5', '적립 대상 주문의 범위', '같은 회원이 다른 경로로 주문해도 적립하면 출발지 원칙과 충돌', '공단 회원의 모든 주문 적립 (질의 회신 3)', '<b>공무원연금공단 경로로 들어온 주문만 적립</b>, 다른 경로 접속 시 공단 적립금 미노출', '출발지 원칙이 깨지면 KT · POBA 연동 경로도 같이 깨짐. 판별은 고객사 코드 + 주문 생성 경로 + DB 출발지 저장 조합 검토(내부)'],
+  ['P-16', 'G5', '다른 고객사 복지포인트 복합결제', '공단 경로 주문에 타 고객사 복지포인트를 쓰면 그 고객사 주문으로 분류', '-', '공단 경로에서는 <b>다른 고객사 복지포인트 사용 불가 · 미노출</b>', '회원 자격 ≠ 주문 자격'],
+  ['P-17', 'G6', '정책서 보완', '정책서가 지급 · 사용 · 정산 · 소멸 · 취소의 예외 상황을 담지 못함', '-', '회신 내용을 반영해 <b>재무 검토를 거친 정책서로 재전달</b> 요청', '처음 정책은 「적립금 = 주문 금액 1%」 한 줄 수준, 예외는 질의로 확인'],
+  ['P-18', 'G6', '운영 화면 범위', '공단 전용 관리자 메뉴 신설 요구 가능성', '마이페이지 적립금 현황 · Admin 지급/회수', '마이페이지 <b>기존 「오늘 적립금」 영역에 공단 적립금 포함</b>, 관리자는 <b>기존 메뉴(회원 · 주문 · 적립금 사용 보고서)를 고객사 코드로 조회</b>', '전용 메뉴 신설은 어려움 (12-17 회의)']
+].map(x => ({ id: x[0], g: x[1], t: x[2], d: x[3], o: x[4], p: x[5], e: x[6] }));
+
+/* ── 확인 요청: [번호, 질문, 관련, 개발팀 제안 답(안)] ── */
+const Q = [
+  ['Q-01', '적립금 지급 단위 — 주문 전체 구매확정 후 / 상품별 구매확정 때마다', ['P-01', 'P-02'], '<b>상품별 구매확정 때마다 그 상품 몫 지급</b>'],
+  ['Q-02', '적립 기준 금액 — 요청서 실결제금액(PG + 복지포인트) / 배송비 제외 상품금액, 할인 반영 순서', ['P-04'], '<b>배송비 제외 · 할인 적용 후 상품금액 × 1%</b>, 할인은 상품별 금액에 반영한 뒤 계산'],
+  ['Q-03', '절사 단위(상품별 / 합산 후)와 0원 적립 허용 여부', ['P-05', 'P-06'], '<b>상품별 절사 후 합산</b>. 0원 적립 허용 여부 · 안내 문구는 ' + NOP('온누리본부 결정')],
+  ['Q-04', '적립금 사용 주문의 부분 취소 — 비율 복구 / 현재 취소 순서(전체 취소 때 복원)', ['P-08', 'P-09'], '<b>현재 취소 순서 유지</b> (적립금은 주문 전체 취소 때 복원). 상품별 귀속안은 보류'],
+  ['Q-05', '원주문 반품 시 잔액 부족 처리 방식과 예외 승인자', ['P-03', 'P-10', 'P-11'], '<b>온라인 취소 차단 → 고객센터 · 담당자 처리</b>. 마이너스 허용 · 차감 · 승인자는 ' + NOP('결정 필요') + '. 「취소 불가」안은 채택하지 않음'],
+  ['Q-06', '적립 대상 — 공단 경로 주문만 / 공단 회원의 모든 주문(질의 회신 3)', ['P-15', 'P-16'], '<b>공단 경로 주문만 적립 · 노출</b>, 공단 경로에서 타 고객사 복지포인트 사용 불가'],
+  ['Q-07', '(재무 · 정산) 비용 부담 주체 · 회계 처리 · 주문 연동 항목', ['P-12', 'P-13'], NOP('재무 · 정산 결정 사항') + '. 연동 항목이 확정돼야 개발 착수 가능'],
+  ['Q-08', '수기 지급 수단과 지급 근거 기록 · 취소 시 회수 방법', ['P-14'], '<b>원주문번호 · 사유 코드 필수 기록</b>. 수단(포인트 / 쿠폰)은 재무 협의 후']
+].map(x => ({ id: x[0], q: x[1], refs: x[2], p: x[3] }));
+
+/* ── 온누리본부 회신 (2026-12-23 회신 파일 반영) · m: same 제안과 같음 / add 제안 + 보완 / diff 제안과 다름 / new 온누리 결정(제안 없던 항목) / ask 추가 질의 ── */
+const RP_META = { dept: "온누리본부", date: "2026-12-23" };
+const RP = {"P-01":{"t":"상품별(상품주문 단위) 구매확정 시점에 해당 상품 몫을 지급하는 것으로 정합니다. \n네이버 · 11번가 등 주요 플랫폼도 상품주문 단위로 구매확정 · 적립을 처리하고 있어 업계 표준과 맞습니다.","o":"","m":"same"},
+  "P-02":{"t":"상품별 지급으로 정하면 지급 이후 다른 상품의 취소가 이미 지급한 적립금에 영향을 주지 않으므로 재계산 · 조정이 필요 없습니다. 구매확정 전 취소된 상품은 지급 대상에서 빠집니다.","o":"","m":"same"},
+  "P-03":{"t":"2차 구매에서 사용한 적립금보다 부분 취소로 인해 1차 구매 시에 발생된 적을 경우, 마이너스 난 적립금 액수만큼 차감하여 환불 처리","o":"","m":"new"},
+  "P-04":{"t":"배송비를 제외한 상품 실결제금액을 기준으로 합니다.\n- 차감 순서: 판매가 → 즉시할인 → 쿠폰 → 농할 할인\n- 복지포인트 결제분은 기준 금액에 포함합니다(고객사가 지급한 결제수단)\n- 공단 적립금을 사용한 주문은 기존 정책대로 적립 제외합니다. (Q-02 회신 참고)","o":"","m":"add"},
+  "P-05":{"t":"상품별 계산 후 1원 미만 절사로 정합니다. 상품 단위 지급 원칙과 일관되고, 취소 시 회수 금액이 명확합니다. \n차이 금액은 고객 안내문에 「상품별 적립 · 1원 미만 절사」로 명시합니다.","o":"","m":"same"},
+  "P-06":{"t":"적립 내역을 생성하지 않는 경우와 0원으로 적립 내역을 생성하는 경우의 차이가 없다면, 적립 내역을 생성하지 않습니다.","o":"","m":"new"},
+  "P-07":{"t":"주문서에서 적립금 종류를 선택형(하나만 선택)으로 구현해 동시 입력 자체를 막습니다. 한 종류를 선택하면 다른 적립금 입력란은 비활성화하고 「적립금은 1회 1종류만 사용 가능합니다」 안내를 노출합니다.","o":"","m":"diff"},
+  "P-08":{"t":"현재 취소 순서(PG → 자체 포인트 → 복지포인트)를 유지합니다. 최종 환불액이 같고, 현금성 결제수단이 먼저 환불되어 고객에게 유리하며, 복지몰 정산 순서와도 일치합니다.","o":"","m":"same"},
+  "P-09":{"t":"정산 순서와 결과에 대해 어긋하는 케이스 좀 더 상세히 설명 부탁드립니다.","o":"","m":"ask"},
+  "P-10":{"t":"P-03의 답변 기준으로, 환불 시에 사용한 적립금을 차감하고 나머지 금액을 환불해 주세요.","o":"","m":"diff"},
+  "P-11":{"t":"정상 취소까지 막으면 고객 불편과 민원 위험이 크고, 소비자 청약철회 권리와도 충돌할 수 있습니다. 온라인 취소는 그대로 허용하고 회수는 Q-05 기준으로 처리합니다.","o":"","m":"same"},
+  "P-12":{"t":"적립금 사용분은 회사(이제너두)가 부담합니다. 매출 이익의 50%를 공단 수수료로 지급해야 하기에, 실질적으로 적립금의 절반은 공단이 부담하는 셈입니다.\n해당 내용은 경영지원팀에 공유되는 내용이며, 관리자에서 적립금 사용분을 별도 부담 항목으로 구분하여 분개 처리할지는 추후 결정할 예정입니다.","o":"","m":"new"},
+  "P-13":{"t":"적립금은 할인이 아닌 「제휴사 결제」 항목으로 연동해, 협력사 정산 금액(상품금액)에 영향을 주지 않도록 합니다.","o":"","m":"new"},
+  "P-14":{"t":"1월 15일 회원 가입 오픈 후, 2차로 적립금 자동화를 개발할 예정이라(공단에 양해를 구할 예정) 수기 지급은 없는 방향으로 추진해 보고자 합니다.","o":"","m":"diff"},
+  "P-15":{"t":"공무원연금공단 경로(회원 전용관)로 들어온 주문만 적립합니다","o":"","m":"same"},
+  "P-16":{"t":"고객사 중복 시, 고객이 복지몰 고객이라면 해당 고객사를 직접 선택하여 주문할 수 있습니다.\n일반 복지몰 고객사를 선택한 후 복지포인트로 결제한 경우, 해당 주문은 선택한 복지몰 고객사의 주문으로 처리됩니다.\n따라서 공무원연금공단을 통한 주문이 아니므로 공무원연금공단 적립금 지급 대상에 해당하지 않습니다.","o":"","m":"diff"},
+  "P-17":{"t":"이번 회신 내용을 추가 포함 정책서를 다시 작성하여 전달드리겠습니다. \n재무 협의 항목을 제외한 나머지 기준으로 개발 검토를 먼저 시작해 주시기 바랍니다.","o":"","m":"same"},
+  "P-18":{"t":"확인했습니다. 마이페이지는 기존 「오늘 적립금」 화면을 활용하고, 관리자는 공단 전용 메뉴 대신 기존 포인트 관리 메뉴에 「공단적립금」 유형 필터 · 엑셀 다운로드만 추가해 주시면 운영 가능합니다.","o":"","m":"add"},
+  "Q-01":{"t":"상품별 구매확정 때마다 그 상품 몫을 지급합니다.","o":"회신","m":"same"},
+  "Q-02":{"t":"배송비를 제외한 상품 실결제금액을 기준으로 합니다.\n- 차감 순서: 판매가 → 즉시할인 → 쿠폰 → 농할 할인\n- 복지포인트 결제분은 기준 금액에 포함합니다(고객사가 지급한 결제수단)\n- 공단 적립금을 사용한 주문은 기존 정책대로 적립 제외합니다.","o":"회신","m":"add"},
+  "Q-03":{"t":"상품별로 계산한 뒤 1원 미만 절사합니다.\n- 계산 결과 0원인 상품은 적립 내역을 생성하지 않습니다(0원 미지급).\n- 상품 단위 지급(Q-01)과 일관되고, 취소 시 회수 금액이 명확합니다.\n- 고객 안내문에 「상품별 적립 · 1원 미만 절사」를 명시합니다.","o":"회신","m":"add"},
+  "Q-04":{"t":"적립금의 복원 순서는 복지몰 순서와 맞춰주세요.","o":"회신","m":"same"},
+  "Q-05":{"t":"① 보유 적립금에서 우선 회수\n② 부족분은 환불금에서 차감 후 환불\n③ 환불금으로도 부족하면 마이너스 잔액으로 기록하고 이후 적립분에서 자동 상계\n- 온라인 취소는 차단하지 않습니다(P-11 미채택).\n- 예외 감면 승인: 온누리본부 팀장(허민희), 월별 내역을 본부에 보고합니다.","o":"회신","m":"diff"},
+  "Q-06":{"t":"공단 게이트페이지를 통해 들어온 경로만 적립금을 발생시킵니다.\n같은 회원의 B2C 직접 접속 주문은 적립하지 않고 공단 적립금도 노출하지 않습니다.","o":"회신","m":"same"},
+  "Q-07":{"t":"적립금 사용분은 회사(이제너두)가 부담합니다.\n매출 이익의 50%를 공단 수수료로 지급해야 하기에, 실질적으로 적립금의 절반은 공단이 부담하는 셈입니다. \n재무팀에 해당 내용은 공유할 예정입니다.","o":"회신","m":"new"},
+  "Q-08":{"t":"1월 15일 회원 가입 1차 오픈 후, 2차로 적립금 자동화를 개발할 예정이라(공단에 양해를 구할 예정) 수기 지급은 없는 방향으로 추진해 보고자 합니다.","o":"회신","m":"diff"}};
+
+/* ── 회신 검토 의견 (웹기획팀, 2026-12-23) · lv: r 위험(그대로 진행 시 문제) / y 주의(확인 필요) / g 문제 없음 ── */
+const RV_ISSUE = [
+  ['R1', 'r', '수기 지급 없음 → 1차 오픈~2차 사이 적립 공백 · 소급 기준 없음', ['P-14', 'Q-08'], '소급 지급 여부 결정 · 소급한다면 1차부터 공단 경로 주문 플래그 · 상품별 적립 대상 금액 저장 · 공단 양해 확보'],
+  ['R2', 'r', '잔액 부족 회수 방식 답변 불일치 · 마이너스 잔액 운영 규칙 없음', ['P-03', 'P-10', 'Q-05', 'P-18'], 'Q-05 기준으로 통일 · 환불금 차감 시 PG 부분취소 금액 처리 · 탈퇴 시 마이너스 처리 · 소멸과 상계 순서 · 마이너스 중 사용 차단 · 약관 고지 · 감면 승인 관리자 기능'],
+  ['R3', 'r', '비용 부담 전제(공단 절반 부담)가 계약과 맞는지 미확인 · 연동 항목 분개 미정', ['P-12', 'P-13', 'Q-07', 'P-17'], '공단 수수료 산정 기준에서 적립금 차감 여부(계약) · 「제휴사 결제」 연동 분개 확정 전 연동 개발 착수 불가'],
+  ['R4', 'y', '「공단 경로 주문」 판별 기준 미정 (로고 정책 · 고객사 분리안과 충돌 가능)', ['P-15', 'P-16', 'Q-06'], '경로 기준(세션 시작) vs 회원 기준(로그인) 통일 · 복리후생관 B 고객사 코드 활용 여부 · B2C 접속 시 소멸 안내 · 고객사 선택 기능 존재 여부(4-4 「고객사 묻지 않음」과 충돌)'],
+  ['R5', 'y', '복지포인트 결제분 포함이 P-16과 충돌', ['P-04', 'Q-02'], '공단 경로 주문에서 복지포인트 결제 가능 여부 · 즉시할인 · 농할 할인이 상품별 금액에 이미 반영되는지'],
+  ['R6', 'y', '적립금 종류 선택형 → 기존 주문서 UI 변경 범위', ['P-07'], '공단 경로에만 적용할지 전체 주문서에 적용할지'],
+  ['R7', 'g', '경미 — 절사 단위 · P-09 추가 질의 회신', ['P-05', 'Q-03', 'P-09'], '「상품별」 = 상품주문(라인) 단위인지 개당인지 · P-09는 「상품별 귀속안 미채택 → 해당 없음」으로 회신']
+];
+const RV = {
+  'P-01': ['g', '문제 없음 — 상품별 구매확정 지급으로 진행.'],
+  'P-02': ['g', '문제 없음.'],
+  'P-03': ['r', '[R2] P-03(마이너스만큼 환불 차감) · P-10(사용 적립금 차감 후 환불) · Q-05(보유 적립금 → 환불금 → 마이너스 상계) 표현이 서로 다름 → Q-05 기준으로 통일 필요.'],
+  'P-04': ['y', '[R5] 「복지포인트 결제분 포함」은 P-16(타 고객사 복지포인트 사용 시 그 고객사 주문 → 적립 대상 아님)과 충돌. 공단 경로 주문에서 복지포인트 결제가 가능한지 확인. 즉시할인 · 농할 할인이 상품별 금액에 이미 반영된 값인지도 확인.'],
+  'P-05': ['g', '[R7] 경미 — 「상품별」이 상품주문(라인) 단위인지 개당인지 확정 필요(개당이면 적립금 더 줄어듦).'],
+  'P-06': ['g', '문제 없음 — 0원 적립 내역 미생성. 예상 적립금 표시도 같은 계산(상품별 절사)으로 맞출 것.'],
+  'P-07': ['y', '[R6] 선택형은 기존 주문서 UI 변경 — 공단 경로에만 적용할지 전체 주문서에 적용할지 정해야 개발 범위 산정 가능.'],
+  'P-08': ['g', '문제 없음 — 현재 취소 순서 유지.'],
+  'P-09': ['g', '[R7] 온누리본부 추가 질의 — P-08에서 현재 취소 순서 유지로 정했으므로 「상품별 귀속안은 채택하지 않아 해당 없음」으로 회신하고 종결 제안.'],
+  'P-10': ['r', '[R2] 환불금 차감은 PG 부분취소 금액을 원금보다 줄여야 함 → 현재 취소 순서(PG → 자체 포인트 → 복지포인트) 안에서 어느 수단을 줄일지 개발팀 확인. 환불금 회수는 약관 · 취소 화면 고지 필요.'],
+  'P-11': ['g', '문제 없음 — 미채택.'],
+  'P-12': ['r', '[R3] 「실질 절반은 공단 부담」은 적립금이 공단 수수료 산정 기준(매출이익)에서 차감된다는 전제. 계약상 차감되지 않으면 회사 전액 부담 → 계약 기준 확인 필요.'],
+  'P-13': ['r', '[R3] 「제휴사 결제」 연동은 결정됐으나 분개는 추후 결정 — 연동 항목은 개발 구조와 직결되므로 재무 확정 전 연동 개발 착수 어려움.'],
+  'P-14': ['r', '[R1] 1/15 오픈 후 2차 자동화 전까지 공단 회원 1% 적립 공백(요청서 「상시 1% 적립」과 다름, 공단 양해 미확보). 소급 지급하려면 1차부터 공단 경로 주문 플래그 · 상품별 적립 대상 금액을 저장해야 함 → 소급 여부 · 1차 저장 항목 결정.'],
+  'P-15': ['y', '[R4] 판별 기준 미정 — 12-17 로고 정책(공단 유입 회원은 로그인 상태 동안 공단 로고)과 충돌 가능: B2C 직접 접속 + 로그인 시 공단 로고는 나오는데 적립 · 적립금 노출은 안 됨. 경로 기준(세션 시작) / 회원 기준(로그인) 통일 필요. 고객사 분리 운영안(P1 채택)의 복리후생관 B 고객사 코드로 판별할지 연결. B2C 접속 시 적립금 미노출 → 소멸 안내 방법 필요.'],
+  'P-16': ['y', '[R4] 「고객이 고객사를 직접 선택」 — 정책 4-4 「로그인 시 고객사를 묻지 않음」과 충돌. 온누리시장에 고객사 선택 기능이 실제로 있는지 확인. 공단 경로에서 타 고객사 선택 허용 시 공단 실적 집계 · 로고에도 영향.'],
+  'P-17': ['y', '[R3] 「재무 항목 제외하고 개발 검토 먼저 시작」 — 연동 항목(P-13) · 비용 부담(P-12)은 개발 구조와 직결되어 분리 착수가 어려움. 재작성 정책서에 R1 ~ R6 결정 포함 요청.'],
+  'P-18': ['y', '[R2] 필터 · 엑셀 추가만으로는 부족 — Q-05의 마이너스 잔액 관리 · 예외 감면(팀장 승인) 처리 · 월별 보고 화면이 추가로 필요해 관리자 범위 증가.'],
+  'Q-01': ['g', '문제 없음.'],
+  'Q-02': ['y', '[R5] P-04와 같음 — 복지포인트 포함 조항 확인 필요.'],
+  'Q-03': ['g', '[R7] 경미 — 절사 단위(라인 / 개당) 확정.'],
+  'Q-04': ['g', '문제 없음 — 복지몰 순서와 동일(현재 취소 순서).'],
+  'Q-05': ['r', '[R2] 마이너스 잔액 운영 규칙 없음 — 탈퇴 시 미회수 처리, 12개월 소멸과 상계 순서, 마이너스 중 적립금 사용 차단 여부, 화면 표시. 감면 승인 · 월별 보고용 관리자 기능 필요.'],
+  'Q-06': ['y', '[R4] P-15와 같음 — 공단 경로 판별 기준 확정 필요.'],
+  'Q-07': ['r', '[R3] P-12 · P-13과 같음 — 계약상 수수료 산정 기준 · 분개 확정 필요.'],
+  'Q-08': ['r', '[R1] P-14와 같음 — 소급 지급 여부 · 1차 저장 데이터 결정.']
+};
+const D_OPT = ['제안대로 확정', '수정해서 확정', '보류 · 재협의'];
+
+/* ── 결정 저장 ── */
+let A = { meta: { date: '', who: '', note: '' }, a: {}, savedAt: 0 };
+(() => {
+  let emb = {}, loc = {};
+  try { emb = JSON.parse($('#answers').textContent || '{}'); } catch (e) {}
+  try { loc = JSON.parse(localStorage.getItem(DOC) || '{}'); } catch (e) {}
+  const pick = (loc.savedAt || 0) > (emb.savedAt || 0) ? loc : emb;
+  if (pick && pick.a) A = Object.assign(A, pick, { meta: Object.assign(A.meta, pick.meta || {}) });
+})();
+function persist() { A.savedAt = Date.now(); try { localStorage.setItem(DOC, JSON.stringify(A)); } catch (e) {} progress(); }
+const done = k => !!(A.a[k] && A.a[k].o);
+function progress() {
+  const keys = P.map(x => x.id).concat(Q.map(x => x.id)), n = keys.filter(done).length;
+  $('#progT').textContent = `결정 ${n} / ${keys.length}` + (A.savedAt ? ` · 저장 ${new Date(A.savedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}` : '');
+  $('#progB').style.width = (n / keys.length * 100) + '%';
+  document.querySelectorAll('[data-st]').forEach(el => { const v = A.a[el.dataset.st]; el.textContent = v && v.o ? '✓ ' + v.o : '미결정'; el.classList.toggle('done', !!(v && v.o)); });
+}
+
+/* ── 화면 조각 ── */
+const ref = id => `<span class="ref" data-ref="${id}">${id}</span>`;
+const RPM = { same: ['g', '제안과 같음'], add: ['g', '제안 + 보완'], diff: ['r', '제안과 다름'], new: ['b', '온누리 결정 (제안 없던 항목)'], ask: ['y', '추가 질의'] };
+const rpTag = k => { const r = RP[k]; return r ? `<span class="tag ${RPM[r.m][0]}">${RPM[r.m][1]}</span>` : ''; };
+const rpBox = k => { const r = RP[k]; return r ? `<div class="rpb"><div class="rph"><b>온누리본부 회신</b>${r.o ? `<span class="tag">${esc(r.o)}</span>` : ''}${rpTag(k)}</div>${esc(r.t)}</div>` : '<span style="color:#a1a1aa">회신 없음</span>'; };
+const RVL = { r: ['r', '위험'], y: ['y', '주의'], g: ['g', '문제 없음'] };
+const rvTag = k => { const v = RV[k]; return v ? `<span class="tag ${RVL[v[0]][0]}">검토 ${RVL[v[0]][1]}</span>` : ''; };
+const rvBox = k => { const v = RV[k]; return v ? `<div class="rvb ${v[0]}"><div class="rvh">회신 검토 의견 · ${RVL[v[0]][1]}</div>${v[1]}</div>` : '-'; };
+const rvCell = k => { const v = RV[k]; return v ? `${rvTag(k)}<div class="rvt">${v[1]}</div>` : '-'; };
+const rpCell = k => { const r = RP[k]; return r ? `${rpTag(k)}<div class="rpt">${esc(r.t)}</div>` : '-'; };
+function decBox(k) {
+  const v = A.a[k] || {};
+  return `<div class="ans"><div class="lb">회의 결정 <span class="st" data-st="${k}"></span></div>
+<div class="opts">${D_OPT.map(o => `<label><input type="radio" name="o-${k}" value="${o}" data-k="${k}"${v.o == o ? ' checked' : ''}>${o}</label>`).join('')}</div>
+<textarea data-k="${k}" placeholder="결정 내용 · 수정 사항 · 후속 조치(담당 · 기한)" style="min-height:56px">${esc(v.t)}</textarea></div>`;
+}
+const pItem = x => `<div class="item" id="${x.id}" data-g="${x.g}"><div class="item-h"><span class="no">${x.id}</span><h4>${x.t}</h4><span class="grp">${GN[x.g]}</span></div>
+<div class="item-b"><dl><dt>문제</dt><dd>${x.d}</dd><dt>원안 ↔ 제안</dt><dd><div class="cmpg"><div><h5>요청서 원안</h5>${x.o}</div><div class="pr"><h5>개발팀 제안(안)</h5>${x.p}</div></div></dd>
+<dt>온누리본부 회신</dt><dd>${rpBox(x.id)}</dd>
+<dt>회신 검토 의견</dt><dd>${rvBox(x.id)}</dd>
+<dt>근거 · 예시</dt><dd style="color:#3f3f46">${x.e}</dd><dt>확인 요청</dt><dd>${Q.filter(q => q.refs.includes(x.id)).map(q => ref(q.id)).join('') || '-'}</dd></dl></div>${decBox(x.id)}</div>`;
+const qItem = x => `<div class="item" id="${x.id}"><div class="item-h"><span class="no q">${x.id}</span><h4 style="font-weight:600">${x.q}</h4></div>
+<div class="item-b"><dl><dt>개발팀 제안 답(안)</dt><dd><div class="cmpg" style="grid-template-columns:1fr"><div class="pr">${x.p}</div></div></dd><dt>온누리본부 회신</dt><dd>${rpBox(x.id)}</dd><dt>회신 검토 의견</dt><dd>${rvBox(x.id)}</dd><dt>관련 문제점</dt><dd>${x.refs.map(ref).join('')}</dd></dl></div>${decBox(x.id)}</div>`;
+
+function sumTab() {
+  return `<div class="box"><h2>한눈에 보기 — 원안 · 개발팀 제안(안)</h2>
+<div class="lead"><b>내부 회의용 자료입니다.</b> 온누리본부에 보낸 회신 요청 페이지(https://projectetbs.vercel.app/onnuri-reserve-review)에는 제안(안)을 넣지 않았습니다. 번호는 같으니 회신과 대조해 쓰세요. 노란색 「개발팀 제안 없음」은 회의에서 정해야 할 항목입니다.<br><b style="color:#2563eb">2026-12-23 온누리본부 회신 반영</b> — 항목마다 「온누리본부 회신」과 개발팀 제안 대비 비교 태그를 표시했습니다. 빨간 「제안과 다름」 · 노란 「추가 질의」 항목을 우선 논의하세요. 아래 「회신 검토 의견」은 회신대로 진행했을 때 문제가 될 내용입니다.
+<div class="rpcnt">${Object.keys(RPM).map(m => { const ks = Object.keys(RP).filter(k => RP[k].m == m); return ks.length ? `<span class="tag ${RPM[m][0]}" title="${ks.join(' · ')}">${RPM[m][1]} ${ks.length} — ${ks.join(' · ')}</span>` : ''; }).join('')}</div></div>
+<h3>회신 검토 의견 — 그대로 진행 시 문제 ${RV_ISSUE.length}건</h3>
+<table class="sumt"><tr><th>번호</th><th>수준</th><th>문제</th><th>관련</th><th>회의에서 정할 것</th></tr>
+${RV_ISSUE.map(r => `<tr><td class="b">${r[0]}</td><td><span class="tag ${RVL[r[1]][0]}">${RVL[r[1]][1] == '문제 없음' ? '경미' : RVL[r[1]][1]}</span></td><td class="l b">${r[2]}</td><td>${r[3].map(ref).join('')}</td><td class="l">${r[4]}</td></tr>`).join('')}</table>
+<p class="src">문제 없음: P-01 · 02 · 06 · 08 · 11, Q-01 · 04 — 회신대로 진행 가능</p>
+<h3>회의 정보</h3><div class="meetinfo">
+<label>일시<input data-m="date" value="${esc(A.meta.date)}" placeholder="YYYY-MM-DD HH:MM"></label>
+<label>참석자<input data-m="who" value="${esc(A.meta.who)}" placeholder="온누리본부 · 개발팀 · 재무"></label>
+<label>메모<input data-m="note" value="${esc(A.meta.note)}" placeholder="회의 전체 메모"></label></div>
+<h3>문제점 ${P.length}건</h3>
+<table class="sumt"><tr><th>번호</th><th>항목</th><th>요청서 원안</th><th>개발팀 제안(안)</th><th>온누리본부 회신</th><th>회신 검토 의견</th><th>회의 결정</th></tr>
+${P.map(x => `<tr><td class="b">${ref(x.id)}</td><td class="l b">${x.t}</td><td class="l">${x.o}</td><td class="l">${x.p}</td><td class="l">${rpCell(x.id)}</td><td class="l">${rvCell(x.id)}</td><td>${dec(x.id)}</td></tr>`).join('')}</table>
+<h3>확인 요청 ${Q.length}건</h3>
+<table class="sumt"><tr><th>번호</th><th>확인 내용</th><th>개발팀 제안 답(안)</th><th>온누리본부 회신</th><th>회신 검토 의견</th><th>회의 결정</th></tr>
+${Q.map(x => `<tr><td class="b">${ref(x.id)}</td><td class="l">${x.q}</td><td class="l">${x.p}</td><td class="l">${rpCell(x.id)}</td><td class="l">${rvCell(x.id)}</td><td>${dec(x.id)}</td></tr>`).join('')}</table></div>`;
+}
+function dec(k) { const v = A.a[k] || {}; return v.o ? `<span class="tag ${v.o == '제안대로 확정' ? 'g' : v.o == '수정해서 확정' ? 'y' : 'b'}">${esc(v.o)}</span>${v.t ? `<div style="text-align:left;font-size:12px;color:#3f3f46;margin-top:4px;white-space:pre-wrap">${esc(v.t)}</div>` : ''}` : '<span style="color:#a1a1aa">-</span>'; }
+
+/* ── 렌더 ── */
+let tab = (location.hash.slice(1) || 's'), flt = 'ALL';
+const TABS = [['s', '한눈에 보기'], ['p', '문제점', P.length], ['q', '확인 요청', Q.length]];
+function render() {
+  $('#tabs').innerHTML = TABS.map(t => `<button data-tab="${t[0]}" class="${t[0] == tab ? 'on' : ''}">${t[1]}${t[2] ? ` <i>${t[2]}</i>` : ''}</button>`).join('');
+  $('#main').innerHTML =
+    `<section class="pane${tab == 's' ? ' on' : ''}">${sumTab()}</section>` +
+    `<section class="pane${tab == 'p' ? ' on' : ''}"><div class="flt">${['ALL'].concat(Object.keys(GN)).map(g => `<button data-flt="${g}" class="${g == flt ? 'on' : ''}">${g == 'ALL' ? `전체 ${P.length}` : GN[g]}</button>`).join('')}</div>${P.filter(x => flt == 'ALL' || x.g == flt).map(pItem).join('')}</section>` +
+    `<section class="pane${tab == 'q' ? ' on' : ''}">${Q.map(qItem).join('')}</section>`;
+  progress();
+  history.replaceState(null, '', '#' + tab);
+}
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1800); }
+function jump(id) {
+  tab = id.startsWith('Q') ? 'q' : 'p'; flt = 'ALL'; render();
+  const el = document.getElementById(id); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1500); }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab],[data-flt],[data-ref]'); if (!t) return;
+  if (t.dataset.tab) { tab = t.dataset.tab; render(); window.scrollTo(0, 0); }
+  else if (t.dataset.flt) { flt = t.dataset.flt; render(); }
+  else if (t.dataset.ref) jump(t.dataset.ref);
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.m) { A.meta[el.dataset.m] = el.value; return persist(); }
+  if (el.dataset.k) { const v = A.a[el.dataset.k] = A.a[el.dataset.k] || {}; if (el.type == 'radio') v.o = el.value; else v.t = el.value; persist(); }
+});
+document.addEventListener('change', e => { if (e.target.type == 'radio') e.target.dispatchEvent(new Event('input', { bubbles: true })); });
+
+/* ── 내보내기 ── */
+const stamp = () => ((A.meta.date || '').slice(0, 10) || new Date().toISOString().slice(0, 10)).replace(/-/g, '');
+const plain = s => String(s).replace(/<[^>]+>/g, '');
+function download(name, data, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+$('#bSave').onclick = () => {
+  persist();
+  const json = JSON.stringify(A).replace(/</g, '\\u003c');
+  download(`[회의결정]_온누리시장_공단회원적립금_${stamp()}.html`, SRC.replace(/(<script id="answers" type="application\/json">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b), 'text/html');
+  toast('회의 결정 사항이 들어간 파일을 저장했습니다.');
+};
+function rowsOut() {
+  return P.map(x => ['문제점', x.id, x.t, plain(x.o), plain(x.p)]).concat(Q.map(x => ['확인 요청', x.id, x.q, '', plain(x.p)]))
+    .map(r => { const v = A.a[r[1]] || {}, rp = RP[r[1]] || {}; return r.concat([v.o || '', v.t || '', rp.m ? RPM[rp.m][1] : '', rp.t || '', RV[r[1]] ? RVL[RV[r[1]][0]][1] : '', RV[r[1]] ? plain(RV[r[1]][1]) : '']); });
+}
+$('#bCsv').onclick = () => {
+  const q = s => '"' + String(s).replace(/"/g, '""') + '"';
+  const csv = '﻿' + [[`회의: ${A.meta.date}`, `참석: ${A.meta.who}`, `메모: ${A.meta.note}`], ['구분', '번호', '항목', '요청서 원안', '개발팀 제안(안)', '회의 결정', '결정 내용', '온누리 회신 비교', '온누리본부 회신', '검토 수준', '회신 검토 의견']].concat(rowsOut()).map(r => r.map(q).join(',')).join('\r\n');
+  download(`[회의결정]_온누리시장_공단회원적립금_${stamp()}.csv`, csv, 'text/csv');
+};
+$('#bCopy').onclick = () => {
+  const txt = `[회의 결정] 온누리시장 공단 회원 적립금\n일시: ${A.meta.date} / 참석: ${A.meta.who}\n${A.meta.note ? '메모: ' + A.meta.note + '\n' : ''}\n` +
+    rowsOut().map(r => `${r[1]} ${r[2]}\n  - 개발팀 제안: ${r[4]}\n  - 온누리본부 회신(${r[7] || '-'}): ${r[8] || '-'}\n  - 회신 검토(${r[9] || '-'}): ${r[10] || '-'}\n  - 결정: ${r[5] || '미결정'}${r[6] ? ' — ' + r[6] : ''}`).join('\n\n');
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('결정 사항을 복사했습니다.'), () => { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast('결정 사항을 복사했습니다.'); });
+};
+$('#bPrint').onclick = () => window.print();
+render();
+</script>
+</body>
+</html>

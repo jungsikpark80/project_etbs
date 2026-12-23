@@ -34,6 +34,11 @@
       "source": "/onnuri-reserve-review",
       "destination": "/onnuri-reserve-review/",
       "permanent": false
+    },
+    {
+      "source": "/onnuri-reserve-meeting",
+      "destination": "/onnuri-reserve-meeting/",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -92,6 +97,10 @@
     {
       "source": "/onnuri-reserve-review/:path+",
       "destination": "/%EA%B3%B5%EB%AC%B4%EC%9B%90%EC%97%B0%EA%B8%88%EA%B3%B5%EB%8B%A8/:path+"
+    },
+    {
+      "source": "/onnuri-reserve-meeting/",
+      "destination": "/%EA%B3%B5%EB%AC%B4%EC%9B%90%EC%97%B0%EA%B8%88%EA%B3%B5%EB%8B%A8/%5B%ED%9A%8C%EC%9D%98%EC%9A%A9%5D_%EC%98%A8%EB%88%84%EB%A6%AC%EC%8B%9C%EC%9E%A5_%EA%B3%B5%EB%8B%A8%ED%9A%8C%EC%9B%90%EC%A0%81%EB%A6%BD%EA%B8%88_%EA%B0%9C%EB%B0%9C%ED%8C%80%EC%A0%9C%EC%95%88_20261218.html"
     }
   ]
 }
